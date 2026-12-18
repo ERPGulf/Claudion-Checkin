@@ -23,7 +23,7 @@ import { drainAutoAttendanceEvents } from "../services/offline/AutoAttendanceEve
 import { listAll } from "../services/offline/AttendanceQueueRepository";
 import { captureAttendanceQueueScope } from "../services/offline/attendanceQueueProvenance";
 import { performManualAttendanceTransition } from "../services/offline/ManualAttendanceService";
-import { syncPendingAttendance, resetSyncService } from "../services/offline/AttendanceSyncService";
+import { RESEND_AFTER_MS, syncPendingAttendance, resetSyncService } from "../services/offline/AttendanceSyncService";
 import { resetOfflineCapability, setOfflineQueueingAllowed } from "../services/offline/offlineCapability";
 import { readSession } from "../utils/attendanceSessionState";
 import { createRegistrationId } from "../utils/autoAttendanceRegistration";
@@ -98,6 +98,40 @@ it("an online committed ENTER timeout is verified before offline replay or a man
   expect(JSON.parse(http.history.post[1].data)).toMatchObject({ log_type: "OUT", auto: false });
   expect(await findEvent(event.eventId)).toMatchObject({ status: "handled", outcome: { serverConfirmed: true } });
   expect(await readSession()).toMatchObject({ status: "CHECKED_OUT", closedBy: "MANUAL" });
+});
+
+it("a dispatch history never shows is sent again with its frozen timestamp once the request is long over", async () => {
+  const committed = [];
+  http.onPost(onlineUrl).replyOnce(() => Promise.reject(Object.assign(new Error("lost before the server"), { code: "ECONNABORTED" })));
+  http.onPost(onlineUrl).reply(config => {
+    const payload = JSON.parse(config.data);
+    committed.push({ name: "ONLINE-1", employee: "HR-EMP-001", time: payload.timestamp, log_type: payload.log_type });
+    return [200, { message: { name: "ONLINE-1" } }];
+  });
+  http.onGet(`${TEST_TENANT}/api/method/employee_app.attendance_api.get_attendance_details`)
+    .reply(() => [200, { message: committed }]);
+  const event = nativeEnter("lost-enter");
+  await ingestNativeEvent(event);
+  const database = await getDatabase();
+  const expireClaim = () => database.runAsync("UPDATE auto_attendance_events SET claimExpiresAt = ? WHERE eventId = ?;",
+    [Date.now() - 1, event.eventId]);
+
+  await drainAutoAttendanceEvents({ scope });
+  await expireClaim();
+  await drainAutoAttendanceEvents({ scope });
+  expect(await findEvent(event.eventId)).toMatchObject({ status: "needs_review", reason: "no-exact-match-in-visible-history" });
+  expect(http.history.post).toHaveLength(1);
+
+  const longAgo = Date.now() - RESEND_AFTER_MS - 60000;
+  await database.runAsync("UPDATE auto_attendance_events SET onlineAttemptAt = ?, updatedAt = ? WHERE eventId = ?;",
+    [longAgo, longAgo, event.eventId]);
+  await drainAutoAttendanceEvents({ scope });
+
+  expect(http.history.post).toHaveLength(2);
+  expect(JSON.parse(http.history.post[1].data).timestamp).toBe(JSON.parse(http.history.post[0].data).timestamp);
+  expect(committed).toHaveLength(1);
+  expect(await findEvent(event.eventId)).toMatchObject({ status: "handled", outcome: { serverConfirmed: true } });
+  expect(await readSession()).toMatchObject({ status: "CHECKED_IN" });
 });
 
 it("a confirmed no-insert refusal remains safely retryable when offline admission is disabled", async () => {

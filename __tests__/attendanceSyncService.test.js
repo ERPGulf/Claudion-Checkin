@@ -72,6 +72,7 @@ import {
   pairWithOpenCheckin,
 } from "../services/offline/AttendanceQueueRepository";
 import {
+  RESEND_AFTER_MS,
   resetSyncService,
   syncPendingAttendance as drainAttendance,
 } from "../services/offline/AttendanceSyncService";
@@ -307,7 +308,7 @@ describe("retry rules", () => {
     expect((await listAll())[0]).toMatchObject({ status: "pending", retryCount: 2 });
   });
 
-  it("inconclusive history cannot authorize retry of a timed-out upload or its OUT", async () => {
+  it("inconclusive history does not authorize resending a recent upload or its OUT", async () => {
     await enqueue(punch());
     await enqueue(punch({ action: "checkout", timestamp: "2026-07-28 18:00:00" }));
     pushCheckin.mockRejectedValueOnce(networkError());
@@ -446,6 +447,88 @@ describe("retry rules", () => {
     expect(summary.reason).toBe("connection-lost");
     expect(pushCheckin).toHaveBeenCalledTimes(2);
     expect((await countByStatus()).pending).toBe(2);
+  });
+});
+
+// A request lost before it reached the server parked the punch in review, and
+// FIFO then held every later punch "pending · no attempts yet" for days.
+describe("a punch lost on its way to the server", () => {
+  const noMatch = { verified: false, reason: "no-exact-match-in-visible-history" };
+  const realNow = Date.now;
+  let clock;
+  beforeEach(() => {
+    clock = realNow();
+    Date.now = () => clock;
+  });
+  afterEach(() => {
+    Date.now = realNow;
+  });
+
+  it("is sent again, unchanged, once its request is long over, and the queue behind it drains in order", async () => {
+    await enqueue(punch({ action: QUEUE_ACTION.CHECKOUT, timestamp: "2026-11-21 14:03:27" }));
+    await enqueue(punch({ timestamp: "2026-11-22 08:01:10" }));
+    pushCheckin.mockRejectedValueOnce(networkError()).mockResolvedValue(inserted());
+    verifyQueuedAttendance.mockResolvedValueOnce(noMatch).mockResolvedValueOnce(noMatch).mockResolvedValueOnce(noMatch);
+
+    await syncPendingAttendance();
+    await syncPendingAttendance({ wakeAllPending: true });
+    expect(pushCheckin).toHaveBeenCalledTimes(1);
+    expect((await listAll()).map(row => row.status).sort()).toEqual(["needs_review", "pending"]);
+
+    clock += RESEND_AFTER_MS;
+    expect((await syncPendingAttendance()).synced).toBe(2);
+    expect(pushCheckin.mock.calls.map(([row]) => row.timestamp))
+      .toEqual(["2026-11-21 14:03:27", "2026-11-21 14:03:27", "2026-11-22 08:01:10"]);
+    expect((await listAll()).every(row => row.status === QUEUE_STATUS.SYNCED)).toBe(true);
+  });
+
+  // Each resend restarts the window in which its own request may be in flight.
+  it("is not sent again straight after a resend that was lost too", async () => {
+    await enqueue(punch());
+    pushCheckin.mockRejectedValue(networkError());
+    verifyQueuedAttendance.mockResolvedValueOnce(noMatch).mockResolvedValueOnce(noMatch);
+
+    await syncPendingAttendance();
+    clock += RESEND_AFTER_MS;
+    await syncPendingAttendance({ wakeAllPending: true });
+    await syncPendingAttendance({ wakeAllPending: true });
+
+    expect(pushCheckin).toHaveBeenCalledTimes(2);
+    expect((await listAll())[0]).toMatchObject({ status: QUEUE_STATUS.NEEDS_REVIEW, uploadAttemptAt: clock });
+  });
+
+  it("is never sent again after the server called it a duplicate", async () => {
+    await enqueue(punch());
+    pushCheckin.mockResolvedValueOnce({ result: PUSH_RESULT.DUPLICATE, response: {},
+      message: "This employee already has a log with the same timestamp." });
+    verifyQueuedAttendance.mockResolvedValueOnce(noMatch).mockResolvedValueOnce(noMatch);
+
+    await syncPendingAttendance();
+    clock += RESEND_AFTER_MS;
+    await syncPendingAttendance();
+
+    expect(pushCheckin).toHaveBeenCalledTimes(1);
+    expect((await listAll())[0]).toMatchObject({ status: QUEUE_STATUS.NEEDS_REVIEW, duplicate: true });
+  });
+
+  it("is never sent again when it is a checkout whose check-in was rejected", async () => {
+    const { row: checkin } = await enqueue(punch());
+    const { row: checkout } = await enqueue(punch({ action: QUEUE_ACTION.CHECKOUT, timestamp: "2026-07-28 17:00:00" }));
+    await pairWithOpenCheckin({ checkoutId: checkout.id, tenantKey: TEST_TENANT, employeeId: "TDI0167",
+      timestamp: "2026-07-28 17:00:00" });
+    // What markRejected's cascade leaves for a checkout that was already sent.
+    const database = await getDatabase();
+    await database.runAsync("UPDATE attendance_queue SET status = 'rejected', failureClass = 'validation' WHERE id = ?;",
+      [checkin.id]);
+    await database.runAsync(`UPDATE attendance_queue SET status = 'needs_review', failureClass = 'verification-required',
+      verificationIssue = 'upload-outcome-unverified', uploadAttemptAt = ? WHERE id = ?;`,
+    [clock - 2 * RESEND_AFTER_MS, checkout.id]);
+    verifyQueuedAttendance.mockResolvedValueOnce(noMatch);
+
+    await syncPendingAttendance();
+
+    expect(pushCheckin).not.toHaveBeenCalled();
+    expect(await findById(checkout.id)).toMatchObject({ status: QUEUE_STATUS.NEEDS_REVIEW });
   });
 });
 

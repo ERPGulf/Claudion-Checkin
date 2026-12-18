@@ -653,7 +653,8 @@ it("bounds a review pass to five receipts and keeps later receipts for another p
   for (let sequence = 1; sequence <= 6; sequence += 1) {
     const source = event(`review-batch-${sequence}`, sequence);
     await Events.ingestNativeEvent(source);
-    await Events.updateEvent(source.eventId, { status: "needs_review", onlineAttemptAt: started,
+    // A recent dispatch: past RESEND_AFTER_MS the head would be sent again.
+    await Events.updateEvent(source.eventId, { status: "needs_review", onlineAttemptAt: Date.now() - 61000,
       punchTimestamp: wallClock(source.timestamp), reason: "no-exact-match-in-visible-history" }, { now: Date.now() - 61000 });
   }
   await drain();

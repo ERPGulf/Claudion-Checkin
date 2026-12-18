@@ -1,99 +1,128 @@
 # 07 — Open Questions
 
-Nothing here has an answer in the repository. Each item states the current behaviour (verified where marked **[V]**), why it matters, and which milestone in [05](05-EXTRACTION_PLAN.md) it blocks. Do not invent answers; record decisions in this file when they are made.
+Each item states the current behaviour, why it matters, and which milestone in [05](05-EXTRACTION_PLAN.md) it blocks. Do not invent answers; record decisions in this file when they are made.
+
+**Checked 2026-12-10.** Every row was re-checked against two codebases:
+
+- The app at HEAD 9afd480.
+- The backend `employee_app` at `origin/main` ad4f5c9 (2026-11-25). HRMS v16.60.0 and Frappe v15.103.1 served as reference sources; which versions tenants run is unknown.
+
+How to read the rows:
+
+- Current behaviour comes from reading the code unless a test or run is named.
+- **Decided** marks a decision taken on 2026-12-10; none is implemented yet.
+- **Proposed** marks the code's lean, not yet confirmed.
+
+No item has a physical-device result. Every recorded run is an Android emulator or iOS simulator run, and [08-DEVICE_VALIDATION_CHECKLIST](../capability-enforcement/08-DEVICE_VALIDATION_CHECKLIST.md) is still all NOT RUN.
 
 ---
 
 ## A. Product decisions
 
-| ID | Question | Current behaviour | Why it matters | Blocks |
-| --- | --- | --- | --- | --- |
-| P-1 | Should a transition replayed after a cold start be attributed to the scope that was active when monitoring was configured? | Replays get no scope; if queued they become `tenantKey NULL` rows that are never sent and stall the employee's queue **[V]** | Largest payroll-integrity risk (RK-01) | M8.1 |
-| P-2 | What should happen to existing NULL-tenant rows already on devices? | Shown as "Cannot verify company … will not be resent automatically" **[V]** | Recovery of historical attendance; forensic audit forbids inventing a tenant | M8.1 |
-| P-3 | Should presence reconciliation check an employee in again after a manual check-out while they are still inside? | Yes, on every launch/background wake **[V]** | Unexpected attendance logs (RK-07) | M8.4 |
-| P-4 | Should presence run only when monitoring is first registered, or on every start? | Every start **[V]** | Battery, network, RK-07 | M8.4 |
-| P-5 | Monitor all of an employee's reporting locations, or only the nearest? | Nearest at registration **[V]** | Multi-site employees are not covered (RK-13) | M8.3 |
-| P-6 | When the server changes an office location/radius, must the device fence update automatically? | Not updated while monitoring **[V]** | RK-05 | M8.3 |
-| P-7 | Minimum dwell time / debounce at the boundary? | None **[V]** | Flapping creates multiple sessions (RK-09) | M8 (new item) |
-| P-8 | Should automatic attendance respect shifts or time windows (e.g., no automatic IN at 03:00)? | No shift logic **[V]** | Spurious check-ins after reboot/upgrade inside the fence | M8 (new item) |
-| P-9 | Should the opt-in survive a forced logout (token expiry) for the same employee? | No — `REVERT_ALL` resets it **[V]** | Silent disablement (RK-08) | M8.10 |
-| P-10 | Should `attendance_action.auto_attendance = false` stop monitoring, or only hide the screen? | Resolved by the capability-enforcement task: false stops JS registration/monitoring and new automatic actions; accepted attendance remains deliverable. See `../capability-enforcement/04_OFFLINE_AND_BACKGROUND_ENFORCEMENT.md`. | Native while-JS-absent behavior still needs device validation | M8.11 |
-| P-11 | Which policy source is authoritative: per-employee `geotagging` (`get_employee_data`) or feature-settings `geo_tagging`? | Per-employee `geotagging`; `geo_tagging_level` parsed but unused **[V]** | SDK `setPolicy` input | M4 |
-| P-12 | Which policy governs a crossing: the one at crossing time or at processing time? | Processing time for killed-app crossings **[V]** | RK-14 | M8.9 |
-| P-13 | On Android, is "submitted at next app open" acceptable, or is background submission (WorkManager/HeadlessJS) required? | Deferred to next open; last event only **[V]** | RK-02, battery and policy work | M9 |
-| P-14 | Should a check-in notification be shown (today only check-out notifies)? | OUT only **[V]** | UX consistency | M4 |
-| P-15 | Location tag for queued automatic punches: office (as online) or device fix (as today offline)? | Online: office coordinates; queued: device fix or "lat, lng" string **[V]** | Report consistency, privacy | M5 |
-| P-16 | Should device location be captured at all for automatic punches (privacy default)? | Queued rows store device lat/lng/accuracy **[V]** | Data minimization | M4/M8 |
-| P-17 | Retention policy for queue rows and the native journal? | Kept indefinitely; no deletion path **[V]** | Privacy (RK-43) | M6/M10 |
-| P-18 | Should mock-location events be flagged or blocked? | Not detected **[V]** | Spoofing (RK-31) | M8 (new item) |
-| P-19 | Is the in-app copy about force-quit/force-stop correct and acceptable? | iOS copy contradicts Apple staff statements; Android copy is optimistic for ≤ 14 **[V]/[P]** | User trust; support load | M10 |
-| P-20 | Accurate purpose strings and removal of the unused motion string? | "drivers during trips"; motion unused **[V]** | App Store review (RK-41) | M7 |
+| ID | Question | Current behaviour (2026-12-10) | Why it matters | Blocks | Status |
+| --- | --- | --- | --- | --- | --- |
+| P-1 | Should a transition replayed after a cold start be attributed to the scope that was active when monitoring was configured? | Native receipts carry the tenant, employee and registration captured at registration. JS processes a receipt only under that scope (`AutoAttendanceEventRepository.js`; `"native-provenance-mismatch"` in `AutoAttendanceEventProcessor.js`). Ownerless replays are kept without a punch (`captureIssue: "legacy-unattributed"`). `AttendanceQueueService.js` refuses an automatic submission without a source scope, so no new NULL-tenant rows are created. Receipts owned by a signed-out employee wait with no age limit; they are submitted with their original time when that employee signs in again. | Largest payroll-integrity risk (RK-01) | M8.1 | **Resolved** (ADR-01). |
+| P-2 | What should happen to existing NULL-tenant rows already on devices? | Shown as "Cannot verify company … will not be resent automatically" (`utils/attendanceRecovery.js`). They are never claimed, verified or resolved. `OLDER_DEPENDENCY_SQL` (`AttendanceQueueRepository.js`) makes them hold back every later row for the same employee. | Recovery of historical attendance; forensic audit forbids inventing a tenant | M8.1 | **Decided:** keep them on the device as evidence and stop them holding back newer rows. Never infer a tenant. |
+| P-3 | Should presence reconciliation check an employee in again after a manual check-out while they are still inside? | The JS GPS presence check-in is gone. The legacy bootstrap only restores a session the server reports open; the durable bootstrap has no presence pass. The native initial ENTER differs by platform. iOS marks it `initialPresence`, and after a manual check-out JS refuses it (`"initial-presence-after-manual-checkout"`) until a genuine exit and re-entry or a new registration. Android re-registers with `INITIAL_TRIGGER_ENTER` on every cold JS start (`restoreFromStore`), reboot and update, never sets the marker, and so checks the employee in again. Not device-tested. | Unexpected attendance logs (RK-07) | M8.4 | **Decided:** allow it on both platforms. Keep Android's behaviour and remove the iOS suppression. Supersedes ADR-11's recommendation. |
+| P-4 | Should presence run only when monitoring is first registered, or on every start? | No start runs a JS presence check-in. The legacy bootstrap still takes a GPS fix and a status request on every start, only to restore an open session. Native: iOS asks once per registration, and an unresolved answer retries after a 60 s cooldown. Android asks on every cold start, reboot and update. | Battery, network, RK-07 | M8.4 | **Decided** with P-3: every start on both platforms. Measure the battery cost on devices. |
+| P-5 | Monitor all of an employee's reporting locations, or only the nearest? | One fence per device. With several offices, the durable path re-picks the nearest on every JS run (8 s GPS cap; also every 60 s in the foreground) and re-registers when it changes. Nothing changes while the app is closed. Legacy binaries pick only at registration. | Multi-site employees are not covered (RK-13) | M8.3 | **Decided:** nearest only, for now. |
+| P-6 | When the server changes an office location/radius, must the device fence update automatically? | Yes, on launch, foreground or reconnect with a network. The durable bootstrap refreshes the configuration, stops a registration whose office is gone, and re-registers: the fence must match latitude, longitude, radius, owner and mode (`autoAttendanceRegistration.js`). Crossings at the old office go to review as `stale-native-configuration`. No update while the app is closed or offline. Legacy binaries keep the old fence. | RK-05 | M8.3 | **Resolved in code** (ADR-10 still lists it as awaiting approval). |
+| P-7 | Minimum dwell time / debounce at the boundary? | None. Both platforms register ENTER and EXIT only. JS processes every receipt in order and drops only same-direction repeats, so ENTER, EXIT, ENTER gives IN, OUT, IN. | Flapping creates multiple sessions (RK-09) | M8 (new item) | **Decided:** no delay. |
+| P-8 | Should automatic attendance respect shifts or time windows (e.g., no automatic IN at 03:00)? | No shift or time rule in JS or native code. `attendance_action.employee_shift` is parsed (`utils/featureSettings.js`) but unused. | Spurious check-ins after reboot/upgrade inside the fence | M8 (new item) | **Decided:** no time rules for now; revisit when the backend defines `employee_shift`. |
+| P-9 | Should the opt-in survive a forced logout (token expiry) for the same employee? | There is no employee opt-in any more: the employer alone configures automatic attendance (`AutoAttendanceSlice.js`). Token-expiry and explicit logout both run `clearStore` (REVERT_ALL). The fence stops, and receipts and queued punches are kept. Monitoring re-registers at the next sign-in if permission is still granted. | Silent disablement (RK-08) | M8.10 | **Obsolete.** Left open: should capture continue across a token-expiry logout (ADR-12)? Today nothing is captured while signed out. |
+| P-10 | Should `attendance_action.auto_attendance = false` stop monitoring, or only hide the screen? | `auto_attendance` is no longer read. The switch is `attendance_action.geo_tagging`, boolean `true` only (`utils/featureSettings.js`); a refresh that omits it turns it off. Off stops the fence and new automatic actions. Receipts stay pending, and punches already queued still deliver. | Native while-JS-absent behavior still needs device validation | M8.11 | **Resolved** (capability enforcement; switch renamed). Native behaviour while JS is absent needs device validation (DV-13). |
+| P-11 | Which policy source is authoritative: per-employee `geotagging` (`get_employee_data`) or feature-settings `geo_tagging`? | Both: tenant `geo_tagging === true` and employee `geotagging` 2, checked on every automatic request (`capabilityPolicy.js`). `geo_tagging_level` was removed. | SDK `setPolicy` input | M4 | **Resolved** (backend contract 2026-10-26, [01-FEATURE_MATRIX](../capability-enforcement/01-FEATURE_MATRIX.md)). Left open: what employee mode 1 ("warnings only") should do; today it is never monitored. |
+| P-12 | Which policy governs a crossing: the one at crossing time or at processing time? | Both must allow. First the mode stored with the registration: mode 1 never punches, and anything but 2 is held. Then the current tenant and employee policy, at processing time and again inside the session lock. A crossing held while revoked is punched with its original time if the policy returns, with no age limit. | RK-14 | M8.9 | **Decided:** held crossings expire after 24 hours and go to review instead of becoming punches. |
+| P-13 | On Android, is "submitted at next app open" acceptable, or is background submission (WorkManager/HeadlessJS) required? | Background submission is implemented (since 2026-11-02). Every crossing is journaled and schedules a WorkManager pass. The pass starts React Native headless (`AttendanceSyncWorker.kt`, `AndroidAttendanceBackgroundTask.js`) to ingest, process and upload. Binaries without the journal still replay the last event at launch. | RK-02, battery and policy work | M9 | **Resolved.** Device checks remain (D-9, D-11). |
+| P-14 | Should a check-in notification be shown (today only check-out notifies)? | Still OUT only, from the durable bootstrap, the background pass and the legacy bootstrap. Background passes post it only if notification permission was already granted. | UX consistency | M4 | **Decided:** notify automatic check-ins too. |
+| P-15 | Location tag for queued automatic punches: office (as online) or device fix (as today offline)? | Online: office name and coordinates. Queued, current binaries: none. The processor passes `skipPosition: true`, so no fix is taken and the upload carries no `location`. Legacy binaries still tag a device fix. | Report consistency, privacy | M5 | **Decided:** tag queued automatic punches with the office name, as online (the offline upload takes a `location` string). |
+| P-16 | Should device location be captured at all for automatic punches (privacy default)? | Queued punches no longer store a fix (legacy binaries still do). Since 2026-11-02, when location access returns after a loss, a device fix decides inside/outside before a replacement check-in. The fix is copied into the SQLite event row and kept, but never uploaded. | Data minimization | M4/M8 | **Decided:** no device location on punches; delete the recovery fix once it has been used. |
+| P-17 | Retention policy for queue rows and the native journal? | Queue rows and SQLite event rows are never deleted (`AttendanceQueueRepository.js`: "Retention is suspended"; `purgeSynced` returns 0). Native journal entries are removed once JS confirms the copy, with no age or size limit. | Privacy (RK-43) | M6/M10 | **Decided:** delete records the server has confirmed once they are 90 days old; unconfirmed records stay. |
+| P-18 | Should mock-location events be flagged or blocked? | Not detected anywhere (JS, Kotlin, Swift), including the recovery fix. | Spoofing (RK-31) | M8 (new item) | **Decided:** flag mocked locations to the server; the punch still happens. Needs a backend field (compare B-1). |
+| P-19 | Is the in-app copy about force-quit/force-stop correct and acceptable? | Unchanged, now also in Arabic ("Keep the app running" in `screens/AutoAttendance.jsx`). Neither claim is device-tested (D-1, D-11). | User trust; support load | M10 | **Decided:** soften both platforms to "may stop or delay automatic check-in" until the device tests are done. |
+| P-20 | Accurate purpose strings and removal of the unused motion string? | The "drivers during trips" wording is still in `app.json`, `ios/ClaudionCheckin/Info.plist` and the English and Arabic native strings. `NSMotionUsageDescription` is still declared, and nothing uses motion. | App Store review (RK-41) | M7 | **Decided:** rewrite the location strings for work-area attendance and remove the motion string. Needs a native build. |
 
 ## B. Backend contract unknowns
 
-| ID | Question | Notes |
-| --- | --- | --- |
-| B-1 | Does `add_offline_employee_checkins` accept an `auto` field (or a source/device marker) so queued automatic punches are not reported as manual? | Queued uploads send no `auto` today **[V]** |
-| B-2 | Can either endpoint accept an idempotency key? | Neither does today; duplicates are detected only by timestamp text **[V]** |
-| B-3 | Does the backend treat the same punch arriving through both endpoints (online then bulk, different timestamps) as duplicates? | RK-10 |
-| B-4 | Server timezone semantics of naive `get_server_time` / `timestamp` values across tenants | Backdating assumes the server's wall clock is the authoritative zone **[V]** |
-| B-5 | Exact response shapes of `get_employee_data` across tenant versions (`employee_locations` fields, docname fields) | Code tries several fields **[V]** |
-| B-6 | Does `add_log_based_on_employee_field` ever return HTTP 200 without `message.name` on success? | Treated as failure **[V]** |
-| B-7 | Full list of validation messages that should be terminal (REJECTED) | Today a narrow regex list **[V]** |
-| B-8 | Does `employee_app.gauth.create_refresh_token` accept SDK-issued refresh tokens (mobile sign-in)? | Listed as unverified in `CLAUDE.md`; a refresh failure stops monitoring via logout |
-| B-9 | Is `get_attendance_details` paging stable enough for verification (25 pages × 20)? | Verification never proves absence **[V]** |
+| ID | Question | Answer (2026-12-10) | Still open |
+| --- | --- | --- | --- |
+| B-1 | Does `add_offline_employee_checkins` accept an `auto` field (or a source/device marker) so queued automatic punches are not reported as manual? | No. It reads six row keys and hard-codes `offline_checkin=True`, so every queued punch is stored with `custom_auto` 0. Extra keys are ignored, not rejected. The app sends no `auto` on queued rows; only online calls do. | Backend: pass `auto` through in the bulk loop. App: send `auto: true` on queued automatic punches. |
+| B-2 | Can either endpoint accept an idempotency key? | No. Frappe silently drops arguments a method does not declare, and Employee Checkin has no unique field to back a key. | Backend: store a client punch id in a unique field and return the existing record on conflict. |
+| B-3 | Does the backend treat the same punch arriving through both endpoints (online then bulk, different timestamps) as duplicates? | Only identical timestamps are caught, by HRMS `validate_duplicate_log` (employee, time and log type, with microseconds dropped). Different timestamps make two records. The check has no database constraint, so concurrent identical requests can both pass. | Confirm tenants' HRMS has the same check; identical-timestamp resend on staging. |
+| B-4 | Server timezone semantics of naive `get_server_time` / `timestamp` values across tenants | `get_server_time` returns Frappe `now()`: the System Settings `time_zone` wall clock, naive. An empty setting falls back to Asia/Kolkata. employee_app stores the app's string without conversion. | Check each tenant's System Settings `time_zone`. |
+| B-5 | Exact response shapes of `get_employee_data` across tenant versions (`employee_locations` fields, docname fields) | Varies by employee_app build. `employee_locations` since 2025-12-04; restriction flags and `photo` since 2026-05-25; `geotagging` since 2026-07-21 (0/1/2 since 2026-07-24); `break_status` and `shift_details` since 2026-08-20. The employee docname is only `name`, and the office docname is `location`. `overtime_in` and `session_window` are always null. The app's other docname guesses (`attendanceConfigCache.js`) never occur. Its `employeeName` is always null, because the backend sends `first_name`, not `employee_name`. | Which employee_app build each tenant runs. Fix the `employeeName` mapping. |
+| B-6 | Does `add_log_based_on_employee_field` ever return HTTP 200 without `message.name` on success? | Not on main since 2026-10-29: success returns the document, and refusals are 400 or 500. Earlier builds returned exceptions as HTTP 200 `{"message": {"error": …}}`. New reverse case: a failure after `doc.insert` (such as the photo upload) returns 500 although the record is committed. | Which tenants still run a pre-2026-10-29 build. How the app should handle a 500 after commit on manual punches. |
+| B-7 | Full list of validation messages that should be terminal (REJECTED) | The app's terminal patterns (`attendanceErrors.js`) are unchanged since 2026-08-07, but on backend main no refusal text reaches them. A bulk refusal arrives as HTTP 500 "Failed to insert records." with the reason replaced, and the app retries any 5xx. So no server refusal becomes rejected or duplicate, and "duplicate = success" has never fired for bulk uploads against main. The unmerged employee_app branch `fix/offline-checkin-errors` returns the reason in `failed[].error`. HRMS can raise: inactive employee; same-timestamp duplicate; "Latitude and longitude values are required" (on tenants with geolocation tracking on, since employee_app never sends coordinates); the radius check; and "Could not find". | Merge the backend branch, then confirm each tenant's messages on staging. |
+| B-8 | Does `employee_app.gauth.create_refresh_token` accept SDK-issued refresh tokens (mobile sign-in)? | Yes, since 2026-11-09: any OAuth Bearer Token row rotates. Each refresh token works once, and reusing one revokes all of that user's tokens. But a refused refresh answers 401 `{"data": "invalid_grant"}`. `apiClient.js` reads that as an unparseable relay and keeps the session (pinned by `sessionResilience.test.js` F7). A dead token therefore leaves the app signed in with every request failing. "A refresh failure stops monitoring via logout" is false against main. | Treat 401 `{"data": "invalid_grant"}` as a terminal rejection. Staging: refresh twice with a mobile account. |
+| B-9 | Is `get_attendance_details` paging stable enough for verification (25 pages × 20)? | Offset paging ordered by `creation desc` with no tiebreaker, 20 per page, with a substring employee match (`like %id%`). Errors return HTTP 200 `{"success": false}`. A match is trustworthy, but absence proves nothing: inserts shift rows, deletes skip them, and other employees' rows share the window. | Relying on absence needs an exact employee filter plus a `name` tiebreaker, or a lookup by employee, time and log type. |
 
 ## C. Platform behaviour to verify on devices
 
-| ID | Question | Source of doubt |
-| --- | --- | --- |
-| D-1 | Does iOS (current release) relaunch the app for a region event after a user force-quit? | Apple staff: yes (2026); unanswered counter-report on iOS 26.4.2; app copy says no |
-| D-2 | Real background time available on iOS after a region wake; does the full JS chain (startup + OTA check + GET + GPS + POST) complete? | Undocumented; archived "≈10 s"; runtime caps at 25 s |
-| D-3 | Does `getCurrentPositionAsync({accuracy: Highest})` return during a background wake without the `location` background mode? | Not documented in repo; no timeout in code |
-| D-4 | Does Expo Updates `reloadAsync` during a background wake behave correctly (single React root, scene reuse)? | `App.js` checks OTA before mounting the bootstrap |
-| D-5 | Effect of Low Power Mode and Background App Refresh on region delivery today | Only inference from archived docs |
-| D-6 | Android: are geofences removed when background location permission is revoked? Is the process killed? | Not handled in code |
-| D-7 | Android: is `SharedPreferences.apply()` in a receiver durable if the process is killed immediately after `onReceive`? | RK-12 |
-| D-8 | Android Auto Backup: does restore bring back `expo_auto_attendance` prefs with `monitoring=true`? | `allowBackup="true"` |
-| D-9 | HeadlessJS under RN 0.86 New Architecture from a `WorkManager` worker | Needed for M9 |
-| D-10 | Real-world latency and accuracy at the configured production radii (are any < 100 m?) | Platform minimums 100–150 m (Android), 100–500 m (Apple engineer) |
-| D-11 | OEM battery managers (Xiaomi, Huawei, Oppo, Vivo, OnePlus, Samsung) — delivery while killed | Detection only today |
-| D-12 | iOS initial-state `.unknown` frequency and whether 2/4/8 s retries are sufficient | Code comment only |
+| ID | Question | Code today | Recorded evidence | To close |
+| --- | --- | --- | --- | --- |
+| D-1 | Does iOS (current release) relaunch the app for a region event after a user force-quit? | If iOS relaunches the app, the native side captures the event: it primes the location manager on a location launch. The in-app copy still says it does not (P-19). | None for a user force-quit. The iOS 26.5 simulator processed a cold relaunch after `simctl terminate` (2026-11-06). | Physical iPhone: swipe the app away while monitoring, cross the fence, check for a journal entry. |
+| D-2 | Real background time available on iOS after a region wake; does the full JS chain (startup + OTA check + GET + GPS + POST) complete? | The chain is shorter and bounded: no OTA check before the bootstrap, no GPS in journal replay, policy refresh capped at 4 s, JS at 20 s, native assertion at 25 s. | iOS 26.5 simulator only (2026-10-30, 2026-11-06); no timings. | Signed build on a physical iPhone, suspended and system-terminated; record capture-to-server time. |
+| D-3 | Does `getCurrentPositionAsync({accuracy: Highest})` return during a background wake without the `location` background mode? | The durable wake path takes no fix; registration and presence use Balanced accuracy with an 8 s timeout. Unbounded `Highest` remains in `attendance.service.js`: in `getOfficeLocation`, used by the legacy bootstrap and manual flows, and in manual check-out. | None. | Bound those calls, or stop supporting binaries without the journal. |
+| D-4 | Does Expo Updates `reloadAsync` during a background wake behave correctly (single React root, scene reuse)? | Never called during a wake: the update banner reloads only when tapped, and the native launch check does not block. The windowless root is reused when a scene connects. | DEBUG simulator only (one root, then reuse; 2026-11-06). | Physical iPhone, release build with a pending update, cold region wake. |
+| D-5 | Effect of Low Power Mode and Background App Refresh on region delivery today | Low Power Mode is detected and warned about; Background App Refresh is not read. | None on iOS. | Physical iPhone: Low Power Mode × Background App Refresh, suspended and terminated. |
+| D-6 | Android: are geofences removed when background location permission is revoked? Is the process killed? | Losing background permission is now a confirmed loss: a receipt is recorded, monitoring is cleared, and restore waits until access returns. The OS fences are not explicitly removed. | Android 15 emulator (2026-10-30): one cutoff, and a stale ENTER kept without a punch. Fence removal and process death were not recorded. | Physical device: revoke while monitoring; record the PID, the fences still held, and whether a later crossing fires. |
+| D-7 | Android: is `SharedPreferences.apply()` in a receiver durable if the process is killed immediately after `onReceive`? | `apply()` was replaced by a synchronous `commit()` that throws on failure, inside `goAsync()` with an 8 s budget. | Kotlin JVM harness 30/30 (2026-11-05; not OS evidence). Emulator `am kill` survival (2026-11-02). A kill during the write is untested. | Instrumented kill before and after the commit. |
+| D-8 | Android Auto Backup: does restore bring back `expo_auto_attendance` prefs with `monitoring=true`? | Nothing is excluded from backup. A cold JS start re-registers the stored fence once location access is confirmed. | None. | Backup and restore with `bmgr` on a test device; then decide on exclusion rules. |
+| D-9 | HeadlessJS under RN 0.86 New Architecture from a `WorkManager` worker | Implemented: `AttendanceSyncWorker.kt` starts the shared ReactHost and runs the headless task. | Android 15 emulator (2026-11-02), including release and authenticated runs. | Physical Android 11 Samsung, release build, HTTPS tenant. |
+| D-10 | Real-world latency and accuracy at the configured production radii (are any < 100 m?) | The fence uses `reporting_radius` (100 m when missing or ≤ 0). No minimum is enforced; iOS clamps only the maximum. | Emulator and simulator runs with a 100 m fence and injected fixes only. | Pull production radii; walk in and out at the smallest on physical devices. |
+| D-11 | OEM battery managers (Xiaomi, Huawei, Oppo, Vivo, OnePlus, Samsung) — delivery while killed | Detection only: an `isIgnoringBatteryOptimizations` warning and static text naming the manufacturers. | None on OEM devices. | Killed-app ENTER and EXIT on each manufacturer with default battery settings. |
+| D-12 | iOS initial-state `.unknown` frequency and whether 2/4/8 s retries are sufficient | Still three attempts at 2/4/8 s. An unresolved check now stays pending and retries on launch or foreground after a persisted 60 s cooldown (the cooldown is covered by `native-tests/ios/GeofenceStoreTests.swift`). | One simulator registration settled in about 2.3 s (2026-10-30). | T-6; count unknown answers over many registrations on physical iPhones. |
 
 ## D. Implementation details still unclear
 
-| ID | Question |
-| --- | --- |
-| I-1 | Is there any intended consumer of `clearProcessedEventMark` (no production caller)? Should logout or scope change clear the high-water mark? |
-| I-2 | Should `stopGeofence` failure on Android (store not cleared) be retried? Today the next run calls stop again while inactive. |
-| I-3 | Should `ERR_REDUCED_ACCURACY`/registration failures surface to the user? Today `ensureMonitoring` only logs. |
-| I-4 | Should the bootstrap subscribe to `onError` (e.g., `GEOFENCE_NOT_AVAILABLE`)? Today only the screen listens. |
-| I-5 | Is the `RNFBMessagingDidReceiveRemoteNotification` wake meant to run automatic-attendance replay and presence, or only FCM handling? It does both today. |
-| I-6 | Should `hasWorkDue` use the same dependency rule as `claimNextPending` (avoid empty runs)? |
-| I-7 | `WARNING_CODES` documents `-2`/`-3`; iOS also emits `-1`, described in a comment as "no code". Which is canonical? |
-| I-8 | Expected behaviour when an employee has `restrict_location = 0` and no reporting locations: no monitoring at all? (Today `getOfficeLocation` returns `null` → nothing registered.) |
+| ID | Question | Current behaviour (2026-12-10) | Status |
+| --- | --- | --- | --- |
+| I-1 | Is there any intended consumer of `clearProcessedEventMark` (no production caller)? Should logout or scope change clear the high-water mark? | Still only a test calls it. Only the legacy bootstrap reads the mark, and that path never submits replayed events. New binaries acknowledge each journal event, with the owner captured at crossing time. | **Obsolete.** Optional: delete the function. |
+| I-2 | Should `stopGeofence` failure on Android (store not cleared) be retried? Today the next run calls stop again while inactive. | The store is now cleared before the OS removal. A failed removal returns `ERR_GEOFENCE_REMOVAL` and keeps the ID for retry within the process, and JS calls stop again on every ineligible run. After the process dies, crossings from an orphaned fence are journaled as `stale-registration` and go to review. | **Proposed:** keep in-process retry plus quarantine; persist failed IDs only if orphans appear on devices. |
+| I-3 | Should `ERR_REDUCED_ACCURACY`/registration failures surface to the user? Today `ensureMonitoring` only logs. | Registration publishes "permission", "unavailable" or "waiting_for_accurate_location", which the screen shows as a button or banner. Checking full accuracy first avoids `ERR_REDUCED_ACCURACY`. | **Resolved.** Nothing alerts the employee outside the screen. |
+| I-4 | Should the bootstrap subscribe to `onError` (e.g., `GEOFENCE_NOT_AVAILABLE`)? Today only the screen listens. | The durable bootstrap re-runs reconciliation on any native error, and Android also marks monitoring unavailable on `GEOFENCE_NOT_AVAILABLE`. The legacy bootstrap still listens only for ENTER and EXIT. No test fires the listener. | **Resolved** for current binaries. |
+| I-5 | Is the `RNFBMessagingDidReceiveRemoteNotification` wake meant to run automatic-attendance replay and presence, or only FCM handling? It does both today. | A push starts the app without a window, takes a 25 s background assertion and runs the attendance pass: ingest, upload, policy refresh and journal replay. Presence check-in no longer exists. The comment in `BackgroundAttendanceOwnership.js` saying FCM-only starts keep the old behaviour is stale. | **Proposed:** keep push-triggered passes. 09-SDK-DECISIONS still lists I-5 as a product gate. |
+| I-6 | Should `hasWorkDue` use the same dependency rule as `claimNextPending` (avoid empty runs)? | No. Its query is `status IN (?, ?) AND nextAttemptAt <= ?`, so a row held behind an older one starts a pass that claims nothing. The newer `hasBackgroundSyncWork` does apply the rule. | **Proposed:** reuse `CLAIM_DEPENDENCIES_SQL`. |
+| I-7 | `WARNING_CODES` documents `-2`/`-3`; iOS also emits `-1`, described in a comment as "no code". Which is canonical? | Still lists only -2 and -3. Native also emits -1 (reduced authorization), -4 (storage failure), -5 (restore failure) and raw Core Location codes. The durable bootstrap treats every code the same. | **Proposed:** treat the native emitters as canonical; document -1, -4 and -5 as errors and fix the comment. |
+| I-8 | Expected behaviour when an employee has `restrict_location = 0` and no reporting locations: no monitoring at all? (Today `getOfficeLocation` returns `null` → nothing registered.) | Still no fence, but both bootstraps now publish "unavailable". The screen says "Automatic attendance could not start. Check that a work location is assigned to you, or contact your administrator." No test covers geotagging 2 with no locations. | **Decided:** keep the message. |
 
 ## E. Missing tests (to add in M0 or with the related milestone)
 
-| ID | Test | Level |
-| --- | --- | --- |
-| T-1 | Replayed transition queued → NULL tenant → not drained → blocks younger rows → later OUT online before stuck IN | U |
-| T-2 | Presence after manual check-out while inside | U |
-| T-3 | Office moved while monitoring → no re-registration | U |
-| T-4 | Cross-employee replay residue | U |
-| T-5 | Policy raised between killed-app crossing and replay | U |
-| T-6 | `decideInitialState` and registration flow | XCTest |
-| T-7 | Receiver persistence and boot restore | Kotlin JVM/Robolectric |
-| T-8 | Uncertain online commit followed by queued duplicate | U + staging |
-| T-9 | All device rows in [06 §3](06-TESTING_AND_RISKS.md) | RD |
+| ID | Test | Level | Status (2026-12-10) |
+| --- | --- | --- | --- |
+| T-1 | Replayed transition queued → NULL tenant → not drained → blocks younger rows → later OUT online before stuck IN | U | Covered for today's behaviour: the replay is refused, and an existing NULL row still blocks (`autoAttendanceQueueProvenance.test.js` M0-A1 and M0-A3). Update for the P-2 decision. |
+| T-2 | Presence after manual check-out while inside | U | Partly. `autoAttendanceEventProcessor.test.js` "late initial ENTER cannot reopen manual checkout…" covers iOS's marked ENTER. No test covers Android's unmarked ENTER after a cold-start or reboot repair. Rewrite for the P-3 decision. |
+| T-3 | Office moved while monitoring → no re-registration | U | Covered for today's behaviour, which re-registers: `autoAttendanceRegistration.test.js` "replaces a stale active registration", plus a processor test for callbacks from a removed office. The bootstrap's refresh-and-stop path is not covered. |
+| T-4 | Cross-employee replay residue | U | Partly. Tenant switch, logout and queue cases are covered. Missing: employee A's receipt while employee B of the same tenant is signed in, and its delivery when A returns. |
+| T-5 | Policy raised between killed-app crossing and replay | U | Covered: `autoAttendanceEventProcessor.test.js` "warnings-only native events never create attendance", plus the re-enable case. Add the 24-hour expiry with P-12. |
+| T-6 | `decideInitialState` and registration flow | XCTest | Not done. There is no XCTest target, and neither Swift harness (`native-tests/ios`, `ios-background-tests`) compiles `GeofenceManager`, where `decideInitialState` lives. |
+| T-7 | Receiver persistence and boot restore | Kotlin JVM/Robolectric | Partly. The Kotlin JVM harness (`android/journal-tests`, 30 cases, run by hand) covers the store and the boot-restore flag, but not the receivers or `restoreFromStore`. No Robolectric. |
+| T-8 | Uncertain online commit followed by queued duplicate | U + staging | Unit half covered: `autoAttendanceAmbiguousDispatch.test.js` "an online committed ENTER timeout is verified before offline replay or a manual OUT can submit". Staging half open. |
+| T-9 | All device rows in [06 §3](06-TESTING_AND_RISKS.md) | RD | 0 of 18 done; emulator passes only. |
 
 ## F. SDK packaging and governance
 
-| ID | Question |
-| --- | --- |
-| G-1 | npm scope, package names (`@your-org/…`), licence, repository (monorepo with the app or separate)? |
-| G-2 | Supported matrix: Expo-only, or also bare React Native (requires `install-expo-modules`)? Minimum Expo SDK / RN / iOS / Android versions? |
-| G-3 | Is the iOS background JS runtime part of the SDK (Expo-specific) or left to hosts? |
-| G-4 | Who owns the Frappe adapter and its release cadence relative to `employee_app` backend changes? |
-| G-5 | Telemetry: may the SDK report anonymous health metrics, or never (host-only)? |
-| G-6 | Versioning policy for native changes (each requires store releases and runtime-version bumps in hosts). |
+| ID | Question | Status (2026-12-10) |
+| --- | --- | --- |
+| G-1 | npm scope, package names (`@your-org/…`), licence, repository (monorepo with the app or separate)? | **Chosen:** `@erpgulf/react-native-auto-attendance` (0.1.0-alpha.0, MIT) in the `ui-shared-code` pnpm monorepo. Extraction continues, but M1 has not started. The app still autolinks the local `modules/expo-auto-attendance` (private, 0.1.0), which has moved ahead of the package: WorkManager worker, location-access monitor and iOS wake coordinator. |
+| G-2 | Supported matrix: Expo-only, or also bare React Native (requires `install-expo-modules`)? Minimum Expo SDK / RN / iOS / Android versions? | **Open.** The package pins Expo ≥ 57 < 58, React Native ≥ 0.86.3 < 0.87, iOS 16.4 and Android minSdk 24. It describes these as extraction targets, not a validated matrix. ADR-16 is unapproved. |
+| G-3 | Is the iOS background JS runtime part of the SDK (Expo-specific) or left to hosts? | **Open.** ADR-15 (host owns it) is unapproved. Runtime startup is in the app (`AttendanceBackgroundRuntime.swift`). The local module also owns the wake assertion and coordinator, which the package lacks. |
+| G-4 | Who owns the Frappe adapter and its release cadence relative to `employee_app` backend changes? | **Open.** Neither repository names an owner, and the package's README says no transport or Frappe adapter is implemented. |
+| G-5 | Telemetry: may the SDK report anonymous health metrics, or never (host-only)? | **Open.** Nothing leaves the device today; diagnostics are local and debug-only. |
+| G-6 | Versioning policy for native changes (each requires store releases and runtime-version bumps in hosts). | **Open.** The app labels a runtime version per native change (e.g. `1.2.1-sdk57-background-sync-v1`), and the local module stays at 0.1.0. The package has Changesets but no policy. |
+
+## Follow-ups found during the 2026-12-10 check
+
+- A refused token refresh does not end the session (B-8).
+- The backend drops `auto` on bulk rows (B-1), and a mock-location flag needs a new field (P-18).
+- Refusal reasons from the bulk endpoint never reach the app until employee_app's `fix/offline-checkin-errors` is merged (B-7).
+- A failure after the server saves a punch returns 500 (B-6).
+- `employeeName` reads a field the backend never sends (B-5).
+- Unbounded `Highest`-accuracy fixes remain in manual flows (D-3).
+- Stale prose:
+  - ADR-11 in [09-SDK-DECISIONS](09-SDK-DECISIONS.md), superseded by P-3.
+  - [03-GEOTAGGING_AND_LOCATION_POLICY](../capability-enforcement/03-GEOTAGGING_AND_LOCATION_POLICY.md) still describes the removed `geo_tagging_level`.
+  - [04_OFFLINE_AND_BACKGROUND_ENFORCEMENT](../capability-enforcement/04_OFFLINE_AND_BACKGROUND_ENFORCEMENT.md) still names `auto_attendance`.
+  - The comment in `AttendanceApi.js` says extra row keys can reject the call; they cannot.
+  - The comment in `apiClient.js` describes the old refresh relay.
+  - The comment in `BackgroundAttendanceOwnership.js` on FCM-only starts is stale.

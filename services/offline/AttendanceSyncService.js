@@ -23,6 +23,7 @@ import {
   listUncertainUploadClaims,
   recordServerVerification,
   recordVerificationIssue,
+  requeueForResend,
   REVIEW_RECHECK_ISSUES,
   wakeBlocked,
   wakePending,
@@ -147,6 +148,33 @@ const HALT_WHY = {
   [ROW_OUTCOME.INSTANCE_UNAVAILABLE]: "The tenant instance could not be reached before submission; this row remains safely retryable.",
 };
 
+/**
+ * How long after its latest request a dispatched punch that server history
+ * does not show may be sent again. Gunicorn and the proxy end a request within
+ * about two minutes, so the earlier request has committed or rolled back by then.
+ */
+export const RESEND_AFTER_MS = 10 * 60 * 1000;
+
+/**
+ * Whether a dispatched punch may be sent again. History must have been read
+ * without error and contain no matching punch, and the server must never have
+ * claimed a duplicate. The resend repeats the stored timestamp exactly, and
+ * HRMS refuses a second Employee Checkin for the same employee and time, so a
+ * request that did land makes the resend fail rather than add a second record.
+ * The next verification then finds the first.
+ *
+ * Without this, a request lost before it reached the server (wifi dropping at
+ * a geofence exit) held every later punch of that employee in the queue
+ * forever. The server's bulk endpoint also reports every refused record as a
+ * bare HTTP 500, so a refusal looked as uncertain as a lost request.
+ *
+ * ponytail: wall clock; a clock rewound past the dispatch delays the resend
+ * until it catches up.
+ */
+const mayResend = (row, verification, now = Date.now()) =>
+  verification.reason === "no-exact-match-in-visible-history" && !row.duplicate &&
+  Number(row.uploadAttemptAt) > 0 && now - row.uploadAttemptAt >= RESEND_AFTER_MS;
+
 const attachConfirmedPhoto = async (row, serverCheckinId, syncScope, report = {}) => {
   if (!row.payload?.photoUri) return;
   const photo = await uploadQueuedPhoto({ photoUri: row.payload.photoUri, docname: serverCheckinId, syncScope });
@@ -219,10 +247,16 @@ const syncRow = async (row, syncScope, report) => {
         await markRetry({ id: row.id, claimOwner: row.claimOwner, error: "Server verification is temporarily unavailable." });
         return ROW_OUTCOME.OFFLINE;
       }
-      await markNeedsReview({ id: row.id, claimOwner: row.claimOwner,
-        error: "Previous attendance upload could not be confirmed by exact server history.",
-        verificationIssue: verification.reason || "upload-outcome-unverified" });
-      return ROW_OUTCOME.NEEDS_REVIEW;
+      if (!mayResend(row, verification)) {
+        await markNeedsReview({ id: row.id, claimOwner: row.claimOwner,
+          error: "Previous attendance upload could not be confirmed by exact server history.",
+          verificationIssue: verification.reason || "upload-outcome-unverified" });
+        return ROW_OUTCOME.NEEDS_REVIEW;
+      }
+      logAttendanceDiagnostic(QUEUE_LOG, `#${row.id} verification → resend`, {
+        reason: `No matching server record ${RESEND_AFTER_MS / 60000}+ minutes after the last request; sending the identical record again.`,
+        lastDispatchAt: isoTime(row.uploadAttemptAt),
+      });
     }
 
     // A connected interface does not establish that this tenant is reachable.
@@ -416,7 +450,9 @@ const verifyInterruptedUploads = async (scope, syncScope, summary) => {
     await assertAttendanceQueueScope(syncScope);
     const verification = await verifyQueuedAttendance(row, { syncScope });
     await assertAttendanceQueueScope(syncScope);
+    let next = "needs_review";
     if (verification.verified) {
+      next = "synced";
       const changed = await recordServerVerification({ row, evidence: verification.evidence });
       if (changed) {
         notifyQueueChanged();
@@ -425,10 +461,14 @@ const verifyInterruptedUploads = async (scope, syncScope, summary) => {
           status: "synced", outcome: "verified-interrupted-upload" });
         await attachConfirmedPhoto(row, verification.evidence.name, syncScope, summary.records[summary.records.length - 1]);
       }
+    } else if (mayResend(row, verification) && await requeueForResend({ row })) {
+      // Claimed by this same run, which verifies once more and then resends.
+      next = "pending (resend)";
+      notifyQueueChanged();
     } else {
       await recordVerificationIssue({ row, reason: verification.reason || "upload-outcome-unverified" });
     }
-    logAttendanceDiagnostic(QUEUE_LOG, `#${row.id} needs_review → ${verification.verified ? "synced" : "needs_review"} (automatic re-check)`, {
+    logAttendanceDiagnostic(QUEUE_LOG, `#${row.id} needs_review → ${next} (automatic re-check)`, {
       reason: verification.verified ? `Verified as ${verification.evidence.name}` : verification.reason,
     });
     if (!verification.verified && verification.reason === "server-unavailable") break;

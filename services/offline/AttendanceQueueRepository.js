@@ -583,9 +583,11 @@ export const renewAttendanceClaim = async ({ id, claimOwner, now = Date.now(), l
   if (!claimOwner) throw claimChanged();
   validateClaim(claimOwner, now, leaseMs);
   const database = await getDatabase();
+  // The latest dispatch, not the first: a resend (see AttendanceSyncService
+  // mayResend) must restart the window in which its request may be in flight.
   const row = await database.getFirstAsync(
     `UPDATE ${QUEUE_TABLE} SET claimExpiresAt = ?,
-       uploadAttemptAt = CASE WHEN ? THEN COALESCE(uploadAttemptAt, ?) ELSE uploadAttemptAt END
+       uploadAttemptAt = CASE WHEN ? THEN ? ELSE uploadAttemptAt END
       WHERE id = ? AND status = 'syncing' AND claimOwner = ? AND claimExpiresAt > ?
         AND claimExpiresAt <= ? RETURNING *;`,
     [now + leaseMs, beginUpload ? 1 : 0, now, id, claimOwner, now, now + QUEUE_CLAIM_LEASE_MS],
@@ -856,6 +858,25 @@ export const recordServerVerification = async ({ row, evidence, now = Date.now()
        AND action = ? AND status = ? AND updatedAt = ? AND verificationCheckedAt IS ?;`,
     [now, JSON.stringify({ ...evidence, originalStatus: row.verificationEvidence?.originalStatus ?? row.status }), QUEUE_STATUS.SYNCED, evidence.name, now,
       row.id, row.tenantKey, row.employeeId, row.timestamp, row.action, row.status, row.updatedAt, row.verificationCheckedAt],
+  );
+  return result?.changes ?? 0;
+};
+
+/**
+ * Returns a dispatched review row to `pending` so the drain sends it again; see
+ * AttendanceSyncService#mayResend for when that is safe. Only a row the claim
+ * would take next moves. A row with older unresolved work ahead of it, or a
+ * checkout whose check-in is unconfirmed or rejected, stays in review.
+ */
+export const requeueForResend = async ({ row, now = Date.now() }) => {
+  const database = await getDatabase();
+  const result = await database.runAsync(
+    `UPDATE ${QUEUE_TABLE} SET status = 'pending', nextAttemptAt = 0, updatedAt = ?
+      WHERE id = (SELECT candidate.id FROM ${QUEUE_TABLE} AS candidate
+        WHERE candidate.id = ? AND candidate.status = 'needs_review' AND candidate.updatedAt = ?
+          AND candidate.uploadAttemptAt IS NOT NULL AND IFNULL(candidate.duplicate, 0) = 0
+          AND ${CLAIM_DEPENDENCIES_SQL});`,
+    [now, row.id, row.updatedAt],
   );
   return result?.changes ?? 0;
 };

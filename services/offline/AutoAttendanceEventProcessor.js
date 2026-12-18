@@ -4,6 +4,7 @@ import * as Events from "./AutoAttendanceEventRepository";
 import { findBySourceEventId } from "./AttendanceQueueRepository";
 import { submitAutoAttendance, notifyQueueChanged } from "./AttendanceQueueService";
 import { canonicalAttendanceTime, verifyQueuedAttendance } from "./AttendanceVerification";
+import { RESEND_AFTER_MS } from "./AttendanceSyncService";
 import { assertAttendanceQueueScope } from "./attendanceQueueProvenance";
 import { captureAttendanceQueueScope } from "./attendanceQueueProvenance";
 import { readAttendanceConfig } from "./attendanceConfigCache";
@@ -486,8 +487,14 @@ const recheckReviewEvents = async (scope, config) => {
       employeeDocname: config.employeeDocname, timestamp: row.punchTimestamp,
       action: autoEventAttendanceAction(row.event) }, { syncScope: scope });
     await assertAttendanceQueueScope(scope);
-    await updateOwned(row.eventId, { status: verification.verified ? PENDING : NEEDS_REVIEW,
-      reason: verification.verified ? "server-record-verified" : verification.reason,
+    // Same rule as the queue (AttendanceSyncService mayResend): a dispatch that
+    // history does not show is sent again with its frozen punchTimestamp, or
+    // this one lost request holds every later crossing forever.
+    const resend = !verification.verified && verification.reason === "no-exact-match-in-visible-history" &&
+      Date.now() - row.onlineAttemptAt >= RESEND_AFTER_MS;
+    await updateOwned(row.eventId, { status: verification.verified || resend ? PENDING : NEEDS_REVIEW,
+      reason: verification.verified ? "server-record-verified" : resend ? "resend-unconfirmed-dispatch" : verification.reason,
+      ...(resend ? { onlineAttemptAt: null } : {}),
       outcome: { ...row.outcome, lastVerifiedAt: Date.now() } });
     if (verification.verified) verifiedDispatches.set(row.eventId, {
       onlineAttemptAt: row.onlineAttemptAt, punchTimestamp: row.punchTimestamp, verification,
