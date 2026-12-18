@@ -1,0 +1,56 @@
+{
+ "G1": {
+  "title": "Ask",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/assistant/data.js). Answers are server text, so they stay English in Arabic."
+ },
+ "G2": {
+  "title": "Thinking",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/assistant/data.js). Answers are server text, so they stay English in Arabic."
+ },
+ "G3": {
+  "title": "Number answer",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/assistant/data.js). Answers are server text, so they stay English in Arabic."
+ },
+ "G4": {
+  "title": "Table answer",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/assistant/data.js). Answers are server text, so they stay English in Arabic."
+ },
+ "G5": {
+  "title": "Couldn’t answer",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/assistant/data.js). Answers are server text, so they stay English in Arabic."
+ },
+ "G6": {
+  "title": "Speak your question",
+  "ui": "built",
+  "data": "sample",
+  "note": "View only (VoiceSheet in ChatView.jsx), not wired: needs a native audio/speech package and a new store build. The mic is hidden until a screen passes onMic."
+ },
+ "G7": {
+  "title": "Conversations",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data. Needs a saved-conversations backend."
+ },
+ "G8": {
+  "title": "Answer feedback",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data, kept in memory. Needs a feedback backend."
+ },
+ "G9": {
+  "title": "Offline",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/assistant/data.js). Answers are server text, so they stay English in Arabic."
+ }
+}

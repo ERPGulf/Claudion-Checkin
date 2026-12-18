@@ -76,8 +76,12 @@ export function formatTime(date) {
  * gate nothing — submitting still runs the same checks and raises the same
  * Alerts on both screens, so the classic screen's behaviour is unchanged.
  */
-export default function useAttendanceRequest() {
+export default function useAttendanceRequest({ onSent, onFailed } = {}) {
   useTranslation();
+  // 2.0 screens show the outcome themselves; same contract as useLeaveRequest.
+  // The caller must not navigate when the screen was left while sending.
+  const outcome = useRef({});
+  outcome.current = { onSent, onFailed };
   const actionGeneration = useRef(getAuthSessionGeneration()).current;
   const employeeCode = useSelector(selectEmployeeCode);
 
@@ -251,6 +255,8 @@ export default function useAttendanceRequest() {
    * ------------------------------------------------------------------- */
 
   const handleSubmit = useCallback(async () => {
+    let created = false;
+    let attachmentFailed = false;
     try {
       if (!employeeCode) {
         Alert.alert(t("Error"), t("Employee not found"));
@@ -288,17 +294,20 @@ export default function useAttendanceRequest() {
 
       if (!res.success) {
         hapticsMessage('error');
-        Alert.alert(t("Error"), translateMessage(res.message));
+        if (outcome.current.onFailed) outcome.current.onFailed();
+        else Alert.alert(t("Error"), translateMessage(res.message));
         return;
       }
 
       const docname = res.docname;
+      created = true;
 
       // ✅ OPTIONAL FILE
       if (attachment) {
         const uploadRes = await uploadAttendanceAttachment(attachment, docname, { capabilityScope });
 
-        if (uploadRes?.error) {
+        attachmentFailed = !!uploadRes?.error;
+        if (attachmentFailed && !outcome.current.onSent) {
           Alert.alert(
             t("Warning"),
             t("Request created, but attachment upload failed."),
@@ -329,7 +338,8 @@ export default function useAttendanceRequest() {
       resetHistoryPage();
 
       hapticsMessage('success');
-      Alert.alert(t("Success"), t("Attendance request submitted!"));
+      if (outcome.current.onSent) outcome.current.onSent({ attachmentFailed });
+      else Alert.alert(t("Success"), t("Attendance request submitted!"));
 
       // Reset
       setAttachment(null);
@@ -340,7 +350,11 @@ export default function useAttendanceRequest() {
       setToTime(new Date());
     } catch (error) {
       hapticsMessage('error');
-      Alert.alert(t("Error"), t("Something went wrong"));
+      // Created before the failure: telling the person to send it again would
+      // make a second request.
+      if (created && outcome.current.onSent) outcome.current.onSent({ attachmentFailed });
+      else if (outcome.current.onFailed) outcome.current.onFailed();
+      else Alert.alert(t("Error"), t("Something went wrong"));
     } finally {
       setLoading(false);
     }

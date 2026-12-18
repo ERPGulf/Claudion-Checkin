@@ -1,0 +1,21 @@
+{
+  "You’re offline · updated {{time}}": "أنت غير متصل · آخر تحديث {{time}}",
+  "Checking in yourself needs a connection. Automatic punches are saved and sent later.": "يتطلب التسجيل اليدوي اتصالًا. تُحفظ التسجيلات التلقائية وتُرسل لاحقًا.",
+  "Opens the details": "يفتح التفاصيل",
+  "Update ready": "التحديث جاهز",
+  "Takes a few seconds. Punches are kept.": "يستغرق بضع ثوانٍ. تبقى التسجيلات محفوظة.",
+  "Restart": "إعادة التشغيل",
+  "Hides this message": "يخفي هذه الرسالة",
+  "Update Claudion to continue": "حدّث كلاوديون للمتابعة",
+  "This version no longer works with {{company}}. Punches waiting on this phone are safe and are sent after the update.": "لم يعد هذا الإصدار يعمل مع {{company}}. التسجيلات المنتظرة على هذا الهاتف آمنة وتُرسل بعد التحديث.",
+  "Update now": "حدّث الآن",
+  "{{name}} isn’t turned on for you": "{{name}} غير مفعّل لك",
+  "Your company chooses which apps you can use. Ask your HR or IT team if you need it.": "تحدد شركتك التطبيقات التي يمكنك استخدامها. اسأل فريق الموارد البشرية أو تقنية المعلومات إن احتجت إليه.",
+  "Back to Home": "العودة إلى الرئيسية",
+  "Something went wrong": "حدث خطأ ما",
+  "We couldn’t load today’s attendance. Punches already saved on this phone are safe.": "تعذّر تحميل حضور اليوم. التسجيلات المحفوظة على هذا الهاتف آمنة.",
+  "Get help": "الحصول على مساعدة",
+  "Please sign in again": "يُرجى تسجيل الدخول مجددًا",
+  "Your session has ended. Punches waiting to send stay on this phone and are sent after you sign in.": "انتهت جلستك. تبقى التسجيلات المنتظرة على هذا الهاتف وتُرسل بعد تسجيل دخولك.",
+  "Sign in again": "تسجيل الدخول مجددًا"
+}

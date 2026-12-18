@@ -16,10 +16,11 @@ import { useSelector } from "react-redux";
 import { Toast } from "react-native-toast-message/lib/src/Toast";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import Constants from "expo-constants";
-import * as Updates from "expo-updates";
 import { BRAND_TEAL_MINT, RADIUS, SPACING, TYPO } from "../constants";
 import { withAlpha } from "../utils/color";
 import useAppTheme from "../hooks/useAppTheme";
+import useSignOut from "../hooks/useSignOut";
+import useUpdateCheck from "../hooks/useUpdateCheck";
 import Card from "../components/common/Card";
 import SectionHeader from "../components/common/SectionHeader";
 import SettingsRow, { RowDivider } from "../components/common/SettingsRow";
@@ -35,17 +36,10 @@ import LocationOnboardingTestSetting from "../components/settings/LocationOnboar
 import HomeExperienceSetting from "../components/experimental/HomeExperienceSetting";
 import user from "../assets/images/user.png";
 import { hapticsMessage } from "../utils/HapticsMessage";
-import { clearTokens, clearStore } from "../services/api/apiClient";
-import { clearOfflineAttendance } from "../services/offline/AttendanceQueueService";
-import apiClient from "../services/api/apiClient";
-import { clearAuthCache } from "../services/api/authHelper";
-import { invalidateAuthSession } from "../utils/authSessionGuard";
 import {
-  clearFcmRegistration,
   getClientFcmToken,
 } from "../services/notifications/fcm.service";
 import * as Device from "expo-device";
-import { describeRunningUpdate } from "../utils/otaUpdate";
 
 const maskToken = (token) => {
   if (!token) {
@@ -64,11 +58,10 @@ function Profile() {
   const navigation = useNavigation();
   const bottomTabBarHeight = useBottomTabBarHeight();
   const { colors, isDark } = useAppTheme();
-  const [isCheckingUpdate, setIsCheckingUpdate] = useState(false);
-  const [updateStatus, setUpdateStatus] = useState({ key: "Ready to check for an OTA update.", tone: "info" });
+  const { isCheckingUpdate, updateStatus, updateChannel, runningUpdate, handleCheckForUpdates } = useUpdateCheck();
+  const { isSigningOut, handleLogout } = useSignOut();
   const [clientToken, setClientToken] = useState(null);
   const [isSharingClientToken, setIsSharingClientToken] = useState(false);
-  const [isSigningOut, setIsSigningOut] = useState(false);
   const [mockToastCount, setMockToastCount] = useState(0);
 
   useLayoutEffect(() => {
@@ -87,21 +80,7 @@ function Profile() {
   const appVersion =
     Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? "unknown";
   const buildNumber = Constants.nativeBuildVersion ?? "unknown";
-  // `||`, not `??`: a dev build reports the channel as "" rather than null, and
-  // an empty string rendered an empty pill in the hero.
-  const updateChannel = Updates.channel || "none";
   const isProductionChannel = updateChannel === "production";
-  // Which JS this device is actually running. The native version above answers
-  // which binary is installed, which an OTA does not change — so two devices can
-  // both report 1.2.0 (12) and be weeks apart. See utils/otaUpdate.js.
-  const runningUpdate = describeRunningUpdate({
-    updateId: Updates.updateId,
-    createdAt: Updates.createdAt,
-    channel: Updates.channel,
-    runtimeVersion: Updates.runtimeVersion,
-    isEmbeddedLaunch: Updates.isEmbeddedLaunch,
-    isEnabled: Updates.isEnabled,
-  });
   const isIosSimulator = Platform.OS === "ios" && !Device.isDevice;
   const tokenDisplayText = isIosSimulator
     ? t("Unavailable on iOS Simulator. Use a physical iPhone to generate an FCM token.")
@@ -254,119 +233,6 @@ function Profile() {
     });
 
     setMockToastCount((prev) => prev + 1);
-  };
-
-  const handleCheckForUpdates = async () => {
-    if (__DEV__ || !Updates.isEnabled) {
-      const message =
-        "Install an EAS build to test OTA updates. Expo Go does not use your EAS update channel.";
-
-      setUpdateStatus({ key: message, tone: "info" });
-      Toast.show({
-        type: "info",
-        text1: t("OTA check unavailable"),
-        text2: t(message),
-        visibilityTime: 4000,
-        autoHide: true,
-      });
-      return;
-    }
-
-    try {
-      setIsCheckingUpdate(true);
-      setUpdateStatus({ key: "Checking {{channel}} for a new update...", values: { channel: updateChannel }, tone: "info" });
-
-      const update = await Updates.checkForUpdateAsync();
-
-      if (!update.isAvailable) {
-        setUpdateStatus({ key: "No OTA update available on {{channel}}.", values: { channel: updateChannel }, tone: "neutral" });
-        Toast.show({
-          type: "info",
-          text1: t("No update available"),
-          text2: t("Channel: {{channel}}", { channel: updateChannel }),
-          visibilityTime: 3000,
-          autoHide: true,
-        });
-        return;
-      }
-
-      setUpdateStatus({ key: "Update found. Downloading now...", tone: "success" });
-      await Updates.fetchUpdateAsync();
-
-      Toast.show({
-        type: "success",
-        text1: t("Update downloaded"),
-        text2: t("The app will reload to apply it."),
-        visibilityTime: 2500,
-        autoHide: true,
-      });
-
-      setUpdateStatus({ key: "Update downloaded. Reloading app...", tone: "success" });
-      await Updates.reloadAsync();
-    } catch (error) {
-      const message = "Unable to check for OTA updates.";
-
-      setUpdateStatus({ key: message, tone: "error" });
-      Toast.show({
-        type: "error",
-        text1: t("OTA check failed"),
-        text2: t(message),
-        visibilityTime: 4000,
-        autoHide: true,
-      });
-    } finally {
-      setIsCheckingUpdate(false);
-    }
-  };
-
-  const handleLogout = async () => {
-    // The confirmation dialog can be dismissed and reopened faster than the
-    // teardown runs, and two overlapping logouts race each other's storage
-    // writes for no benefit.
-    if (isSigningOut) return;
-    setIsSigningOut(true);
-    invalidateAuthSession();
-
-    try {
-      hapticsMessage("success");
-
-      // 1. Remove FCM registration to avoid cross-user push delivery.
-      await clearFcmRegistration();
-
-      // 1b. Drop the cached attendance rules for the same reason: they are the
-      // previous employee's reporting locations and policy flags, and would
-      // otherwise govern the next one's offline check-ins.
-      //
-      // Queued punches are deliberately KEPT. They are payroll data the employee
-      // has already earned, and logging out is not a decision to discard it —
-      // the drain is scoped to the authenticated employee, so nobody else's
-      // token can upload them.
-      await clearOfflineAttendance();
-
-      // 2. Clear tokens from storage
-      await clearTokens();
-
-      // 3. Clear cached auth data
-      clearAuthCache();
-
-      // 4. Clear redux store
-      clearStore();
-
-      // 5. Remove axios authorization header
-      delete apiClient.defaults.headers.common.Authorization;
-    } catch (error) {
-      hapticsMessage("error");
-      Toast.show({
-        type: "error",
-        text1: t("Logout failed"),
-        autoHide: true,
-        visibilityTime: 3000,
-      });
-      // Only on failure. On success `clearStore()` has already swapped the
-      // navigator, so this component is unmounted and setting state on it would
-      // be a no-op at best.
-      setIsSigningOut(false);
-    }
   };
 
   return (

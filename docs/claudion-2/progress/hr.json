@@ -1,0 +1,128 @@
+{
+ "E1": {
+  "title": "Overview",
+  "ui": "checked",
+  "data": "partial",
+  "note": "Requests, employee code and links are live. Leave balance and payslips exist only in sample data: the server has no endpoint (docs/claudion-2/api/hr.md)."
+ },
+ "E2": {
+  "title": "New request · choose a type",
+  "ui": "checked",
+  "data": "live",
+  "note": "Types that HR turned off are left out."
+ },
+ "E3": {
+  "title": "Requests",
+  "ui": "checked",
+  "data": "live",
+  "note": "Leave, expenses and loans in one list. The server sends at most 20 leave and 20 loan records, so counts are hidden when a page is full. No currency is shown for expenses and loans: the server does not send it."
+ },
+ "E4": {
+  "title": "Request detail · approval steps",
+  "ui": "checked",
+  "data": "partial",
+  "note": "Fields of the request are live. The steps and the sent time exist only in sample data."
+ },
+ "E5": {
+  "title": "Leave form",
+  "ui": "checked",
+  "data": "live",
+  "note": "Dates stay empty until one is picked"
+ },
+ "E6": {
+  "title": "Leave form · choose a type",
+  "ui": "checked",
+  "data": "live",
+  "note": "Sick and unpaid leave keep the app's medkit and wallet icons; the design's are placeholders"
+ },
+ "E7": {
+  "title": "Leave form · remote work policy",
+  "ui": "checked",
+  "data": "live",
+  "note": "Attachment field kept: the server accepts it for remote days too"
+ },
+ "E8": {
+  "title": "Expense claim form",
+  "ui": "checked",
+  "data": "live",
+  "note": "No currency from the server, so the amount has none"
+ },
+ "E9": {
+  "title": "Loan form",
+  "ui": "checked",
+  "data": "live",
+  "note": "Repayment method (needed by the server, one option) is sent without a field; the note on the page says it"
+ },
+ "E10": {
+  "title": "Complaint form",
+  "ui": "checked",
+  "data": "live",
+  "note": ""
+ },
+ "E11": {
+  "title": "Resignation form",
+  "ui": "checked",
+  "data": "live",
+  "note": "Live screens say 'Resignation date', not 'Last working day': that is the field the server stores. See api/hr.md"
+ },
+ "E12": {
+  "title": "Resignation · confirm",
+  "ui": "checked",
+  "data": "live",
+  "note": "Same wording note as E11"
+ },
+ "E13": {
+  "title": "Resignation · sent",
+  "ui": "checked",
+  "data": "live",
+  "note": "Same wording note as E11. 'Sent' is the phone's clock"
+ },
+ "E14": {
+  "title": "Documents",
+  "ui": "checked",
+  "data": "live",
+  "note": "The three record documents the company set up. A document with no filled field is left out. The state comes from a countdown or expiry field, if the company chose one."
+ },
+ "E15": {
+  "title": "Document detail",
+  "ui": "checked",
+  "data": "live",
+  "note": "Route HR document { slot } and Shortcut1-3. Fields, their order and other labels are the company's choice."
+ },
+ "E16": {
+  "title": "My QR code",
+  "ui": "checked",
+  "data": "live",
+  "note": "The server picture; if HR made no code, an error with Try again is shown."
+ },
+ "E17": {
+  "title": "Notices",
+  "ui": "checked",
+  "data": "sample",
+  "note": "No server method. The tab exists only with SAMPLE_DATA; a release has three tabs."
+ },
+ "E18": {
+  "title": "Notice detail",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Route HR notice { id }, only with SAMPLE_DATA."
+ },
+ "E19": {
+  "title": "Payslips",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Route Payslips, only with SAMPLE_DATA. The row on Overview also."
+ },
+ "E20": {
+  "title": "Payslip detail",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Route Payslip { id }, only with SAMPLE_DATA. Download says that sample data has no files."
+ },
+ "E21": {
+  "title": "Couldn’t send · form kept",
+  "ui": "checked",
+  "data": "live",
+  "note": "All five forms. If the phone was online the text says to try again or tell HR"
+ }
+}

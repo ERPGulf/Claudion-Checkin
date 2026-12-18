@@ -2,7 +2,11 @@ import React from "react";
 import Toast from "react-native-toast-message";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SPACING } from "../constants";
-import { toastConfig } from "./Config";
+import { toastConfig as oldConfig } from "./Config";
+import { V2_UI } from "../v2/flags";
+import { toastConfig as v2Config } from "../v2/ui/feedback";
+
+const toastConfig = V2_UI ? v2Config : oldConfig;
 
 /**
  * The app's single <Toast> host.
@@ -21,6 +25,9 @@ import { toastConfig } from "./Config";
  */
 function AppToast() {
   const insets = useSafeAreaInsets();
+
+  // 2.0 shows toasts above the tab bar or the action bar, both about 66 pt tall.
+  if (V2_UI) return <Toast position="bottom" bottomOffset={insets.bottom + 78} config={toastConfig} />;
 
   return <Toast topOffset={insets.top + SPACING.sm} config={toastConfig} />;
 }

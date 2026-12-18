@@ -103,10 +103,30 @@ function auditSource(code, filename, keys) {
 function sourceFiles(directory) {
   if (!fs.existsSync(directory)) return [];
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
-    if (entry.name.startsWith('.') || ['node_modules', 'ios', 'android', '__tests__', 'test-utils', 'scripts', 'assets', 'docs', 'build', 'dist'].includes(entry.name)) return [];
+    if (entry.name.startsWith('.') || ['node_modules', 'ios', 'android', '__tests__', 'test-utils', 'scripts', 'assets', 'docs', 'build', 'dist', 'tools', 'gallery', 'gallery.jsx', 'sample.js'].includes(entry.name)) return [];
     const file = path.join(directory, entry.name);
     return entry.isDirectory() ? sourceFiles(file) : /\.(js|jsx|ts|tsx)$/.test(entry.name) ? [file] : [];
   });
+}
+
+/** 2.0 text (v2/strings): the key is the English text, so only the Arabic needs checking. */
+function readV2(root) {
+  const directory = path.join(root, 'v2/strings');
+  const keys = new Set();
+  const errors = [];
+  if (!fs.existsSync(directory)) return { keys, errors };
+  for (const name of fs.readdirSync(directory).filter(file => file.endsWith('.ar.json'))) {
+    const source = JSON.parse(fs.readFileSync(path.join(directory, name), 'utf8'));
+    for (const [key, value] of Object.entries(source)) {
+      keys.add(key);
+      if (typeof value !== 'string' || !value.trim()) { errors.push(`v2/${name}: empty or malformed ${key}`); continue; }
+      const permitted = /_(zero|one|two)$/.test(key) ? ['count'] : [];
+      const english = unique(tokens(key));
+      const arabic = unique(tokens(value));
+      if (english.some(token => !arabic.includes(token) && !permitted.includes(token)) || arabic.some(token => !english.includes(token))) errors.push(`v2/${name}: interpolation mismatch ${key}`);
+    }
+  }
+  return { keys, errors };
 }
 
 function auditRepository(root = ROOT) {
@@ -118,10 +138,13 @@ function auditRepository(root = ROOT) {
   const resourceAudit = validateResources(resources);
   const sourceAudit = { untranslated: [], missingKeys: [], invariant: [], cataloguedSource: [], dynamicCalls: [] };
   const keys = new Set(Object.keys(resourceAudit.catalogues.en));
+  const v2 = readV2(root);
+  resourceAudit.errors.push(...v2.errors);
+  const v2Keys = new Set([...keys, ...v2.keys]);
   const files = sourceFiles(root).filter(file => !file.includes(`${path.sep}localization${path.sep}`));
   for (const file of files) {
     const relative = path.relative(root, file).split(path.sep).join('/');
-    const audit = auditSource(fs.readFileSync(file, 'utf8'), relative, keys);
+    const audit = auditSource(fs.readFileSync(file, 'utf8'), relative, relative.startsWith('v2/') ? v2Keys : keys);
     for (const field of Object.keys(sourceAudit)) sourceAudit[field].push(...audit[field]);
   }
   return {

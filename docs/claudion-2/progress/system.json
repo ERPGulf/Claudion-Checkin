@@ -1,0 +1,44 @@
+{
+ "X1": {
+  "title": "Loading",
+  "ui": "checked",
+  "data": "none",
+  "note": "LoadingView. Not connected: Home has no loading state of its own today."
+ },
+ "X2": {
+  "title": "Home · offline",
+  "ui": "checked",
+  "data": "live",
+  "note": "OfflineNotice (floating, same states as the 1.x OfflineBanner) is live once App.js mounts AppNotices. OfflineCard is the in-page banner; Home has to place it. Kit Punch has no refresh icon in the offline state."
+ },
+ "X3": {
+  "title": "Update ready",
+  "ui": "checked",
+  "data": "live",
+  "note": "UpdateNotice, live once App.js mounts AppNotices. Update logic moved unchanged to hooks/useAppUpdate.js. A tap on the text hides it until the app is opened again."
+ },
+ "X4": {
+  "title": "Update needed",
+  "ui": "checked",
+  "data": "none",
+  "note": "UpdateNeededView only. The server has no minimum version today: see api/system.md."
+ },
+ "X5": {
+  "title": "App not turned on",
+  "ui": "checked",
+  "data": "live",
+  "note": "ModuleOffView. Live once v2/navigation/gate.jsx uses it."
+ },
+ "X6": {
+  "title": "Something went wrong",
+  "ui": "checked",
+  "data": "live",
+  "note": "ProblemView for a page that did not load; CrashScreen for ErrorBoundary, without Get help because the navigator is gone there."
+ },
+ "X7": {
+  "title": "Session ended",
+  "ui": "checked",
+  "data": "live",
+  "note": "SessionEnded. Live once App.js calls markSessionEnded on forced sign-out. It shows over the sign-in screen, not over Home: the app is already signed out. The kit sheet also shows a close button."
+ }
+}

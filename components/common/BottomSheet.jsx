@@ -60,6 +60,8 @@ function BottomSheet({
   subtitle,
   closeLabel = t("Close"),
   maxHeightRatio = 0.75,
+  // Colours and type of the 2.0 sheet (v2/ui/feedback.jsx). Remove with 1.x.
+  skin,
   children,
 }) {
   const { isRTL, direction } = useTranslation();
@@ -202,7 +204,7 @@ function BottomSheet({
           flex: 1,
           justifyContent: 'flex-end',
           opacity: progress,
-          backgroundColor: isDark ? 'rgba(0,0,0,0.6)' : 'rgba(11,11,20,0.35)',
+          backgroundColor: skin ? `${skin.scrim}66` : isDark ? 'rgba(0,0,0,0.6)' : 'rgba(11,11,20,0.35)',
         }}
       >
         <Pressable
@@ -244,10 +246,10 @@ function BottomSheet({
               // Without this the panel clamps at maxHeight but its content
               // doesn't, so a long list runs off the bottom of the screen.
               flexShrink: 1,
-              backgroundColor: colors.cardBackground,
-              borderTopStartRadius: RADIUS.xxl,
-              borderTopEndRadius: RADIUS.xxl,
-              borderTopWidth: 1,
+              backgroundColor: skin?.surface ?? colors.cardBackground,
+              borderTopStartRadius: skin?.radius ?? RADIUS.xxl,
+              borderTopEndRadius: skin?.radius ?? RADIUS.xxl,
+              borderTopWidth: skin ? 0 : 1,
               borderColor: colors.cardBorder,
               paddingBottom: Math.max(insets.bottom, SPACING.lg),
               // Casts upward, over the page the sheet covers.
@@ -265,7 +267,7 @@ function BottomSheet({
                   width: 36,
                   height: 4,
                   borderRadius: RADIUS.pill,
-                  backgroundColor: colors.cardBorder,
+                  backgroundColor: skin?.grip ?? colors.cardBorder,
                   marginTop: SPACING.md,
                   marginBottom: SPACING.sm,
                 }}
@@ -274,15 +276,16 @@ function BottomSheet({
               <View
                 style={{
                   flexDirection: 'row',
-                  alignItems: 'flex-start',
-                  paddingHorizontal: SPACING.lg,
-                  paddingBottom: SPACING.md,
+                  alignItems: skin ? 'center' : 'flex-start',
+                  minHeight: skin ? 56 : undefined,
+                  paddingHorizontal: skin ? 20 : SPACING.lg,
+                  paddingBottom: skin ? 4 : SPACING.md,
                 }}
               >
                 <View style={{ flex: 1, minWidth: 0, paddingEnd: SPACING.sm }}>
                   <Text
                     accessibilityRole="header"
-                    style={{ ...TYPO.title3, color: colors.textPrimary }}
+                    style={{ ...TYPO.title3, color: colors.textPrimary, ...(skin ? { ...skin.title, fontWeight: undefined, color: skin.text } : null) }}
                   >
                     {title}
                   </Text>
@@ -293,6 +296,7 @@ function BottomSheet({
                         fontWeight: '400',
                         color: colors.textSecondary,
                         marginTop: 2,
+                        ...(skin ? { ...skin.subtitle, fontWeight: undefined, color: skin.textMuted } : null),
                       }}
                     >
                       {subtitle}
@@ -314,19 +318,19 @@ function BottomSheet({
                     borderRadius: RADIUS.pill,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundColor: colors.iconBackground,
+                    backgroundColor: skin ? 'transparent' : colors.iconBackground,
                   }}
                 >
                   <Ionicons
                     name="close"
-                    size={ICON.sm}
-                    color={colors.textSecondary}
+                    size={skin ? 22 : ICON.sm}
+                    color={skin?.text ?? colors.textSecondary}
                   />
                 </PressableScale>
               </View>
 
               <View
-                style={{ height: 1, backgroundColor: colors.dividerSubtle }}
+                style={{ height: 1, backgroundColor: skin ? 'transparent' : colors.dividerSubtle }}
               />
             </View>
 

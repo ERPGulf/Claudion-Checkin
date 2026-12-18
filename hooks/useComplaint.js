@@ -36,8 +36,14 @@ import { describeHttpFailure } from '../utils/httpDiagnostics';
  * `hasMessage` is an addition for the modern screen's inline validation; it is
  * derived from state that already exists and gates nothing.
  */
-export default function useComplaint() {
+export default function useComplaint({ onSent, onFailed } = {}) {
   useTranslation();
+  // 2.0 screens show the outcome themselves. Each callback replaces one Alert and
+  // is told nothing about the cause. Read through a ref, so a new function per
+  // render rebuilds nothing. It also runs when the screen was left while sending:
+  // the caller must not navigate then.
+  const outcome = useRef({});
+  outcome.current = { onSent, onFailed };
   const actionGeneration = useRef(getAuthSessionGeneration()).current;
   const [message, setMessage] = useState('');
   const [file, setFile] = useState(null);
@@ -106,7 +112,8 @@ export default function useComplaint() {
       // fixed message instead.
       if (result.error) {
         hapticsMessage('error');
-        Alert.alert(t("Error"), translateMessage(result.error));
+        if (outcome.current.onFailed) outcome.current.onFailed();
+        else Alert.alert(t("Error"), translateMessage(result.error));
         return;
       }
 
@@ -122,16 +129,18 @@ export default function useComplaint() {
 
       await getCapabilitySnapshot(capabilityScope);
       hapticsMessage('success');
-      Alert.alert(t("Success"), t("Complaint submitted successfully"));
+      if (!outcome.current.onSent) Alert.alert(t("Success"), t("Complaint submitted successfully"));
 
       setMessage('');
       setFile(null);
+      outcome.current.onSent?.();
     } catch (error) {
       // Fixed copy: `error.message` here can be a developer string such as
       // "Complaint created but docname missing".
       console.log('Complaint submit failed:', describeHttpFailure(error));
       hapticsMessage('error');
-      Alert.alert(t("Error"), t("Failed to submit complaint"));
+      if (outcome.current.onFailed) outcome.current.onFailed();
+      else Alert.alert(t("Error"), t("Failed to submit complaint"));
     } finally {
       setLoading(false);
     }

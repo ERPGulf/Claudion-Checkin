@@ -1,0 +1,44 @@
+{
+ "N1": {
+  "title": "Notifications",
+  "ui": "checked",
+  "data": "live",
+  "note": "Uses the 1.x inbox. Place, approver and result colours need the server; the real text is shown instead"
+ },
+ "N2": {
+  "title": "No notifications",
+  "ui": "checked",
+  "data": "live",
+  "note": ""
+ },
+ "N3": {
+  "title": "Notification opened",
+  "ui": "checked",
+  "data": "partial",
+  "note": "The button opens the list for that type (attendance, leave, expense). \"See the day\" needs the record link from the server"
+ },
+ "P1": {
+  "title": "Profile · office employee",
+  "ui": "checked",
+  "data": "partial",
+  "note": "Live: name, employee ID, place, company (QR sign-in), settings, sync, version. Job title, department, shift and leave balance need the server; Help and support is hidden until we have an address"
+ },
+ "P2": {
+  "title": "Language",
+  "ui": "checked",
+  "data": "live",
+  "note": ""
+ },
+ "P3": {
+  "title": "Appearance",
+  "ui": "checked",
+  "data": "live",
+  "note": ""
+ },
+ "P4": {
+  "title": "Sign out · punches waiting",
+  "ui": "checked",
+  "data": "live",
+  "note": "Count comes from the saved punches on the phone"
+ }
+}

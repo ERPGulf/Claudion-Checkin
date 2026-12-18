@@ -1,0 +1,91 @@
+import React from 'react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+jest.mock('../v2/flags', () => ({ V2_UI: true, SAMPLE_DATA: false }));
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useNavigation: () => ({ navigate: jest.fn(), goBack: jest.fn(), popTo: jest.fn() }),
+  useFocusEffect: (effect) => require('react').useEffect(effect, [effect]),
+}));
+jest.mock('react-redux', () => ({
+  useSelector: (selector) => selector({ user: { baseUrl: 'https://tenant.invalid', userDetails: { employeeCode: 'EMP-TEST' } }, featureSettings: { settings: null } }),
+}));
+let mockRecovery;
+const mockSignOut = jest.fn(async () => {});
+jest.mock('../hooks/useAttendanceRecovery', () => () => mockRecovery);
+jest.mock('../hooks/useSignOut', () => () => ({ isSigningOut: false, handleLogout: mockSignOut }));
+jest.mock('../hooks/useUpdateCheck', () => () => ({ updateStatus: { key: 'Status' }, runningUpdate: { label: '', runtimeVersion: '' } }));
+jest.mock('expo-device', () => ({}));
+jest.mock('expo-constants', () => ({ __esModule: true, default: { nativeAppVersion: '2.0.0', nativeBuildVersion: '1' } }));
+jest.mock('../hooks/useOfflineStatus', () => () => ({ offlineSyncSupported: null }));
+jest.mock('../hooks/useFeatureSettings', () => ({ __esModule: true, default: () => ({ isError: false, refresh: jest.fn() }), useFeatureEnabled: () => true }));
+jest.mock('../services/notifications/localNotifications', () => ({ ensureNotificationSetup: jest.fn(async () => true) }));
+jest.mock('../services/offline/attendanceConfigCache', () => ({ readAttendanceConfig: jest.fn(async () => null) }));
+jest.mock('../components/settings/AttendanceSyncTestSetting', () => () => null);
+jest.mock('../components/settings/CrashlyticsTestSetting', () => () => null);
+jest.mock('../components/settings/LocationOnboardingTestSetting', () => () => null);
+
+/* eslint-disable import/first */
+import { getLanguage, LANGUAGE_KEY, setLanguage } from '../localization';
+import Profile from '../v2/modules/profile/Profile';
+/* eslint-enable import/first */
+
+const METRICS = { insets: { top: 0, bottom: 0, left: 0, right: 0 }, frame: { x: 0, y: 0, width: 393, height: 852 } };
+const show = async () => {
+  const screen = render(<SafeAreaProvider initialMetrics={METRICS}><Profile /></SafeAreaProvider>);
+  await act(async () => {});
+  return screen;
+};
+
+beforeEach(async () => {
+  mockSignOut.mockClear();
+  await AsyncStorage.clear();
+  await act(async () => { await setLanguage('en'); });
+  mockRecovery = { counts: { recoverableCount: 0, syncingCount: 0 }, rows: [], automaticEvents: [], open: jest.fn(), close: jest.fn(), sync: jest.fn() };
+});
+
+test('signing out with saved punches says they stay and are sent later', async () => {
+  mockRecovery.counts = { recoverableCount: 1, syncingCount: 0 };
+  mockRecovery.automaticEvents = [{ eventId: 'e1', status: 'pending' }];
+  const screen = await show();
+  screen.getByText('2 punches');
+  screen.getByText('Waiting to send');
+  expect(screen.queryByText(/All punches sent/)).toBeNull();
+  fireEvent.press(screen.getByLabelText('Sign out, Punches waiting to send stay on this phone'));
+  screen.getByText('2 punches are waiting to send. They stay on this phone and are sent when you sign in again.');
+  expect(mockSignOut).not.toHaveBeenCalled();
+  await act(async () => { fireEvent.press(screen.getByLabelText('Sign out')); });
+  expect(mockSignOut).toHaveBeenCalledTimes(1);
+});
+
+test('a punch that needs attention is not called waiting, and a failed read is not called sent', async () => {
+  mockRecovery.counts = { recoverableCount: 0, rejectedCount: 1 };
+  let screen = await show();
+  screen.getByText('1 punch needs attention');
+  screen.unmount();
+  mockRecovery = { ...mockRecovery, counts: null, error: 'Could not read saved attendance. Please try again.' };
+  screen = await show();
+  screen.getByText('Could not read saved punches');
+  expect(screen.queryByText(/All punches sent|Up to date/)).toBeNull();
+});
+
+test('a release shows no invented account details', async () => {
+  const screen = await show();
+  expect(screen.queryByText(/Rimal|Accountant|Leave balance|Shift|Help and support/)).toBeNull();
+  expect(screen.getAllByText('tenant.invalid').length).toBeGreaterThan(0);
+});
+
+test('"Match phone" stores no language, so the phone decides at the next start', async () => {
+  await AsyncStorage.setItem(LANGUAGE_KEY, 'ar');
+  const screen = await show();
+  fireEvent.press(screen.getByLabelText(/^Language/));
+  await act(async () => { fireEvent.press(screen.getByLabelText('Match phone, Uses your phone’s language')); });
+  await waitFor(async () => expect(await AsyncStorage.getItem(LANGUAGE_KEY)).toBeNull());
+  fireEvent.press(screen.getByLabelText(/^Language/));
+  await act(async () => { fireEvent.press(screen.getByLabelText('العربية, Arabic')); });
+  await waitFor(async () => expect(await AsyncStorage.getItem(LANGUAGE_KEY)).toBe('ar'));
+  expect(getLanguage()).toBe('ar');
+});

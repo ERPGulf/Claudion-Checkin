@@ -7,72 +7,20 @@ import { t, useTranslation } from '../localization';
 // banner so the user can apply it from ANY screen without waiting for a cold
 // relaunch. Mounted once at the app root (App.js), above the navigator.
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { View, TouchableOpacity, ActivityIndicator, AppState } from 'react-native';
+import React from "react";
+import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import Text from '../localization/LocalizedText';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import * as Updates from "expo-updates";
 import { COLORS } from "../constants";
+import useAppUpdate from "../hooks/useAppUpdate";
 
 export default function UpdateBanner() {
   const { language, direction, isRTL } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { isUpdatePending, isDownloading } =
-    Updates.useUpdates();
-  const [applying, setApplying] = useState(false);
-  const updateState = useRef({ isUpdatePending, isDownloading });
-  updateState.current = { isUpdatePending, isDownloading };
-
-  // OTA is disabled in Expo Go / dev builds — never check or fetch there.
-  const canUpdate = !__DEV__ && Updates.isEnabled;
-
-  // Check on mount and whenever the app comes back to the foreground, so an
-  // update published while the app is open is picked up without a relaunch.
-  useEffect(() => {
-    if (!canUpdate) return undefined;
-    let cancelled = false;
-    let checking = false;
-
-    const check = async () => {
-      if (cancelled || checking || AppState.currentState !== 'active' ||
-          updateState.current.isUpdatePending || updateState.current.isDownloading) return;
-      checking = true;
-      try {
-        const update = await Updates.checkForUpdateAsync();
-        if (!cancelled && AppState.currentState === 'active' && update.isAvailable &&
-            !updateState.current.isUpdatePending && !updateState.current.isDownloading) {
-          await Updates.fetchUpdateAsync();
-        }
-      } catch {
-        // A failed check/download waits for a later foreground event. Retrying
-        // from isDownloading changes would loop during an update-server outage.
-      } finally {
-        checking = false;
-      }
-    };
-
-    check();
-    const sub = AppState.addEventListener("change", (state) => {
-      if (state === "active") check();
-    });
-    return () => {
-      cancelled = true;
-      sub.remove();
-    };
-  }, [canUpdate]);
-
-  const onApply = useCallback(async () => {
-    setApplying(true);
-    try {
-      await Updates.reloadAsync();
-    } catch {
-      // Reload failed — let the user try again.
-      setApplying(false);
-    }
-  }, []);
+  const { ready, applying, apply } = useAppUpdate();
 
   // Only surface the banner once an update is downloaded and ready to apply.
-  if (!isUpdatePending) return null;
+  if (!ready) return null;
 
   return (
     <View
@@ -98,7 +46,7 @@ export default function UpdateBanner() {
       </View>
 
       <TouchableOpacity
-        onPress={onApply}
+        onPress={apply}
         disabled={applying}
         accessibilityRole="button"
         accessibilityState={{ disabled: applying, busy: applying }}

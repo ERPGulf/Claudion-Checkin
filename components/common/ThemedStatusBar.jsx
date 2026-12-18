@@ -1,6 +1,10 @@
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
 import useAppTheme from '../../hooks/useAppTheme';
+import { V2_UI } from '../../v2/flags';
+import { useTheme } from '../../v2/theme';
+
+const useActiveTheme = V2_UI ? useTheme : useAppTheme;
 
 /**
  * Status bar tied to the *resolved* app theme rather than the OS appearance.
@@ -11,7 +15,7 @@ import useAppTheme from '../../hooks/useAppTheme';
  * keeps them in step.
  */
 function ThemedStatusBar() {
-  const { isDark } = useAppTheme();
+  const { isDark } = useActiveTheme();
   return <StatusBar style={isDark ? 'light' : 'dark'} />;
 }
 

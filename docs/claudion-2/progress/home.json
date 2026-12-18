@@ -1,0 +1,32 @@
+{
+  "H1": {
+    "title": "Field worker · Today (Arabic, offline, 360 × 800)",
+    "ui": "checked",
+    "data": "live",
+    "note": "Built as Attendance Today (attendance gallery A90): title “Today” for a one-module person, “Waiting to send” on the clock card, the automatic-attendance offline text. Shown when automatic attendance is on, saved punches are allowed and no saved-punch card is visible."
+  },
+  "H2": {
+    "title": "Warehouse staff · Scan (Stock only)",
+    "ui": "checked",
+    "data": "sample",
+    "note": "Built as the Stock Scan tab (stock gallery K90, v2/modules/stock/ScanTabView.jsx). Sample data until the Stock module is live. Compared 18 Dec: matches, except the design ends Warehouse/Shelf values at the edge and has no chevrons on entries."
+  },
+  "H3": {
+    "title": "Office employee · Home (Attendance + HR)",
+    "ui": "checked",
+    "data": "partial",
+    "note": "Attendance, leave and expenses are live; shift time and HR notice need the server (sample builds only)"
+  },
+  "H4": {
+    "title": "Manager · Home (six modules)",
+    "ui": "checked",
+    "data": "partial",
+    "note": "Attendance and HR are live; Needs you, AI, Implementor, Stock and Two-factor cards are sample data"
+  },
+  "H5": {
+    "title": "Manager · switch module",
+    "ui": "checked",
+    "data": "partial",
+    "note": "Attendance and HR lines are live; the other lines are sample data"
+  }
+}

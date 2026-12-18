@@ -1,0 +1,78 @@
+/* eslint-disable react/prop-types */
+import React from 'react';
+import { ScrollView, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import { useSelector } from 'react-redux';
+import PressableScale from '../../../components/common/PressableScale';
+import { navigationRef } from '../../../navigation/rootNavigation';
+import { selectEmployeeCode } from '../../../redux/Slices/UserSlice';
+import { SAMPLE_DATA } from '../../flags';
+import { useT } from '../../strings';
+import { RADIUS, SPACE, useTheme } from '../../theme';
+import { Icon, Sheet, Tile, Txt } from '../../ui';
+import sampleCards from './sample';
+import { attendanceCard, openRequests, useAttendanceState } from './summary';
+
+/** `current` is a module key or `home`; `meta[key]` is the second line. */
+export function SwitcherView({ visible, onClose, modules, onPick, current, meta }) {
+  const { c } = useTheme();
+  const { t } = useT();
+  const rows = [{ key: 'home', name: 'Home', icon: 'home-outline' }, ...modules];
+  return (
+    <Sheet visible={visible} onClose={onClose} title={t('Switch module')}>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: SPACE.gutter, gap: SPACE.xs }}>
+        {rows.map(({ key, name, icon }) => {
+          const on = key === current;
+          return (
+            <PressableScale
+              key={key}
+              onPress={() => onPick(key)}
+              scaleTo={0.99}
+              accessibilityLabel={[t(name), meta[key]].filter(Boolean).join(', ')}
+              accessibilityState={{ selected: on }}
+              style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingVertical: SPACE.sm, paddingHorizontal: on ? SPACE.md : 0, borderRadius: RADIUS.control, backgroundColor: on ? c.accentSurface : 'transparent' }}
+            >
+              <Tile icon={icon} bg={on ? 'surface' : undefined} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt s={on ? 'headline' : 'bodyM'}>{t(name)}</Txt>
+                {meta[key] ? <Txt s="bodyS" c={key === 'twofactor' ? 'warn' : 'ink3'}>{meta[key]}</Txt> : null}
+              </View>
+              {on ? <Icon name="checkmark" size={20} c="accent" /> : null}
+            </PressableScale>
+          );
+        })}
+      </ScrollView>
+    </Sheet>
+  );
+}
+
+/** Module switcher (design H5). `onPick(key)`; `home` is the Home row. */
+export default function Switcher({ visible, onClose, modules, onPick }) {
+  const { t, language } = useT();
+  const attendance = useAttendanceState();
+  const employee = useSelector(selectEmployeeCode);
+  // Only what Home already loaded; opening the switcher sends no request.
+  const leaves = useQueryClient().getQueryData(['leaveApplications', employee]);
+  const leave = leaves ? openRequests({ leaves }, t, language)[0]?.leave : null;
+  const sample = SAMPLE_DATA ? sampleCards(t) : {};
+  const root = navigationRef.isReady() ? navigationRef.getRootState() : null;
+  const route = root?.routes[root.index]?.name;
+  return (
+    <SwitcherView
+      visible={visible}
+      onClose={onClose}
+      modules={modules}
+      onPick={onPick}
+      current={route === 'homeTab' ? 'home' : modules.find((module) => module.route === route)?.key}
+      meta={{
+        home: t('Today across your modules'),
+        attendance: attendanceCard({ ...attendance, now: Date.now() }, t, language).short,
+        assistant: sample.assistant?.short,
+        implementor: sample.implementor?.short,
+        stock: sample.stock?.short,
+        hr: leave ? t('Leave {{range}} pending', { range: leave }) : null,
+        twofactor: sample.twofactor?.short,
+      }}
+    />
+  );
+}

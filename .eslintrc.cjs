@@ -23,5 +23,5 @@ module.exports = {
     "no-useless-catch": "off",
     "no-ex-assign": "off", // Attendance replaces a positively classified error.
   },
-  ignorePatterns: ["node_modules/", "ios/", "android/", ".git-rewrite/", ".expo/", ".claude/", "build/", "dist/"],
+  ignorePatterns: ["node_modules/", "ios/", "android/", ".git-rewrite/", ".expo/", ".claude/", "build/", "dist/", "tools/preview/"],
 };

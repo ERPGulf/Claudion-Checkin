@@ -84,8 +84,14 @@ export function formatDate(date) {
  * gate nothing — submitting runs the same checks and raises the same Alerts on
  * both screens.
  */
-export default function useLeaveRequest() {
+export default function useLeaveRequest({ onSent, onFailed } = {}) {
   useTranslation();
+  // 2.0 screens show the outcome themselves. Each callback replaces one Alert and
+  // is told nothing about the cause. Read through a ref, so a new function per
+  // render rebuilds nothing. It also runs when the screen was left while sending:
+  // the caller must not navigate then.
+  const outcome = useRef({});
+  outcome.current = { onSent, onFailed };
   const actionGeneration = useRef(getAuthSessionGeneration()).current;
   const [leaveType, setLeaveType] = useState(NO_LEAVE_TYPE);
   const [reason, setReason] = useState('');
@@ -301,7 +307,8 @@ export default function useLeaveRequest() {
 
       if (res?.error) {
         hapticsMessage('error');
-        Alert.alert(t("Error"), translateMessage(res.error));
+        if (outcome.current.onFailed) outcome.current.onFailed();
+        else Alert.alert(t("Error"), translateMessage(res.error));
         return;
       }
 
@@ -326,6 +333,11 @@ export default function useLeaveRequest() {
       resetHistoryPage();
 
       hapticsMessage('success');
+      if (outcome.current.onSent) {
+        resetForm();
+        outcome.current.onSent();
+        return;
+      }
       Alert.alert(t("Success"), t("Leave request submitted successfully!"), [
         {
           text: t("OK"),
@@ -337,7 +349,8 @@ export default function useLeaveRequest() {
       // "Leave docname missing", which means nothing to an employee.
       console.log('Leave submit failed:', describeHttpFailure(err));
       hapticsMessage('error');
-      Alert.alert(t("Error"), t("Something went wrong."));
+      if (outcome.current.onFailed) outcome.current.onFailed();
+      else Alert.alert(t("Error"), t("Something went wrong."));
     } finally {
       setLoading(false);
     }

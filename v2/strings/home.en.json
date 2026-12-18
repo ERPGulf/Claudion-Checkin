@@ -1,0 +1,6 @@
+{
+  "{{count}} days_one": "{{count}} day",
+  "{{count}} days_other": "{{count}} days",
+  "{{count}} requests in progress_one": "{{count}} request in progress",
+  "{{count}} requests in progress_other": "{{count}} requests in progress"
+}

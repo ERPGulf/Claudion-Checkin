@@ -1,0 +1,86 @@
+{
+ "F1": {
+  "title": "Two-factor \u00b7 approval waiting, codes locked",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data, test builds only. Unlock is a stub; no secrets. Needs server + expo-local-authentication"
+ },
+ "F2": {
+  "title": "Two-factor \u00b7 codes unlocked",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data, test builds only. Unlock is a stub; no secrets. Needs server + expo-local-authentication"
+ },
+ "F3": {
+  "title": "Add account \u00b7 type the first code in ERPNext",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data; first code is a fixed string"
+ },
+ "F4": {
+  "title": "Approved",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data, test builds only. Answer is local state; needs server approve/deny"
+ },
+ "F5": {
+  "title": "Denied",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data, test builds only. Answer is local state; needs server approve/deny"
+ },
+ "F6": {
+  "title": "Request ran out of time",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data, test builds only. Answer is local state; needs server approve/deny"
+ },
+ "F7": {
+  "title": "Scan the setup QR",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Frame only, no camera; tap continues with sample data"
+ },
+ "F8": {
+  "title": "Account added",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data"
+ },
+ "F9": {
+  "title": "Account detail",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data; removal is the admin job"
+ },
+ "F10": {
+  "title": "Trusted devices",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data; removal is local state until the server exists"
+ },
+ "F11": {
+  "title": "Sign-in history",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data; needs server history"
+ },
+ "F12": {
+  "title": "Lost or new phone",
+  "ui": "checked",
+  "data": "none",
+  "note": "Static information"
+ },
+ "F13": {
+  "title": "No accounts yet",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data, test builds only. Unlock is a stub; no secrets. Needs server + expo-local-authentication"
+ },
+ "F14": {
+  "title": "Offline \u00b7 codes still work",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data, test builds only. Unlock is a stub; no secrets. Needs server + expo-local-authentication"
+ }
+}

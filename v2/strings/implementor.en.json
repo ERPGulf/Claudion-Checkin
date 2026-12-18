@@ -1,0 +1,18 @@
+{
+ "Overview · {{count}} projects_one": "Overview · 1 project",
+ "Overview · {{count}} projects_other": "Overview · {{count}} projects",
+ "Show {{count}} tasks_one": "Show 1 task",
+ "Show {{count}} tasks_other": "Show {{count}} tasks",
+ "Team · {{count}} open tasks_one": "Team · 1 open task",
+ "Team · {{count}} open tasks_other": "Team · {{count}} open tasks",
+ "The other {{count}} milestones already cover {{covered}}%. You can still save and correct them later._one": "The other milestone already covers {{covered}}%. You can still save and correct it later.",
+ "The other {{count}} milestones already cover {{covered}}%. You can still save and correct them later._other": "The other {{count}} milestones already cover {{covered}}%. You can still save and correct them later.",
+ "Try fewer filters. There are {{count}} open tasks in your projects._one": "Try fewer filters. There is 1 open task in your projects.",
+ "Try fewer filters. There are {{count}} open tasks in your projects._other": "Try fewer filters. There are {{count}} open tasks in your projects.",
+ "{{count}} overdue_one": "1 overdue",
+ "{{count}} overdue_other": "{{count}} overdue",
+ "{{count}} tasks_one": "1 task",
+ "{{count}} tasks_other": "{{count}} tasks",
+ "{{day}} · {{count}} days overdue_one": "{{day}} · 1 day overdue",
+ "{{day}} · {{count}} days overdue_other": "{{day}} · {{count}} days overdue"
+}

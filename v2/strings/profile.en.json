@@ -1,0 +1,10 @@
+{
+  "{{count}} punches_one": "{{count}} punch",
+  "{{count}} punches_other": "{{count}} punches",
+  "{{count}} punches need attention_one": "{{count}} punch needs attention",
+  "{{count}} punches need attention_other": "{{count}} punches need attention",
+  "{{count}} punches are waiting to send. They stay on this phone and are sent when you sign in again._one": "{{count}} punch is waiting to send. It stays on this phone and is sent when you sign in again.",
+  "{{count}} punches are waiting to send. They stay on this phone and are sent when you sign in again._other": "{{count}} punches are waiting to send. They stay on this phone and are sent when you sign in again.",
+  "{{count}} new_one": "{{count}} new",
+  "{{count}} new_other": "{{count}} new"
+}

@@ -34,8 +34,14 @@ export const PAGE_SIZE = 5;
  * because the classic UI puts the form in a child component and the modern UI
  * inlines it, and neither arrangement should force the other to re-render.
  */
-export default function useExpenseClaims() {
+export default function useExpenseClaims({ onSent, onFailed } = {}) {
   useTranslation();
+  // 2.0 screens show the outcome themselves. Each callback replaces one Alert and
+  // is told nothing about the cause. Read through a ref, so a new function per
+  // render rebuilds nothing. It also runs when the screen was left while sending:
+  // the caller must not navigate then.
+  const outcome = useRef({});
+  outcome.current = { onSent, onFailed };
   const actionGeneration = useRef(getAuthSessionGeneration()).current;
   const employeeCode = useSelector(selectEmployeeCode);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -103,6 +109,11 @@ export default function useExpenseClaims() {
       await refetch();
 
       hapticsMessage('success');
+      if (outcome.current.onSent) {
+        setResetFormFlag(prev => !prev);
+        outcome.current.onSent();
+        return;
+      }
       Alert.alert(t("Success"), t("Expense claim submitted successfully!"), [
         {
           text: t("OK"),
@@ -114,7 +125,8 @@ export default function useExpenseClaims() {
     },
     onError: err => {
       hapticsMessage('error');
-      Alert.alert(t("Error"), translateMessage(err.message || t("Failed to create expense claim.")));
+      if (outcome.current.onFailed) outcome.current.onFailed();
+      else Alert.alert(t("Error"), translateMessage(err.message || t("Failed to create expense claim.")));
     },
   });
 

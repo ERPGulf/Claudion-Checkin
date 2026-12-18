@@ -1,0 +1,104 @@
+{
+  "C1": {
+    "title": "Inside · checked in automatically",
+    "ui": "checked",
+    "data": "live",
+    "note": "AutoCard.jsx. Site, last crossing and check-in time come from the phone. The attendance module places the card on Today."
+  },
+  "C2": {
+    "title": "Outside · waiting to arrive",
+    "ui": "checked",
+    "data": "live",
+    "note": "Same card, after leaving the site. \"Outside\" is the last crossing the phone reported, not a new GPS reading."
+  },
+  "C3": {
+    "title": "Notifications on the lock screen",
+    "ui": "checked",
+    "data": "partial",
+    "note": "Picture only (LockScreen.jsx). Real notifications exist for check-outs only and with other words; native files and bootstraps not changed."
+  },
+  "C4": {
+    "title": "Keep it working · Android",
+    "ui": "checked",
+    "data": "live",
+    "note": "Route Auto attendance. Battery part on Android only. Not tried on a phone: the battery settings page opens by its Android name, with the app page as fallback."
+  },
+  "C5": {
+    "title": "Needs permission",
+    "ui": "checked",
+    "data": "live",
+    "note": "Allow runs the permission flow of hooks/useAutoAttendance."
+  },
+  "C6": {
+    "title": "Waiting to send · offline",
+    "ui": "checked",
+    "data": "live",
+    "note": "QueueCard.jsx. In the gallery it sits under the clock: TodayView has no place for it above the clock yet."
+  },
+  "C7": {
+    "title": "Back online · sent",
+    "ui": "checked",
+    "data": "live",
+    "note": "QueueCard shows the toast once, when the last saved punch is accepted."
+  },
+  "C8": {
+    "title": "A punch needs attention",
+    "ui": "checked",
+    "data": "live",
+    "note": "QueueCard.jsx. One punch opens its detail, more open the saved punches sheet. Same place question as C6."
+  },
+  "C9": {
+    "title": "Punch detail · needs attention",
+    "ui": "checked",
+    "data": "live",
+    "note": "Route Punch detail, param id. Try again only asks the server again for a punch that was sent; nothing is sent twice."
+  },
+  "D1": {
+    "title": "Requests",
+    "ui": "checked",
+    "data": "live",
+    "note": "Counts are hidden when the server sends a full page of 20"
+  },
+  "D2": {
+    "title": "Requests · all",
+    "ui": "checked",
+    "data": "live",
+    "note": "The server never answers \"Rejected\", only Open, Approved and Cancelled"
+  },
+  "D3": {
+    "title": "Request detail · approval steps",
+    "ui": "checked",
+    "data": "partial",
+    "note": "Approver, sent time and approval steps only with sample data"
+  },
+  "D4": {
+    "title": "New request · choose a type",
+    "ui": "checked",
+    "data": "live",
+    "note": "Missed punch is offered only with sample data: no server method"
+  },
+  "D5": {
+    "title": "Work from home form",
+    "ui": "checked",
+    "data": "partial",
+    "note": "The reason note is shown only with sample data: the server has no field for it"
+  },
+  "D6": {
+    "title": "Form with errors",
+    "ui": "checked",
+    "data": "live",
+    "note": "Reason error only with sample data"
+  },
+  "D7": {
+    "title": "Request sent",
+    "ui": "checked",
+    "data": "live",
+    "note": "Toast shows at the top, where the app has its toast host"
+  },
+  "D8": {
+    "title": "No requests yet",
+    "ui": "checked",
+    "data": "live",
+    "note": ""
+  }
+}

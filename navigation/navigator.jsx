@@ -7,6 +7,12 @@ import AppNavigator from "./app-navigator";
 import AuthNavigator from "./auth-navigator";
 import { navigationRef, flushPendingNavigation } from "./rootNavigation";
 import { setCrashScreen } from "../services/crashlytics.service";
+import { V2_UI } from "../v2/flags";
+import AppNavigatorV2 from "../v2/navigation/AppNavigator";
+import AuthNavigatorV2 from "../v2/navigation/AuthNavigator";
+
+const App = V2_UI ? AppNavigatorV2 : AppNavigator;
+const Auth = V2_UI ? AuthNavigatorV2 : AuthNavigator;
 
 const handleNavigationChange = () => {
   flushPendingNavigation();
@@ -23,7 +29,7 @@ function Navigator() {
       onReady={handleNavigationChange}
       onStateChange={handleNavigationChange}
     >
-      {isLoggedIn ? <AppNavigator /> : <AuthNavigator />}
+      {isLoggedIn ? <App /> : <Auth />}
     </NavigationContainer>
   );
 }

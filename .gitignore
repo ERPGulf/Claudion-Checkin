@@ -44,3 +44,8 @@ yarn-error.*
 build/
 *.apk
 *.aab
+
+# Claudion 2.0: design pictures and preview output stay local
+/docs/claudion-2/ref/
+/tools/preview/out/
+/tools/preview/node_modules/

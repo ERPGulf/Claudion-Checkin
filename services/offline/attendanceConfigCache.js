@@ -143,6 +143,9 @@ export const buildConfig = (employee, { employeeId, now = Date.now() }) => {
 
     employeePolicyExplicit: parseEmployeeGeotagging(employee?.geotagging) !== null,
 
+    /** Assigned shift, for display only. No attendance decision reads it. */
+    shift: employee?.shift_details?.start_time ? employee.shift_details : null,
+
     lastUpdated: now,
   };
 };

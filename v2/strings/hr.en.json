@@ -1,0 +1,9 @@
+{
+  "{{count}} calendar days_one": "{{count}} calendar day",
+  "{{count}} requests waiting_one": "{{count}} request waiting",
+  "{{count}} days_one": "{{count}} day",
+  "days_one": "day",
+  "{{count}} documents_one": "{{count}} document",
+  "{{name}} expires in {{count}} days_one": "{{name}} expires tomorrow",
+  "{{count}} new notices_one": "{{count}} new notice"
+}

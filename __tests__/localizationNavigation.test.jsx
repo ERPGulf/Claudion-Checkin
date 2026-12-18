@@ -12,6 +12,8 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'en-US
 jest.mock('react-redux', () => ({ useSelector: () => false }));
 jest.mock('../navigation/app-navigator', () => () => null);
 jest.mock('../navigation/auth-navigator', () => () => null);
+jest.mock('../v2/navigation/AppNavigator', () => () => null);
+jest.mock('../v2/navigation/AuthNavigator', () => () => null);
 jest.mock('../navigation/rootNavigation', () => ({ navigationRef: { current: null }, flushPendingNavigation: jest.fn() }));
 jest.mock('../services/crashlytics.service', () => ({ setCrashScreen: jest.fn() }));
 jest.mock('@react-navigation/native', () => ({

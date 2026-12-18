@@ -22,8 +22,14 @@ import { hapticsMessage } from '../utils/HapticsMessage';
  * - On success the form resets and `submitted` holds the created record for the
  *   confirmation banner. On failure everything the employee entered is kept.
  */
-export default function useResignation() {
+export default function useResignation({ onSent, onFailed } = {}) {
   useTranslation();
+  // 2.0 screens show the outcome themselves. Each callback replaces one Alert and
+  // is told nothing about the cause. Read through a ref, so a new function per
+  // render rebuilds nothing. It also runs when the screen was left while sending:
+  // the caller must not navigate then.
+  const outcome = useRef({});
+  outcome.current = { onSent, onFailed };
   const [resignationDate, setResignationDate] = useState(() => new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [reason, setReason] = useState('');
@@ -135,7 +141,8 @@ export default function useResignation() {
 
       if (result?.error) {
         hapticsMessage('error');
-        Alert.alert(t("Error"), translateMessage(result.error));
+        if (outcome.current.onFailed) outcome.current.onFailed();
+        else Alert.alert(t("Error"), translateMessage(result.error));
         return;
       }
 
@@ -146,18 +153,22 @@ export default function useResignation() {
       setResignationDate(new Date());
 
       hapticsMessage('success');
-      Alert.alert(t("Success"), t("Your resignation has been submitted"));
+      if (outcome.current.onSent) outcome.current.onSent();
+      else Alert.alert(t("Success"), t("Your resignation has been submitted"));
     } finally {
       inFlight.current = false;
       setLoading(false);
     }
   }, [resignationDate, reason, file1, file2]);
 
+  const hasReason = useCallback(() => {
+    if (reason.trim()) return true;
+    Alert.alert(t("Validation"), t("Please enter a reason for your resignation"));
+    return false;
+  }, [reason]);
+
   const submitResignation = useCallback(() => {
-    if (!reason.trim()) {
-      Alert.alert(t("Validation"), t("Please enter a reason for your resignation"));
-      return;
-    }
+    if (!hasReason()) return;
 
     Alert.alert(
       t("Submit resignation?"),
@@ -169,7 +180,7 @@ export default function useResignation() {
         { text: t("Submit"), style: 'destructive', onPress: send },
       ],
     );
-  }, [reason, resignationDate, send]);
+  }, [hasReason, resignationDate, send]);
 
   return {
     // Values
@@ -207,5 +218,8 @@ export default function useResignation() {
 
     // Submit
     submitResignation,
+    // For a screen with its own confirmation: call it only from the confirm
+    // button. Same check and same in-flight guard as submitResignation.
+    send: () => (hasReason() ? send() : undefined),
   };
 }

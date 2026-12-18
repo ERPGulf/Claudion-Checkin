@@ -7,6 +7,8 @@ import useAppTheme from "../../hooks/useAppTheme";
 import { recordNonFatalError } from "../../services/crashlytics.service";
 import Card from "./Card";
 import EmptyState from "./EmptyState";
+import { V2_UI } from '../../v2/flags';
+import { CrashScreen } from '../../v2/modules/system/views';
 
 function ErrorFallback({ onRetry }) {
   const { isRTL, direction } = useTranslation();
@@ -57,7 +59,7 @@ class ErrorBoundary extends React.Component {
   handleRetry = () => this.setState({ hasError: false });
 
   render() {
-    if (this.state.hasError) return <ErrorFallback onRetry={this.handleRetry} />;
+    if (this.state.hasError) return V2_UI ? <CrashScreen onRetry={this.handleRetry} /> : <ErrorFallback onRetry={this.handleRetry} />;
     return this.props.children;
   }
 }

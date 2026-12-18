@@ -1,0 +1,10 @@
+{
+ "Not used for {{count}} days_one": "Not used for {{count}} day",
+ "Not used for {{count}} days_other": "Not used for {{count}} days",
+ "{{count}} days ago_one": "{{count}} day ago",
+ "{{count}} days ago_other": "{{count}} days ago",
+ "On · {{count}} accounts_one": "On · {{count}} account",
+ "On · {{count}} accounts_other": "On · {{count}} accounts",
+ "{{count}} devices can skip the sign-in question_one": "{{count}} device can skip the sign-in question",
+ "{{count}} devices can skip the sign-in question_other": "{{count}} devices can skip the sign-in question"
+}

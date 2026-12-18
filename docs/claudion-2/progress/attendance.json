@@ -1,0 +1,128 @@
+{
+ "A1": {
+  "title": "Today · on shift",
+  "ui": "checked",
+  "data": "partial",
+  "note": "Live punch, clock and punches. Shift line from the saved attendance config (hidden when there is none). GPS accuracy is not sent, so it is hidden."
+ },
+ "A2": {
+  "title": "Today · outside the work area",
+  "ui": "checked",
+  "data": "live",
+  "note": "Distance and allowed radius come from the hook; rechecked every 30 s while open."
+ },
+ "A3": {
+  "title": "Today · on break",
+  "ui": "checked",
+  "data": "live",
+  "note": "Breaks of today come from the server. Break reason is asked as in 1.x."
+ },
+ "A4": {
+  "title": "History",
+  "ui": "checked",
+  "data": "partial",
+  "note": "Real punches (server + phone queue). The history API sends no shift, so lateness, target, overtime and the legend are sample only; a release shows days worked and hours. Month totals wait until the month is loaded."
+ },
+ "A5": {
+  "title": "Day detail",
+  "ui": "checked",
+  "data": "partial",
+  "note": "Real punches; breaks only for today (the endpoint ignores the date). Place, verified count and lateness are sample only. Correction: real for a refused saved punch, otherwise the sample-only Missed punch."
+ },
+ "A6": {
+  "title": "New request · missed punch",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample builds only (route registered only when SAMPLE_DATA). The server takes only Work From Home and On Duty: api/attendance.md item 5."
+ },
+ "A7": {
+  "title": "Location access · hand-off to Settings",
+  "ui": "checked",
+  "data": "live",
+  "note": "LocationSheet.jsx, for AutoCard when the phone no longer asks; not wired yet (AutoCard still shows the 1.x Alert)."
+ },
+ "B1": {
+  "title": "Not checked in",
+  "ui": "checked",
+  "data": "partial",
+  "note": "Live punch, clock and punches. Shift line from the saved attendance config (hidden when there is none). GPS accuracy is not sent, so it is hidden."
+ },
+ "B2": {
+  "title": "Checking your location",
+  "ui": "checked",
+  "data": "live",
+  "note": "Shown after a tap or a recheck; a check in progress never blocks the punch."
+ },
+ "B3": {
+  "title": "Take the photo",
+  "ui": "checked",
+  "data": "live",
+  "note": "1.x logic moved to hooks/useAttendanceCamera.js. Adds the review step, switch camera and camera permission, which the design does not draw. Company name is sample only. Live feed not seen on a device yet."
+ },
+ "B4": {
+  "title": "Sending your check-in",
+  "ui": "checked",
+  "data": "partial",
+  "note": "Live punch, clock and punches. Shift line from the saved attendance config (hidden when there is none). GPS accuracy is not sent, so it is hidden."
+ },
+ "B5": {
+  "title": "Checked in",
+  "ui": "checked",
+  "data": "partial",
+  "note": "Live punch, clock and punches. Shift line from the saved attendance config (hidden when there is none). GPS accuracy is not sent, so it is hidden."
+ },
+ "B6": {
+  "title": "Check out early",
+  "ui": "checked",
+  "data": "live",
+  "note": "Shown only when the shift end is known and not reached; 1.x has no such check. Confirm runs the same punch."
+ },
+ "B7": {
+  "title": "Day finished",
+  "ui": "checked",
+  "data": "live",
+  "note": "Button stays usable: a finished day can be reopened."
+ },
+ "B8": {
+  "title": "Location is off",
+  "ui": "checked",
+  "data": "live",
+  "note": "Reads the permission, never asks by itself."
+ },
+ "B9": {
+  "title": "Location not allowed",
+  "ui": "checked",
+  "data": "live",
+  "note": "Reads the permission, never asks by itself."
+ },
+ "B10": {
+  "title": "Needs a connection",
+  "ui": "checked",
+  "data": "live",
+  "note": "Manual punches stay online only."
+ },
+ "B11": {
+  "title": "First check-in · location explained",
+  "ui": "checked",
+  "data": "live",
+  "note": "Shown once, before the phone asks. No Not now on iOS (Apple rule)."
+ },
+ "D9": {
+  "title": "History · loading",
+  "ui": "checked",
+  "data": "live",
+  "note": "Built in History (attendance). Gallery codes D9–D11, also A91–A93."
+ },
+ "D10": {
+  "title": "History · couldn’t load",
+  "ui": "checked",
+  "data": "live",
+  "note": "Built in History (attendance). Gallery codes D9–D11, also A91–A93."
+ },
+ "D11": {
+  "title": "History · offline, saved data",
+  "ui": "checked",
+  "data": "live",
+  "note": "Built in History (attendance). Gallery codes D9–D11, also A91–A93."
+ }
+}

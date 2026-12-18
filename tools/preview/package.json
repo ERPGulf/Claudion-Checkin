@@ -1,0 +1,6 @@
+{
+  "name": "claudion-2-preview",
+  "private": true,
+  "description": "Dev only. Renders 2.0 screens in headless Chrome for comparison with docs/claudion-2/ref.",
+  "dependencies": { "esbuild": "^0.25.0", "react-dom": "19.2.3", "react-native-web": "^0.21.0" }
+}

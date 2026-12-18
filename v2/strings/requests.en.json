@@ -1,0 +1,17 @@
+{
+ "{{count}} check-in needs attention_one": "{{count}} check-in needs attention",
+ "{{count}} check-in needs attention_other": "{{count}} check-ins need attention",
+ "{{count}} check-out needs attention_one": "{{count}} check-out needs attention",
+ "{{count}} check-out needs attention_other": "{{count}} check-outs need attention",
+ "{{count}} punch needs attention_one": "{{count}} punch needs attention",
+ "{{count}} punch needs attention_other": "{{count}} punches need attention",
+ "{{count}} punch waiting to send_one": "{{count}} punch waiting to send",
+ "{{count}} punch waiting to send_other": "{{count}} punches waiting to send",
+ "{{count}} not confirmed by the server_one": "{{count}} punch not confirmed by the server",
+ "{{count}} not confirmed by the server_other": "{{count}} punches not confirmed by the server",
+ "{{count}} days_one": "{{count}} day",
+ "{{count}} days_other": "{{count}} days",
+ "Check {{count}} fields_one": "Check {{count}} field",
+ "Check {{count}} fields_other": "Check {{count}} fields",
+ "Your answers are kept. Fix these, then send again._one": "Your answers are kept. Fix this, then send again."
+}

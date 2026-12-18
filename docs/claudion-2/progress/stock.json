@@ -1,0 +1,80 @@
+{
+ "K1": {
+  "title": "Scan an item",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/stock/data.js). Server names and units stay in English in Arabic."
+ },
+ "K2": {
+  "title": "Count the item",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/stock/data.js). Server names and units stay in English in Arabic."
+ },
+ "K3": {
+  "title": "Count saved · ready for the next",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/stock/data.js). Server names and units stay in English in Arabic."
+ },
+ "K4": {
+  "title": "Counting zero",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/stock/data.js). Server names and units stay in English in Arabic."
+ },
+ "K5": {
+  "title": "Item not found",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/stock/data.js). Server names and units stay in English in Arabic."
+ },
+ "K6": {
+  "title": "Type the barcode",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/stock/data.js). Server names and units stay in English in Arabic."
+ },
+ "K7": {
+  "title": "Choose a shelf",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data. Shelf list needs a backend method (docs/claudion-2/api/stock.md)."
+ },
+ "K8": {
+  "title": "Items",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/stock/data.js). Server names and units stay in English in Arabic."
+ },
+ "K9": {
+  "title": "Item detail",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/stock/data.js). Server names and units stay English in Arabic."
+ },
+ "K10": {
+  "title": "Entries",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/stock/data.js). Server names and units stay English in Arabic."
+ },
+ "K11": {
+  "title": "Correct an entry",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/stock/data.js). Server names and units stay English in Arabic."
+ },
+ "K12": {
+  "title": "Camera not allowed",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/stock/data.js). Server names and units stay English in Arabic."
+ },
+ "K13": {
+  "title": "Offline",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Sample data (v2/modules/stock/data.js). Server names and units stay English in Arabic."
+ }
+}

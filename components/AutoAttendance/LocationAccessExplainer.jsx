@@ -1,32 +1,16 @@
 import { t, useTranslation } from '../../localization';
 /* eslint-disable react/prop-types */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { Modal, Platform, ScrollView, View } from 'react-native';
 import Text from '../../localization/LocalizedText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useSelector } from 'react-redux';
 import { ICON, RADIUS, SPACING, TYPO } from '../../constants';
 import useAppTheme from '../../hooks/useAppTheme';
 import useReducedMotion from '../../hooks/useReducedMotion';
-import { useFeatureEnabled } from '../../hooks/useFeatureSettings';
-import { selectIsLoggedIn } from '../../redux/Slices/AuthSlice';
-import {
-  GEOTAGGING,
-  selectAutoAttendanceConfigured,
-  selectAutoAttendanceScope,
-} from '../../redux/Slices/AutoAttendanceSlice';
-import { isOfflineSyncUnsupported } from '../../services/offline/offlineCapability';
-import {
-  describeLocationAccessSteps,
-  setLocationAccessExplainer,
-} from '../../utils/autoAttendance';
-import { ATTENDANCE_FEATURES } from '../../utils/featureSettings';
+import useLocationExplainer from '../../hooks/useLocationExplainer';
+import { GEOTAGGING } from '../../redux/Slices/AutoAttendanceSlice';
 import ActionButton from '../common/ActionButton';
-
-// iOS cannot present a modal over another one (a screen's sheet, an alert): the
-// presentation fails silently, and the permission flow would wait on it forever.
-const SHOW_TIMEOUT_MS = 3000;
 
 // Warnings-only (1) is reachable only from the Profile preview: the backend
 // defines no warning behaviour for it, so employees are never shown it.
@@ -150,108 +134,25 @@ export default function LocationAccessExplainer() {
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
-  const offlineEnabled = useFeatureEnabled(ATTENDANCE_FEATURES.OFFLINE_ATTENDANCE);
-  // The account an explanation may be shown for: signed in, with automatic
-  // attendance configured by the employer.
-  const scope = useSelector((state) => (
-    selectIsLoggedIn(state) && selectAutoAttendanceConfigured(state)
-      ? selectAutoAttendanceScope(state)
-      : null
-  ));
-  const [request, setRequest] = useState(null);
-  // Kept after the request settles, so the modal's exit animation has content.
-  const [content, setContent] = useState({ mode: GEOTAGGING.ALL_ACTIONS, steps: [] });
-  const [shown, setShown] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const latest = useRef({ scope, request });
+  const { visible, busy, mode, steps, offline, onShow, onContinue, onDecline } = useLocationExplainer();
 
-  useEffect(() => {
-    latest.current = { scope, request };
-  });
-
-  useEffect(() => {
-    const explain = (access, proceed, { mode = GEOTAGGING.ALL_ACTIONS, preview = false } = {}) =>
-      new Promise((resolve, reject) => {
-        const open = latest.current.request;
-        // A preview never takes over an explanation waiting for an answer; a
-        // real one replaces a preview.
-        if (open && (preview || !open.preview)) {
-          resolve(null);
-          return;
-        }
-        open?.resolve(null);
-        const steps = describeLocationAccessSteps(access);
-        setContent({
-          mode,
-          steps: mode === GEOTAGGING.ALL_ACTIONS ? steps : steps.filter((step) => step.key !== 'background'),
-        });
-        // A replaced preview leaves the modal up, so it is not shown again.
-        if (!open) setShown(false);
-        setRequest({ scope: latest.current.scope, proceed, resolve, reject, preview });
-      });
-    const unregister = setLocationAccessExplainer(explain);
-    return () => {
-      unregister();
-      const pending = latest.current.request;
-      if (pending) pending.cancelled = true;
-      pending?.resolve(null);
-    };
-  }, []);
-
-  const settle = useCallback((answer) => {
-    request?.resolve(answer);
-    setRequest(null);
-  }, [request]);
-
-  // Closed unanswered when the account or the employer's configuration changes
-  // under it (a preview has neither), or when it could not be shown. Not while
-  // the system prompts it started are up: the flow ends when they do.
-  useEffect(() => {
-    if (!request) return undefined;
-    if (!request.preview && (!scope || request.scope !== scope)) {
-      // Remember cancellation even if the same account becomes eligible again
-      // before its existing foreground permission dialog returns.
-      request.cancelled = true;
-      if (busy) return undefined;
-      settle(null);
-      return undefined;
-    }
-    if (busy) return undefined;
-    if (shown) return undefined;
-    const timer = setTimeout(() => settle(null), SHOW_TIMEOUT_MS);
-    return () => clearTimeout(timer);
-  }, [request, busy, scope, shown, settle]);
-
-  const onContinue = () => {
-    const current = request;
-    setBusy(true);
-    current.proceed({ isCurrent: () => current.preview ||
-      (!current.cancelled && !!current.scope && latest.current.scope === current.scope) })
-      .then(current.resolve, current.reject)
-      .finally(() => {
-        setBusy(false);
-        setRequest(null);
-      });
-  };
-
-  const { mode, steps } = content;
   // Mounted above the ErrorBoundary: an unknown mode must not take the app down.
   const copy = COPY[mode] ?? COPY[GEOTAGGING.ALL_ACTIONS];
-  const benefits = mode === GEOTAGGING.ALL_ACTIONS && offlineEnabled && !isOfflineSyncUnsupported()
+  const benefits = mode === GEOTAGGING.ALL_ACTIONS && offline
     ? [...copy.benefits, OFFLINE_BENEFIT]
     : copy.benefits;
 
   return (
     <Modal
       testID="location-access-explainer"
-      visible={!!request}
+      visible={visible}
       animationType={reduceMotion ? 'fade' : 'slide'}
       statusBarTranslucent
       navigationBarTranslucent
-      onShow={() => setShown(true)}
+      onShow={onShow}
       // Android's Back; iOS offers no gesture that reaches this.
       onRequestClose={() => {
-        if (!busy) settle(false);
+        if (!busy) onDecline();
       }}
     >
       <View
@@ -325,7 +226,7 @@ export default function LocationAccessExplainer() {
             size="lg"
             loading={busy}
             disabled={busy}
-            onPress={onContinue}
+            onPress={() => onContinue()}
           />
           {Platform.OS === 'ios' ? null : (
             <ActionButton
@@ -333,7 +234,7 @@ export default function LocationAccessExplainer() {
               variant="outline"
               size="lg"
               disabled={busy}
-              onPress={() => settle(false)}
+              onPress={onDecline}
               style={{ marginTop: SPACING.sm }}
             />
           )}

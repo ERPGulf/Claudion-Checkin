@@ -1,6 +1,6 @@
 {
   "summary": {
-    "files": 329,
+    "files": 465,
     "namespaces": [
       "attendance",
       "auth",
@@ -11,14 +11,305 @@
     "arabicKeys": 1460,
     "resourceErrors": 0,
     "conflictingTranslations": 0,
-    "missingLiteralKeys": 0,
+    "missingLiteralKeys": 58,
     "unlocalizedSourceSites": 0,
-    "dynamicTranslationCalls": 57
+    "dynamicTranslationCalls": 137
   },
   "resourceErrors": [],
   "conflictingTranslations": [],
   "untranslated": [],
-  "missingKeys": [],
+  "missingKeys": [
+    {
+      "file": "v2/modules/attendance/DayView.jsx",
+      "line": 20,
+      "key": "No punches on this day"
+    },
+    {
+      "file": "v2/modules/attendance/DayView.jsx",
+      "line": 35,
+      "key": "min"
+    },
+    {
+      "file": "v2/modules/attendance/DayView.jsx",
+      "line": 38,
+      "key": "Punches"
+    },
+    {
+      "file": "v2/modules/attendance/DayView.jsx",
+      "line": 40,
+      "key": "All punches inside {{place}}"
+    },
+    {
+      "file": "v2/modules/attendance/DayView.jsx",
+      "line": 40,
+      "key": "{{done}} of {{all}} verified"
+    },
+    {
+      "file": "v2/modules/attendance/DayView.jsx",
+      "line": 41,
+      "key": "Request a correction"
+    },
+    {
+      "file": "v2/modules/attendance/History.jsx",
+      "line": 85,
+      "key": "Days worked"
+    },
+    {
+      "file": "v2/modules/attendance/History.jsx",
+      "line": 86,
+      "key": "Late"
+    },
+    {
+      "file": "v2/modules/attendance/History.jsx",
+      "line": 86,
+      "key": "{{count}} late days"
+    },
+    {
+      "file": "v2/modules/attendance/History.jsx",
+      "line": 87,
+      "key": "Overtime"
+    },
+    {
+      "file": "v2/modules/attendance/History.jsx",
+      "line": 87,
+      "key": "h"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 36,
+      "key": "Late"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 59,
+      "key": "On time"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 60,
+      "key": "Late"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 61,
+      "key": "Upcoming"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 153,
+      "key": "Couldn’t load your history"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 153,
+      "key": "Check your connection, then try again. Punches saved on this phone are safe."
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 165,
+      "key": "Showing the punches saved on this phone. The rest comes back when you’re online."
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 167,
+      "key": "This week"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 167,
+      "key": "h {{m}} m"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 168,
+      "key": "Days worked"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 170,
+      "key": "This week"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 183,
+      "key": "Previous month"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 185,
+      "key": "Next month"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 195,
+      "key": "This week"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 199,
+      "key": "of {{hours}} h"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 201,
+      "key": "{{percent}}% of target"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 219,
+      "key": "No attendance in {{month}}"
+    },
+    {
+      "file": "v2/modules/attendance/LocationSheet.jsx",
+      "line": 17,
+      "key": "Permissions › Location › Allow all the time"
+    },
+    {
+      "file": "v2/modules/attendance/LocationSheet.jsx",
+      "line": 17,
+      "key": "Location › Always"
+    },
+    {
+      "file": "v2/modules/attendance/LocationSheet.jsx",
+      "line": 25,
+      "key": "Allow location all the time"
+    },
+    {
+      "file": "v2/modules/attendance/LocationSheet.jsx",
+      "line": 27,
+      "key": "Your company records attendance automatically at {{place}}. To do that while Claudion is closed, location access has to be set to Always. Only arrivals and departures are recorded."
+    },
+    {
+      "file": "v2/modules/attendance/LocationSheet.jsx",
+      "line": 28,
+      "key": "Your company records attendance automatically. To do that while Claudion is closed, location access has to be set to Always. Only arrivals and departures are recorded."
+    },
+    {
+      "file": "v2/modules/attendance/MissedPunch.jsx",
+      "line": 29,
+      "key": "Your manager sees this."
+    },
+    {
+      "file": "v2/modules/attendance/MissedPunch.jsx",
+      "line": 30,
+      "key": "{{name}} approves it. You’ll get a notification, and {{day}} updates in History."
+    },
+    {
+      "file": "v2/modules/attendance/MissedPunch.jsx",
+      "line": 47,
+      "key": "Preview only"
+    },
+    {
+      "file": "v2/modules/attendance/MissedPunch.jsx",
+      "line": 47,
+      "key": "Nothing was sent to your company."
+    },
+    {
+      "file": "v2/modules/attendance/day.js",
+      "line": 129,
+      "key": "No check-out"
+    },
+    {
+      "file": "v2/modules/attendance/day.js",
+      "line": 132,
+      "key": "Late {{time}}"
+    },
+    {
+      "file": "v2/modules/attendance/day.js",
+      "line": 132,
+      "key": "On time"
+    },
+    {
+      "file": "v2/modules/attendance/day.js",
+      "line": 139,
+      "key": "now"
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 14,
+      "key": "{{count}} documents"
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 15,
+      "key": "{{name}} expires in {{count}} days"
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 15,
+      "key": "{{name}} expires today"
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 15,
+      "key": "Ask HR how to renew it."
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 24,
+      "key": "Some documents didn’t load"
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 25,
+      "key": "No documents yet"
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 25,
+      "key": "HR adds your documents. Ask them if something is missing."
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 26,
+      "key": "HR keeps these up to date. Tell HR if something is wrong."
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 37,
+      "key": "Nothing here yet"
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 37,
+      "key": "HR adds your documents. Ask them if something is missing."
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 42,
+      "key": "HR keeps this up to date. Tell HR if something is wrong."
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 55,
+      "key": "Show it when someone asks to scan you"
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 56,
+      "key": "Your code didn’t load"
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 56,
+      "key": "Try again. If it still doesn’t load, ask HR to make your code."
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 60,
+      "key": "Your QR code"
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 67,
+      "key": "Keep it to yourself"
+    },
+    {
+      "file": "v2/modules/hr/DocumentsView.jsx",
+      "line": 67,
+      "key": "Anyone with a photo of this code can be taken for you."
+    }
+  ],
   "invariant": [
     {
       "file": "components/Home/YourLavas.jsx",
@@ -55,102 +346,114 @@
       "line": 125,
       "value": "ERPGulf.com",
       "reason": "Company domain"
+    },
+    {
+      "file": "v2/modules/auth/CompanyView.jsx",
+      "line": 14,
+      "value": "English",
+      "reason": "Language autonym"
+    },
+    {
+      "file": "v2/modules/auth/parts.jsx",
+      "line": 14,
+      "value": "Claudion",
+      "reason": "Product name"
     }
   ],
   "cataloguedSource": [
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 35,
+      "line": 19,
       "value": "Make attendance easier",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 36,
+      "line": 20,
       "value": "Your employer has turned on automatic attendance. This app uses your location to record your attendance at your assigned workplace, even when the app is closed or not in use.",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 41,
+      "line": 25,
       "value": "Checked in as you arrive",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 42,
+      "line": 26,
       "value": "At your assigned workplace, without opening the app.",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 47,
+      "line": 31,
       "value": "Checked out as you leave",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 48,
+      "line": 32,
       "value": "Recorded as you leave your assigned workplace.",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 54,
+      "line": 38,
       "value": "Enable location-based attendance",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 55,
+      "line": 39,
       "value": "Location access helps the app remind you about attendance and warn you when you're near or outside your assigned workplace. It never checks you in or out.",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 60,
+      "line": 44,
       "value": "Attendance guidance",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 61,
+      "line": 45,
       "value": "See whether you're at your assigned workplace.",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 66,
+      "line": 50,
       "value": "Warnings and reminders",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 67,
+      "line": 51,
       "value": "When you're near or outside your workplace.",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 72,
+      "line": 56,
       "value": "You stay in control",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 73,
+      "line": 57,
       "value": "You check in and out yourself, as usual.",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 85,
+      "line": 69,
       "value": "Kept when you're offline",
       "translated": true
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 86,
+      "line": 70,
       "value": "Sent once you're back online.",
       "translated": true
     },
@@ -669,57 +972,291 @@
       "line": 32,
       "value": "Draft",
       "translated": true
+    },
+    {
+      "file": "v2/modules/attendance/index.js",
+      "line": 12,
+      "value": "Today",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 6,
+      "value": "Pending",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 9,
+      "value": "Unpaid",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 10,
+      "value": "Approved",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 11,
+      "value": "Paid",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 12,
+      "value": "Rejected",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 13,
+      "value": "Cancelled",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 127,
+      "value": "Leave",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 128,
+      "value": "Expense claim",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 129,
+      "value": "Loan",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 130,
+      "value": "Complaint",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 131,
+      "value": "Resignation",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/tabs.js",
+      "line": 5,
+      "value": "Overview",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/tabs.js",
+      "line": 6,
+      "value": "Requests",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/tabs.js",
+      "line": 7,
+      "value": "Documents",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/hr/tabs.js",
+      "line": 8,
+      "value": "Notices",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/profile/ProfileView.jsx",
+      "line": 97,
+      "value": "English",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/cards.jsx",
+      "line": 13,
+      "value": "On",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/cards.jsx",
+      "line": 14,
+      "value": "Starting",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/cards.jsx",
+      "line": 15,
+      "value": "Checking",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/cards.jsx",
+      "line": 16,
+      "value": "Checking",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/cards.jsx",
+      "line": 17,
+      "value": "Check this",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/cards.jsx",
+      "line": 18,
+      "value": "Check this",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/cards.jsx",
+      "line": 19,
+      "value": "Not working",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/index.js",
+      "line": 21,
+      "value": "Requests",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/punches.js",
+      "line": 16,
+      "value": "Needs attention",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/punches.js",
+      "line": 17,
+      "value": "Waiting to send",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/punches.js",
+      "line": 21,
+      "value": "Sent",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/punches.js",
+      "line": 22,
+      "value": "Correction sent",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/punches.js",
+      "line": 30,
+      "value": "Sending",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/punches.js",
+      "line": 31,
+      "value": "Checking",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/requests.js",
+      "line": 10,
+      "value": "Work from home",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/requests.js",
+      "line": 11,
+      "value": "On duty",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/requests.js",
+      "line": 12,
+      "value": "Missed punch",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/requests.js",
+      "line": 21,
+      "value": "Pending",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/requests.js",
+      "line": 22,
+      "value": "Pending",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/requests.js",
+      "line": 23,
+      "value": "Approved",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/requests.js",
+      "line": 24,
+      "value": "Rejected",
+      "translated": true
+    },
+    {
+      "file": "v2/modules/requests/requests.js",
+      "line": 25,
+      "value": "Cancelled",
+      "translated": true
     }
   ],
   "dynamicCalls": [
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 95,
+      "line": 79,
       "expression": "hint ? \"{{title}}. {{description}} {{hint}}\" : \"{{title}}. {{description}}\""
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 95,
+      "line": 79,
       "expression": "title"
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 95,
+      "line": 79,
       "expression": "description"
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 95,
+      "line": 79,
       "expression": "hint"
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 114,
+      "line": 98,
       "expression": "title"
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 123,
+      "line": 107,
       "expression": "description"
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 127,
+      "line": 111,
       "expression": "hint"
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 294,
+      "line": 195,
       "expression": "copy.title"
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 297,
+      "line": 198,
       "expression": "copy.description"
     },
     {
       "file": "components/AutoAttendance/LocationAccessExplainer.jsx",
-      "line": 311,
+      "line": 212,
       "expression": "copy.footnote"
     },
     {
@@ -819,7 +1356,7 @@
     },
     {
       "file": "hooks/useLeaveRequest.js",
-      "line": 380,
+      "line": 393,
       "expression": "REMOTE_AGREEMENT_TEXT"
     },
     {
@@ -861,6 +1398,16 @@
       "file": "hooks/useMobileLogin.js",
       "line": 664,
       "expression": "otpError"
+    },
+    {
+      "file": "hooks/useUpdateCheck.js",
+      "line": 35,
+      "expression": "message"
+    },
+    {
+      "file": "hooks/useUpdateCheck.js",
+      "line": 80,
+      "expression": "message"
     },
     {
       "file": "navigation/app-navigator.jsx",
@@ -914,17 +1461,7 @@
     },
     {
       "file": "screens/Profile.jsx",
-      "line": 268,
-      "expression": "message"
-    },
-    {
-      "file": "screens/Profile.jsx",
-      "line": 313,
-      "expression": "message"
-    },
-    {
-      "file": "screens/Profile.jsx",
-      "line": 538,
+      "line": 404,
       "expression": "updateStatus.key"
     },
     {
@@ -956,6 +1493,406 @@
       "file": "utils/records.js",
       "line": 38,
       "expression": "known.label"
+    },
+    {
+      "file": "v2/modules/attendance/Camera.jsx",
+      "line": 22,
+      "expression": "out ? 'Sending your check-out' : 'Sending your check-in'"
+    },
+    {
+      "file": "v2/modules/attendance/CameraView.jsx",
+      "line": 16,
+      "expression": "out ? 'Sent with your check-out to {{company}}' : 'Sent with your check-in to {{company}}'"
+    },
+    {
+      "file": "v2/modules/attendance/CameraView.jsx",
+      "line": 17,
+      "expression": "out ? 'Sent with your check-out' : 'Sent with your check-in'"
+    },
+    {
+      "file": "v2/modules/attendance/CameraView.jsx",
+      "line": 18,
+      "expression": "out ? 'Check-out photo' : 'Check-in photo'"
+    },
+    {
+      "file": "v2/modules/attendance/CameraView.jsx",
+      "line": 33,
+      "expression": "out ? 'Sending your check-out' : 'Sending your check-in'"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 36,
+      "expression": "WEEKDAYS[weekday]"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 40,
+      "expression": "WEEKDAYS[weekday]"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 84,
+      "expression": "WEEKDAYS[day.date.getDay()]"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 145,
+      "expression": "`updated ${updated.when}, {{time}}`"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 165,
+      "expression": "`Showing what was saved ${updated.when} at {{time}}. It updates when you’re back online.`"
+    },
+    {
+      "file": "v2/modules/attendance/HistoryView.jsx",
+      "line": 176,
+      "expression": "format(month, 'MMMM')"
+    },
+    {
+      "file": "v2/modules/attendance/MissedPunch.jsx",
+      "line": 22,
+      "expression": "type"
+    },
+    {
+      "file": "v2/modules/attendance/TodayView.jsx",
+      "line": 49,
+      "expression": "now < shift.start ? 'Shift starts at {{time}}' : 'Shift started at {{time}}'"
+    },
+    {
+      "file": "v2/modules/attendance/parts.jsx",
+      "line": 114,
+      "expression": "label"
+    },
+    {
+      "file": "v2/modules/attendance/parts.jsx",
+      "line": 137,
+      "expression": "PUNCH[kind][0]"
+    },
+    {
+      "file": "v2/modules/auth/CompanyView.jsx",
+      "line": 13,
+      "expression": "language === 'ar' ? 'Switch to English' : 'Switch to Arabic'"
+    },
+    {
+      "file": "v2/modules/auth/company.js",
+      "line": 21,
+      "expression": "NOT_FOUND_COPY"
+    },
+    {
+      "file": "v2/modules/home/Home.jsx",
+      "line": 61,
+      "expression": "greetingKey(new Date(now).getHours())"
+    },
+    {
+      "file": "v2/modules/home/HomeView.jsx",
+      "line": 147,
+      "expression": "module.name"
+    },
+    {
+      "file": "v2/modules/home/Switcher.jsx",
+      "line": 31,
+      "expression": "name"
+    },
+    {
+      "file": "v2/modules/home/Switcher.jsx",
+      "line": 37,
+      "expression": "name"
+    },
+    {
+      "file": "v2/modules/home/summary.js",
+      "line": 81,
+      "expression": "label"
+    },
+    {
+      "file": "v2/modules/hr/RequestsView.jsx",
+      "line": 30,
+      "expression": "type.title"
+    },
+    {
+      "file": "v2/modules/hr/RequestsView.jsx",
+      "line": 30,
+      "expression": "type.hint"
+    },
+    {
+      "file": "v2/modules/hr/RequestsView.jsx",
+      "line": 51,
+      "expression": "label"
+    },
+    {
+      "file": "v2/modules/hr/ResignFormView.jsx",
+      "line": 37,
+      "expression": "lastDay ? 'Your last working day will be {{date}}. You can’t withdraw it from the app.' : 'Your resignation will be dated {{date}}. You can’t withdraw it from the app.'"
+    },
+    {
+      "file": "v2/modules/hr/documents.js",
+      "line": 22,
+      "expression": "LABELS[key]"
+    },
+    {
+      "file": "v2/modules/hr/documents.js",
+      "line": 63,
+      "expression": "own?.tone === 'alert' ? 'Expired {{date}}' : 'Expires {{date}}'"
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 99,
+      "expression": "state.label"
+    },
+    {
+      "file": "v2/modules/hr/requests.js",
+      "line": 119,
+      "expression": "k.file"
+    },
+    {
+      "file": "v2/modules/profile/Profile.jsx",
+      "line": 128,
+      "expression": "update.updateStatus.key"
+    },
+    {
+      "file": "v2/modules/profile/ProfileView.jsx",
+      "line": 41,
+      "expression": "app.name"
+    },
+    {
+      "file": "v2/modules/profile/notifications.js",
+      "line": 41,
+      "expression": "name"
+    },
+    {
+      "file": "v2/modules/profile/notifications.js",
+      "line": 49,
+      "expression": "area"
+    },
+    {
+      "file": "v2/modules/profile/notifications.js",
+      "line": 61,
+      "expression": "area"
+    },
+    {
+      "file": "v2/modules/profile/notifications.js",
+      "line": 61,
+      "expression": "action"
+    },
+    {
+      "file": "v2/modules/requests/AutoScreenView.jsx",
+      "line": 18,
+      "expression": "android ? 'Choose “Allow all the time” and precise location, so it works while the app is closed.' : 'Choose “Always” and keep Precise Location on, so it works while the app is closed.'"
+    },
+    {
+      "file": "v2/modules/requests/AutoScreenView.jsx",
+      "line": 26,
+      "expression": "android ? 'Battery saver is on' : 'Low Power Mode is on'"
+    },
+    {
+      "file": "v2/modules/requests/AutoScreenView.jsx",
+      "line": 55,
+      "expression": "optimised ? 'Optimised' : 'Not restricted'"
+    },
+    {
+      "file": "v2/modules/requests/AutoScreenView.jsx",
+      "line": 58,
+      "expression": "checking ? 'Checking location access.' : located ? 'Allowed all the time' : state === 'permission' ? 'Not allowed all the time' : 'Off on this phone'"
+    },
+    {
+      "file": "v2/modules/requests/AutoScreenView.jsx",
+      "line": 61,
+      "expression": "notifications === false ? 'Off for Claudion' : 'Check-ins and check-outs'"
+    },
+    {
+      "file": "v2/modules/requests/FormView.jsx",
+      "line": 39,
+      "expression": "type.title"
+    },
+    {
+      "file": "v2/modules/requests/FormView.jsx",
+      "line": 46,
+      "expression": "option.title"
+    },
+    {
+      "file": "v2/modules/requests/PunchView.jsx",
+      "line": 32,
+      "expression": "out ? 'Claudion couldn’t confirm this check-out' : 'Claudion couldn’t confirm this check-in'"
+    },
+    {
+      "file": "v2/modules/requests/PunchView.jsx",
+      "line": 36,
+      "expression": "state.reason"
+    },
+    {
+      "file": "v2/modules/requests/PunchView.jsx",
+      "line": 37,
+      "expression": "state.label"
+    },
+    {
+      "file": "v2/modules/requests/PunchView.jsx",
+      "line": 37,
+      "expression": "state.reason"
+    },
+    {
+      "file": "v2/modules/requests/PunchView.jsx",
+      "line": 40,
+      "expression": "out ? 'Automatic check-out' : 'Automatic check-in'"
+    },
+    {
+      "file": "v2/modules/requests/PunchView.jsx",
+      "line": 40,
+      "expression": "out ? 'Check-out by you' : 'Check-in by you'"
+    },
+    {
+      "file": "v2/modules/requests/PunchView.jsx",
+      "line": 47,
+      "expression": "row.duplicate ? 'The server didn’t confirm it' : 'The server didn’t answer in time'"
+    },
+    {
+      "file": "v2/modules/requests/PunchView.jsx",
+      "line": 51,
+      "expression": "out ? 'Check-out · {{time}}' : 'Check-in · {{time}}'"
+    },
+    {
+      "file": "v2/modules/requests/PunchView.jsx",
+      "line": 58,
+      "expression": "state.label"
+    },
+    {
+      "file": "v2/modules/requests/QueueCard.jsx",
+      "line": 17,
+      "expression": "isCheckOut(rows[0]) ? 'Your {{time}} check-out was sent at {{now}}.' : 'Your {{time}} check-in was sent at {{now}}.'"
+    },
+    {
+      "file": "v2/modules/requests/RequestForm.jsx",
+      "line": 62,
+      "expression": "type.title"
+    },
+    {
+      "file": "v2/modules/requests/RequestsView.jsx",
+      "line": 20,
+      "expression": "summary"
+    },
+    {
+      "file": "v2/modules/requests/RequestsView.jsx",
+      "line": 37,
+      "expression": "label"
+    },
+    {
+      "file": "v2/modules/requests/RequestsView.jsx",
+      "line": 66,
+      "expression": "type.title"
+    },
+    {
+      "file": "v2/modules/requests/RequestsView.jsx",
+      "line": 66,
+      "expression": "type.hint"
+    },
+    {
+      "file": "v2/modules/requests/SyncSheet.jsx",
+      "line": 21,
+      "expression": "isCheckOut(row) ? 'Check-out · {{time}}' : 'Check-in · {{time}}'"
+    },
+    {
+      "file": "v2/modules/requests/SyncSheet.jsx",
+      "line": 22,
+      "expression": "state.label"
+    },
+    {
+      "file": "v2/modules/requests/SyncSheet.jsx",
+      "line": 26,
+      "expression": "state.reason"
+    },
+    {
+      "file": "v2/modules/requests/cards.jsx",
+      "line": 38,
+      "expression": "look.body"
+    },
+    {
+      "file": "v2/modules/requests/cards.jsx",
+      "line": 42,
+      "expression": "look.label"
+    },
+    {
+      "file": "v2/modules/requests/cards.jsx",
+      "line": 50,
+      "expression": "look.label"
+    },
+    {
+      "file": "v2/modules/requests/cards.jsx",
+      "line": 68,
+      "expression": "`{{count}} ${noun} needs attention`"
+    },
+    {
+      "file": "v2/modules/requests/cards.jsx",
+      "line": 70,
+      "expression": "refused\n          ? `Your {{time}} ${noun} wasn’t accepted. Open it to ask for a correction.`\n          : `Claudion couldn’t confirm your {{time}} ${noun}. Open it to try again.`"
+    },
+    {
+      "file": "v2/modules/requests/requests.js",
+      "line": 58,
+      "expression": "type.title"
+    },
+    {
+      "file": "v2/modules/requests/requests.js",
+      "line": 62,
+      "expression": "state.label"
+    },
+    {
+      "file": "v2/modules/requests/requests.js",
+      "line": 74,
+      "expression": "MONTHS[item.from.getMonth()]"
+    },
+    {
+      "file": "v2/modules/system/OfflineNotice.jsx",
+      "line": 24,
+      "expression": "OFFLINE_RULE"
+    },
+    {
+      "file": "v2/modules/system/views.jsx",
+      "line": 25,
+      "expression": "OFFLINE_RULE"
+    },
+    {
+      "file": "v2/modules/system/views.jsx",
+      "line": 66,
+      "expression": "name"
+    },
+    {
+      "file": "v2/modules/system/views.jsx",
+      "line": 67,
+      "expression": "name"
+    },
+    {
+      "file": "v2/navigation/AppNavigator.jsx",
+      "line": 79,
+      "expression": "route.name"
+    },
+    {
+      "file": "v2/navigation/AuthNavigator.jsx",
+      "line": 36,
+      "expression": "route.name"
+    },
+    {
+      "file": "v2/navigation/createSpace.jsx",
+      "line": 45,
+      "expression": "tab.label"
+    },
+    {
+      "file": "v2/ui/layout.jsx",
+      "line": 157,
+      "expression": "tab.label"
+    },
+    {
+      "file": "v2/ui/layout.jsx",
+      "line": 160,
+      "expression": "tab.label"
+    },
+    {
+      "file": "v2/ui/status.jsx",
+      "line": 36,
+      "expression": "label"
+    },
+    {
+      "file": "v2/ui/status.jsx",
+      "line": 38,
+      "expression": "label"
     }
   ],
   "scope": "Static application source audit. Dynamic tenant content, device/native dialogs, keyboard behavior, and layout require the documented platform review; cataloguedSource and dynamicCalls are reported for manual review, not claimed as proven coverage."

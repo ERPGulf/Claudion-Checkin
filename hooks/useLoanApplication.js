@@ -1,5 +1,5 @@
 import { translateMessage, t, useTranslation } from '../localization';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Platform, ToastAndroid } from 'react-native';
 import { useMutation } from '@tanstack/react-query';
 import {
@@ -61,8 +61,14 @@ export { PAGE_SIZE } from './useRequestHistory';
  * modern screen's inline banner and summary card; they are derived from the same
  * predicates `handleSubmit` checks and gate nothing.
  */
-export default function useLoanApplication() {
+export default function useLoanApplication({ onSent, onFailed } = {}) {
   useTranslation();
+  // 2.0 screens show the outcome themselves. Each callback replaces one Alert and
+  // is told nothing about the cause. Read through a ref, so a new function per
+  // render rebuilds nothing. It also runs when the screen was left while sending:
+  // the caller must not navigate then.
+  const outcome = useRef({});
+  outcome.current = { onSent, onFailed };
   const [productName, setProductName] = useState('');
   const [amount, setAmount] = useState('');
   const [repaymentAmount, setRepaymentAmount] = useState('');
@@ -250,6 +256,11 @@ export default function useLoanApplication() {
       resetPagination();
 
       hapticsMessage('success');
+      if (outcome.current.onSent) {
+        resetForm();
+        outcome.current.onSent();
+        return;
+      }
       Alert.alert(t("Success"), t("Loan application submitted successfully."), [
         {
           text: t("OK"),
@@ -260,7 +271,8 @@ export default function useLoanApplication() {
 
     onError: err => {
       hapticsMessage('error');
-      Alert.alert(t("Error"), translateMessage(err.message || t("Failed to submit loan application.")));
+      if (outcome.current.onFailed) outcome.current.onFailed();
+      else Alert.alert(t("Error"), translateMessage(err.message || t("Failed to submit loan application.")));
     },
   });
 

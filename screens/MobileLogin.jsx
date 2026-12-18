@@ -1,13 +1,11 @@
 import { useTranslation } from "../localization";
-import React, { useCallback, useEffect, useRef } from 'react';
-import { BackHandler } from 'react-native';
-import { useStore } from 'react-redux';
-import { useFocusEffect, useNavigation, usePreventRemove } from '@react-navigation/native';
+import React from 'react';
+import { useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SPACING } from '../constants';
 import useAppTheme from '../hooks/useAppTheme';
-import useMobileLogin from '../hooks/useMobileLogin';
+import useMobileLoginRoute from '../hooks/useMobileLoginRoute';
 import ActionButton from '../components/common/ActionButton';
 import StatusBanner from '../components/common/StatusBanner';
 import AccountStep from '../components/MobileLogin/AccountStep';
@@ -18,7 +16,6 @@ import { CompleteStep } from '../components/MobileLogin/AuthStepLayout';
 import { MobileLoginContext } from '../components/MobileLogin/MobileLoginContext';
 import { mobileLoginCopy } from '../components/MobileLogin/mobileLoginCopy';
 import { isMobileAuthAvailable } from '../utils/mobileAuthCrypto';
-import { selectIsLoggedIn } from '../redux/Slices/AuthSlice';
 
 const Stack = createNativeStackNavigator();
 const STEP_SCREENS = {
@@ -32,52 +29,9 @@ const STEP_SCREENS = {
 
 function MobileLoginForm() {
   useTranslation();
-  const navigation = useNavigation();
-  // One hook owns the whole flow. Native screens receive it through context;
-  // credentials never become route params or navigator state.
-  const login = useMobileLogin();
-  const store = useStore();
-  const cancelFlowRef = useRef(login.cancelFlow);
-  cancelFlowRef.current = login.cancelFlow;
+  const { login, step, onBack, showBack, navigation } = useMobileLoginRoute();
   const { colors } = useAppTheme();
-  const step = login.step || 'MOBILE';
-  const busy = login.isLoading || login.isHydrating || step === 'COMPLETE';
-  const canLeave = navigation.canGoBack?.() || false;
-  const onBack = useCallback(() => {
-    if (busy) return;
-    if (step !== 'MOBILE') {
-      login.goBack();
-    } else if (canLeave) {
-      login.cancelFlow();
-      navigation.goBack();
-    }
-  }, [busy, canLeave, login, navigation, step]);
-
-  // Protect the outer mobile-login route as well as the visible step. A native
-  // back action returns through the flow without regenerating an OTP.
-  usePreventRemove(busy || step !== 'MOBILE', () => {
-    if (!busy) login.goBack();
-  });
-  useEffect(() => navigation.addListener('blur', () => {
-    // A sibling push can leave this route mounted. Clear its transient flow,
-    // but never invalidate the new session during the authenticated navigator
-    // swap: setSignIn happens before the completion's notification fetch ends.
-    if (!selectIsLoggedIn(store.getState())) cancelFlowRef.current();
-  }), [navigation, store]);
-  useFocusEffect(useCallback(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (busy) return true;
-      if (step !== 'MOBILE') {
-        login.goBack();
-        return true;
-      }
-      login.cancelFlow();
-      return false;
-    });
-    return () => subscription.remove();
-  }, [busy, login, step]));
-
-  const value = { login, onBack, showBack: step !== 'COMPLETE' && (step !== 'MOBILE' || canLeave), navigation };
+  const value = { login, onBack, showBack, navigation };
   const Screen = STEP_SCREENS[step] || AccountStep;
   return (
     <MobileLoginContext.Provider value={value}>

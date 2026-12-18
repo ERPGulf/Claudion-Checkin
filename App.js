@@ -41,6 +41,12 @@ import { hydrate as hydrateAppearance } from "./settings/appearance";
 // TEMPORARY: New Home Experience experiment — remove with the feature.
 import { hydrate as hydrateHomeExperience } from "./settings/homeExperience";
 import { hydrate as hydrateOfflineSyncAlerts } from "./settings/offlineSyncAlerts";
+import { V2_UI } from "./v2/flags";
+import { V2_FONTS } from "./v2/theme";
+import LocationOnboarding from "./v2/modules/auth/LocationOnboarding";
+import AppNotices from "./v2/modules/system/AppNotices";
+import SessionEnded from "./v2/modules/system/SessionEnded";
+import { markSessionEnded } from "./v2/modules/system/session";
 import { installMobileAuthCrypto } from "./utils/mobileAuthCrypto";
 import {
   initializeCrashReporting,
@@ -65,6 +71,7 @@ registerBackgroundMessageHandler();
 // still-open session. Authentication state and attendance data are independent —
 // see clearOfflineAttendance.
 registerSessionCleanupHandler(async () => {
+  markSessionEnded();
   await Promise.allSettled([clearFcmRegistration(), clearOfflineAttendance()]);
 });
 
@@ -140,7 +147,7 @@ export default function App() {
         SplashScreen.preventAutoHideAsync().catch(() => {});
 
         // Load fonts
-        const IconAssets = cacheFonts([Ionicons.font]);
+        const IconAssets = cacheFonts([Ionicons.font, V2_FONTS]);
         await Promise.all([...IconAssets]);
 
         // Both must resolve before the navigator mounts. Appearance decides the
@@ -182,7 +189,7 @@ export default function App() {
             <QueryClientProvider client={queryClient}>
               <FcmBootstrap />
               <AutoAttendanceBootstrap />
-              <AutoAttendanceOnboarding />
+              {V2_UI ? <LocationOnboarding /> : <AutoAttendanceOnboarding />}
               <OfflineAttendanceBootstrap />
               {/* Fetches server-driven feature availability for the session. The
                   navigator below does not wait on it — it renders off the
@@ -196,8 +203,7 @@ export default function App() {
               </ErrorBoundary>
               {/* Above the navigator so it floats over any screen, below AppToast
                   so a transient toast still wins the top of the screen. */}
-              <OfflineBanner />
-              <UpdateBanner />
+              {V2_UI ? <><AppNotices /><SessionEnded /></> : <><OfflineBanner /><UpdateBanner /></>}
               <ThemedStatusBar />
               <AppToast />
             </QueryClientProvider>

@@ -1,0 +1,92 @@
+{
+ "T1": {
+  "title": "Implementor · Overview",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T2": {
+  "title": "Tasks · filtered list",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T3": {
+  "title": "Tasks · filter sheet",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T4": {
+  "title": "Task detail",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T5": {
+  "title": "New task",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T6": {
+  "title": "Projects",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T7": {
+  "title": "Project detail",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T8": {
+  "title": "To-dos",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T9": {
+  "title": "New to-do",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T10": {
+  "title": "Add a work note",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T11": {
+  "title": "Change a task",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T12": {
+  "title": "Delete a task · confirm",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T13": {
+  "title": "New project",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T14": {
+  "title": "Add a milestone",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ },
+ "T15": {
+  "title": "No tasks match",
+  "ui": "checked",
+  "data": "sample",
+  "note": "Runs on sample data (v2/modules/implementor/data.js); filters, search, counts and due dates are real; required fields checked in the form."
+ }
+}
