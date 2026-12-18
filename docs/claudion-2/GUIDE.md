@@ -47,6 +47,7 @@ Several design codes are usually one View in different states. Do not write a fi
 10. **Touch and screen readers.** At least 44 pt to tap, a label on every icon button, no fixed heights around text (people enlarge it).
 11. **Native traps:** no shadow on a focused input; no `overflow: 'hidden'` around content on Android; no `Intl.ListFormat`, `PluralRules` or `RelativeTimeFormat`; no new packages. A native module that is not installed is loaded with a check first, or left as a clearly marked step.
 12. **Small code.** No unused options, no wrappers for later. Comments only for what the code cannot say.
+13. **Depth and motion come from the kit.** `shadow(c, kind)` draws the Figma effect styles with `boxShadow`, so Android matches iOS; never write `elevation` or `shadow*` by hand. Motion uses the core `Animated` API with the native driver, never Reanimated (DESIGN.md). Wrap content that replaces a skeleton in `<Reveal>`; `useEnter(key)` fades something in when `key` changes; `tick()` is the one haptic for a control that changed value. Switches, segmented controls, banners, dialogs and `Punch` already animate. Tab switches and screen pushes keep the platform's own behaviour.
 
 ## Check your work
 

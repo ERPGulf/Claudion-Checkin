@@ -25,13 +25,15 @@ export function attendanceCard({ checkin, checkinTime, place, photo, shift, now 
   const time = checkin ? since(checkinTime, now, language) : '';
   if (checkin) {
     const start = toDate(checkinTime);
+    // A shift left open for days shows only when it began, not "1001 h".
+    const minutes = start ? (now - start.getTime()) / 60000 : NaN;
     return {
       subtitle: line(time ? t('Checked in {{time}}', { time }) : t('Checked in'), place),
       short: time ? t('On shift since {{time}}', { time }) : t('On shift'),
       punch: {
         state: 'out',
         title: t('Check out'),
-        subtitle: time ? line(t('On shift since {{time}}', { time }), formatMinutes((now - start.getTime()) / 60000, t)) : t('On shift'),
+        subtitle: time ? line(t('On shift since {{time}}', { time }), minutes < 24 * 60 && formatMinutes(minutes, t)) : t('On shift'),
       },
     };
   }

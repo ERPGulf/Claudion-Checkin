@@ -18,4 +18,5 @@ export const routes = [
   { name: 'New attendance request', component: guarded(Requests) },
   { name: 'Attendance request detail', component: guarded(RequestDetail) },
 ];
-export const tabs = [{ name: 'Attendance requests', label: 'Requests', icon: 'document-text-outline', component: guarded(Requests) }];
+// The tab hides with the attendance-request switch, instead of opening on "turned off".
+export const tabs = [{ name: 'Attendance requests', guard: 'Attendance request', label: 'Requests', icon: 'document-text-outline', component: guarded(Requests) }];

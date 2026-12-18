@@ -3,7 +3,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useT } from '../../strings';
 import { SPACE } from '../../theme';
-import { Button, Card, DetailCard, Header, ListRow, LoadError, ModuleHeader, Result, Row, Screen, SectionHead, Segment, Sheet, SkeletonList, Status, Steps, Txt } from '../../ui';
+import { Button, Card, DetailCard, Header, ListRow, LoadError, ModuleHeader, Result, Row, Screen, SectionHead, Segment, Sheet, SkeletonList, Status, Steps, Txt, Reveal } from '../../ui';
 import { groupByMonth, isComplete, offeredTypes } from './requests';
 
 const TABS = [['pending', 'Pending'], ['approved', 'Approved'], ['all', 'All']];
@@ -33,7 +33,7 @@ export function RequestsView({ items, tab, onTab, loading, failed, onRetry, onNe
             <View style={{ alignSelf: 'stretch', paddingTop: SPACE.sm }}>{create}</View>
           </Result>
         ) : (
-          <>
+          <Reveal style={{ gap: SPACE.lg }}>
             <Segment value={tab} onChange={onTab} options={TABS.map(([value, label]) => ({ value, label: t(label), count: counted ? inTab(value).length : undefined }))} />
             {groupByMonth(shown, t, now).map((group) => (
               <React.Fragment key={group.key}>
@@ -47,7 +47,7 @@ export function RequestsView({ items, tab, onTab, loading, failed, onRetry, onNe
             ))}
             {shown.length ? null : <Card><Txt c="ink2">{tab === 'pending' ? t('Nothing is waiting for an answer.') : t('No approved requests yet.')}</Txt></Card>}
             {create}
-          </>
+          </Reveal>
         )}
       </Screen>
       <TypeSheet visible={!!choosing} onClose={onCloseTypes} onPick={onPick} />

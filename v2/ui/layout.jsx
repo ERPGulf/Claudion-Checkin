@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
-import React from 'react';
-import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View } from 'react-native';
+import React, { useRef } from 'react';
+import { Animated, KeyboardAvoidingView, Platform, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PressableScale from '../../components/common/PressableScale';
 import { RADIUS, SIZE, SPACE, useTheme } from '../theme';
@@ -20,17 +20,27 @@ export function Screen({ header, footer, children, scroll = true, gap = SPACE.lg
   const { direction } = useT();
   const insets = useSafeAreaInsets();
   const bottom = footer || tabbed ? SPACE.xl : insets.bottom + SPACE.xl;
+  const scrollY = useRef(new Animated.Value(0)).current;
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.canvas, direction }}>
       {scroll ? (
-        <ScrollView
+        <Animated.ScrollView
           keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={16}
+          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
           contentContainerStyle={{ paddingTop: insets.top, paddingBottom: bottom, flexGrow: 1 }}
           refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.accent} colors={[c.accent]} progressViewOffset={insets.top} /> : undefined}
         >
           {header}
           <View style={[{ paddingHorizontal: SPACE.gutter, gap, flexGrow: 1 }, contentStyle]}>{children}</View>
-        </ScrollView>
+        </Animated.ScrollView>
+      ) : null}
+      {scroll ? (
+        // Content scrolls under the status bar: this strip keeps the clock and battery on a clean
+        // background, and its hairline fades in once the page has moved (native driver, no re-render).
+        <View pointerEvents="none" style={{ position: 'absolute', top: 0, start: 0, end: 0, height: insets.top, backgroundColor: c.canvas }}>
+          <Animated.View style={{ position: 'absolute', bottom: 0, start: 0, end: 0, height: 1, backgroundColor: c.line, opacity: scrollY.interpolate({ inputRange: [0, 12], outputRange: [0, 1], extrapolate: 'clamp' }) }} />
+        </View>
       ) : (
         <View style={{ flex: 1, paddingTop: insets.top }}>
           {header}
@@ -136,7 +146,7 @@ export function HomeHeader({ greeting, subtitle }) {
       <PressableScale onPress={openProfile} accessibilityLabel={t('Profile')}><Avatar initials={initials} /></PressableScale>
       <View style={{ flex: 1, gap: 2 }}>
         <Txt s="bodyS" c="ink3">{greeting}</Txt>
-        <Txt s="title" accessibilityRole="header">{name}</Txt>
+        <Txt s="title" accessibilityRole="header" numberOfLines={1}>{name}</Txt>
         {subtitle ? <Txt s="bodyS" c="ink3">{subtitle}</Txt> : null}
       </View>
       <IconButton icon="notifications-outline" label={unread ? t('Notifications, unread') : t('Notifications')} dot={unread > 0} onPress={openNotifications} />

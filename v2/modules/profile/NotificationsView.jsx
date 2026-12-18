@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import PressableScale from '../../../components/common/PressableScale';
 import { useT } from '../../strings';
 import { SPACE, useTheme } from '../../theme';
-import { Banner, Button, Card, Header, Icon, LoadError, Result, Screen, SectionHead, Sheet, SkeletonList, Status, Tile, Txt } from '../../ui';
+import { Banner, Button, Card, Header, Icon, LoadError, Result, Screen, SectionHead, Sheet, SkeletonList, Status, Tile, Txt, Reveal } from '../../ui';
 
 const PAGE = 40;
 
@@ -51,7 +51,7 @@ export default function NotificationsView({ groups, unread, loading, error, refr
       <Screen header={<Header title={t('Notifications')} subtitle={unread ? t('{{count}} new', { count: unread }) : undefined} onBack={onBack} />} refreshing={refreshing} onRefresh={onRefresh}>
         {error && total ? <Banner tone="warn" title={t('Couldn’t refresh')} body={t('These are the notifications from before. Pull down to try again.')} /> : null}
         {loading ? <SkeletonList rows={5} /> : total ? (
-          <>
+          <Reveal style={{ gap: SPACE.lg }}>
             {shown.map((group) => (
               <View key={group.title} style={{ gap: 10 }}>
                 <SectionHead title={group.title} count={group.unread ? t('{{count}} new', { count: group.unread }) : undefined} />
@@ -61,7 +61,7 @@ export default function NotificationsView({ groups, unread, loading, error, refr
               </View>
             ))}
             {total > limit ? <Button kind="secondary" label={t('Show older')} onPress={() => setLimit(limit + PAGE)} /> : null}
-          </>
+          </Reveal>
         ) : error ? <LoadError onRetry={onRefresh} /> : (
           <Result icon="notifications-outline" tone="brand" title={t('No notifications yet')} body={t('Automatic check-ins, answers to your requests and sign-in questions show up here.')} />
         )}

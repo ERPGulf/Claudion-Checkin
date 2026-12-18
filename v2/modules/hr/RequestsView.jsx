@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import PressableScale from '../../../components/common/PressableScale';
 import { useT } from '../../strings';
 import { SIZE, SPACE } from '../../theme';
-import { Button, Card, DetailCard, Empty, Header, ListRow, LoadError, ModuleHeader, Row, Screen, SectionHead, Segment, Sheet, SkeletonList, Status, Steps, Txt } from '../../ui';
+import { Button, Card, DetailCard, Empty, Header, ListRow, LoadError, ModuleHeader, Row, Screen, SectionHead, Segment, Sheet, SkeletonList, Status, Steps, Txt, Reveal } from '../../ui';
 import { groupByMonth } from '../requests/requests';
 
 const TABS = [['pending', 'Pending'], ['closed', 'Closed'], ['all', 'All']];
@@ -47,7 +47,7 @@ export function RequestsView({ rows, tab, onTab, loading, failed, complete = tru
       <Screen tabbed={tabbed} header={tabbed ? <ModuleHeader title={t('HR self-service')} subtitle={subtitle} /> : <Header title={t('Requests')} onBack={onBack} />} refreshing={refreshing} onRefresh={onRefresh}>
         {loading ? <SkeletonList rows={4} /> : null}
         {!loading && rows.length ? (
-          <>
+          <Reveal style={{ gap: SPACE.lg }}>
             <Segment value={tab} onChange={onTab} options={TABS.map(([value, label]) => ({ value, label: t(label), count: counted ? inTab(value).length : undefined }))} />
             {groupByMonth(shown, t, now).map((group) => (
               <React.Fragment key={group.key}>
@@ -56,7 +56,7 @@ export function RequestsView({ rows, tab, onTab, loading, failed, complete = tru
               </React.Fragment>
             ))}
             {shown.length ? null : <Card><Txt c="ink2">{tab === 'pending' ? t('Nothing is waiting for an answer.') : t('No closed requests yet.')}</Txt></Card>}
-          </>
+          </Reveal>
         ) : null}
         {failed ? <LoadError title={rows.length ? t('Some requests didn’t load') : undefined} onRetry={onRetry} /> : null}
         {!loading && !failed && !rows.length ? <Empty icon="document-text-outline" title={t('No requests yet')} body={t('Leave, expenses and loans you ask for are listed here with the answer.')} /> : null}

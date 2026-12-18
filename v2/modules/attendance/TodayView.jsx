@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { SPACE } from '../../theme';
 import { useT } from '../../strings';
 import { formatClock, formatDay } from '../../format';
-import { Banner, Button, Card, Dialog, Empty, Icon, LoadError, ModuleHeader, Punch, Screen, SectionHead, SkeletonList, Status, Txt } from '../../ui';
+import { Banner, Button, Card, Dialog, Empty, Icon, LoadError, ModuleHeader, Punch, Screen, SectionHead, SkeletonList, Status, Txt, Reveal } from '../../ui';
 import { formatDuration, formatMetres } from './day';
 import { Clock, PlaceCard, PunchList, Ruler, TealLine } from './parts';
 import { punchCopy } from './todayState';
@@ -47,11 +47,15 @@ export default function TodayView(props) {
   let corner = day;
   if (finished) corner = checkedInAt ? `${formatClock(checkedInAt)} – ${formatClock(checkedOutAt)}` : formatClock(checkedOutAt);
   else if (onBreak) corner = t('Since {{time}}', { time: formatClock(breakSince) });
-  else if (checkedIn) corner = t('Since {{time}}', { time: formatClock(since) });
+  else if (checkedIn) {
+    // A shift left open since an earlier day says which day.
+    const sameDay = since && new Date(since).toDateString() === new Date(now).toDateString();
+    corner = t('Since {{time}}', { time: sameDay ? formatClock(since) : `${formatDay(since, language, { weekday: true })} ${formatClock(since)}` });
+  }
   else if (shift && (auto || state !== 'outside')) corner = t(now < shift.start ? 'Shift starts at {{time}}' : 'Shift started at {{time}}', { time: formatClock(shift.start) });
 
   let progress = null;
-  if (checkedIn || finished) progress = worked < 1 ? t('Just started') : formatDuration(worked, t);
+  if (checkedIn || finished) progress = worked < 1 ? t('Just started') : worked < 24 * 60 ? formatDuration(worked, t) : null;
   else if (shift && now < shift.start) {
     const minutes = Math.ceil((shift.start - now) / 60000);
     progress = minutes < 60 ? t('Starts in {{count}} min', { count: minutes }) : t('Starts in {{time}}', { time: formatDuration(minutes, t) });
@@ -153,7 +157,7 @@ export default function TodayView(props) {
       {punchesState === 'hidden' ? null : (
         <>
           <SectionHead title={t('Today’s punches')} count={punchesState === 'ready' ? punches.length : undefined} />
-          {punches.length ? <PunchList items={punches} onOpen={onOpenPunch} />
+          {punches.length ? <Reveal><PunchList items={punches} onOpen={onOpenPunch} /></Reveal>
             : punchesState === 'loading' ? <SkeletonList rows={1} />
               : punchesState === 'error' ? <LoadError body={t('We couldn’t load today’s attendance. Punches already saved on this phone are safe.')} onRetry={onRetryPunches} />
                 : <Empty title={t('No punches today')} body={t('Your check-ins and check-outs show up here.')} />}

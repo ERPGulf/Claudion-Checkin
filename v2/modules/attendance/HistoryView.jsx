@@ -6,7 +6,7 @@ import PressableScale from '../../../components/common/PressableScale';
 import { RADIUS, SPACE, useTheme } from '../../theme';
 import { useT } from '../../strings';
 import { formatDay } from '../../format';
-import { Banner, Bone, Button, Card, Empty, Header, IconButton, ListRow, ModuleHeader, Result, Row, Screen, SectionHead, SkeletonList, Stat, Status, Txt } from '../../ui';
+import { Banner, Bone, Button, Card, Empty, Header, IconButton, ListRow, ModuleHeader, Result, Row, Screen, SectionHead, SkeletonList, Stat, Status, Txt, Reveal } from '../../ui';
 import { daySpan, dayStatus, formatDuration, weekdayName } from './day';
 
 const FULL = 52;
@@ -212,9 +212,9 @@ export default function HistoryView({
 
       <SectionHead title={name} count={days.length ? t('{{count}} days', { count }) : undefined} />
       {days.length ? (
-        <Card flush>
+        <Reveal><Card flush>
           {days.map((day, i) => <DayRow key={day.key} day={day} now={now} hours={monthHours} range={range} today={day.date.toDateString() === new Date(now).toDateString()} last={i === days.length - 1} onPress={() => onOpen(day)} />)}
-        </Card>
+        </Card></Reveal>
       ) : loadingOlder ? null : <Empty title={t('No attendance in {{month}}', { month: name })} body={t('Your check-ins and check-outs show up here.')} />}
       {loadingOlder ? <SkeletonList rows={days.length ? 1 : 3} /> : null}
     </Screen>

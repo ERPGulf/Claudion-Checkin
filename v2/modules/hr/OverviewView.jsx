@@ -3,7 +3,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useT } from '../../strings';
 import { SPACE } from '../../theme';
-import { Button, Card, CardHead, ListRow, LoadError, ModuleHeader, Screen, SectionHead, SkeletonList, Stat, Txt } from '../../ui';
+import { Button, Card, CardHead, ListRow, LoadError, ModuleHeader, Screen, SectionHead, SkeletonList, Stat, Txt, Reveal } from '../../ui';
 import { RequestCard } from './RequestsView';
 
 /** Rows on the overview; the rest is one tap away in Requests. */
@@ -30,7 +30,7 @@ export function OverviewView({ rows, loading, failed, complete = true, onRetry, 
         ) : null}
         {onNew ? <Button label={t('New request')} icon="add" onPress={onNew} /> : null}
         {loading || failed || waiting.length ? <SectionHead title={t('Waiting for an answer')} count={counted ? waiting.length : undefined} action={waiting.length > MOST ? t('See all') : undefined} onAction={onAll} /> : null}
-        {loading ? <SkeletonList rows={2} /> : waiting.length ? <RequestCard rows={waiting.slice(0, MOST)} onOpen={onOpen} /> : failed ? null : <Card><Txt c="ink2">{t('Nothing is waiting for an answer.')}</Txt></Card>}
+        {loading ? <SkeletonList rows={2} /> : waiting.length ? <Reveal><RequestCard rows={waiting.slice(0, MOST)} onOpen={onOpen} /></Reveal> : failed ? null : <Card><Txt c="ink2">{t('Nothing is waiting for an answer.')}</Txt></Card>}
         {failed ? <LoadError title={rows.length ? t('Some requests didn’t load') : undefined} onRetry={onRetry} /> : null}
         <SectionHead title={t('Yours')} />
         <Card flush>

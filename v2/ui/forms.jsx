@@ -1,11 +1,12 @@
 /* eslint-disable react/prop-types */
-import React, { useRef, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, TextInput, View } from 'react-native';
 import PressableScale from '../../components/common/PressableScale';
 import { RADIUS, SIZE, SPACE, shadow, textStyle, useTheme } from '../theme';
 import { useT } from '../strings';
 import Icon, { Tile } from './Icon';
 import { IconButton } from './buttons';
+import { EASE_IN_OUT, EASE_OUT, tick } from './motion';
 import Txt from './Txt';
 
 /** Label above, hint or error below. Wrap any control. */
@@ -115,12 +116,24 @@ export const Chips = ({ children, style }) => <View style={[{ flexDirection: 'ro
 /** Two to four views of one list. `options`: [{ value, label, count }]. */
 export function Segment({ options, value, onChange }) {
   const { c } = useTheme();
+  const { isRTL } = useT();
+  // One raised pill slides to the chosen option. Until the width is known the
+  // chosen option draws its own pill, so the first frame is already right.
+  const [width, setWidth] = useState(0);
+  const index = options.findIndex((option) => option.value === value);
+  const x = useRef(new Animated.Value(Math.max(index, 0))).current;
+  useEffect(() => {
+    if (index >= 0) Animated.timing(x, { toValue: index, duration: 220, easing: EASE_IN_OUT, useNativeDriver: true }).start();
+  }, [index, x]);
+  const step = width ? (width - 8) / options.length : 0;
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', padding: 4, borderRadius: RADIUS.control, backgroundColor: c.sunken }}>
+    <View accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', padding: 4, borderRadius: RADIUS.control, backgroundColor: c.sunken }}>
+      {step && index >= 0 ? <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 4, bottom: 4, start: 4, width: step, borderRadius: RADIUS.tileS, backgroundColor: c.surface, transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, isRTL ? -step : step] }) }] }, shadow(c, 'raised')]} /> : null}
       {options.map((option) => {
         const on = option.value === value;
+        const own = on && !step;
         return (
-          <PressableScale key={option.value} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(option.value)} scaleTo={0.98} style={[{ flex: 1, minHeight: SIZE.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: SPACE.sm, borderRadius: RADIUS.tileS, backgroundColor: on ? c.surface : 'transparent' }, on ? shadow(c, 'raised') : null]}>
+          <PressableScale key={option.value} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { if (!on) tick(); onChange(option.value); }} scaleTo={0.98} style={[{ flex: 1, minHeight: SIZE.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: SPACE.sm, borderRadius: RADIUS.tileS, backgroundColor: own ? c.surface : 'transparent' }, own ? shadow(c, 'raised') : null]}>
             <Txt s="label" c={on ? 'ink' : 'ink2'} align="center" style={{ flexShrink: 1 }}>{option.label}</Txt>
             {option.count != null ? <View style={{ paddingHorizontal: 6, borderRadius: RADIUS.badge, backgroundColor: on ? c.accentTint : 'transparent' }}><Txt s="caption" c={on ? 'accent' : 'ink3'}>{option.count}</Txt></View> : null}
           </PressableScale>
@@ -132,10 +145,19 @@ export function Segment({ options, value, onChange }) {
 
 export function Toggle({ value, onChange, label, disabled }) {
   const { c } = useTheme();
+  const { isRTL } = useT();
+  // The knob slides and the colour fades, as a platform switch does.
+  const on = useRef(new Animated.Value(value ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(on, { toValue: value ? 1 : 0, duration: 180, easing: EASE_OUT, useNativeDriver: true }).start();
+  }, [value, on]);
   return (
-    <PressableScale accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: !!value, disabled: !!disabled }} disabled={disabled} onPress={() => onChange(!value)} hitSlop={10} style={{ width: 48, height: 28, padding: 3, borderRadius: RADIUS.tileS, alignItems: value ? 'flex-end' : 'flex-start', backgroundColor: value ? c.accent : c.lineStrong, opacity: disabled ? 0.5 : 1 }}>
-      <View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: c.surface }} />
-    </PressableScale>
+    <View style={{ opacity: disabled ? 0.5 : 1 }}>
+      <PressableScale accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: !!value, disabled: !!disabled }} disabled={disabled} onPress={() => { tick(); onChange(!value); }} hitSlop={10} style={{ width: 48, height: 28, padding: 3, borderRadius: RADIUS.tileS, backgroundColor: c.lineStrong }}>
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, borderRadius: RADIUS.tileS, backgroundColor: c.accent, opacity: on }} />
+        <Animated.View style={[{ width: 22, height: 22, borderRadius: 6, backgroundColor: c.surface, transform: [{ translateX: on.interpolate({ inputRange: [0, 1], outputRange: [0, isRTL ? -20 : 20] }) }] }, shadow(c, 'raised')]} />
+      </PressableScale>
+    </View>
   );
 }
 

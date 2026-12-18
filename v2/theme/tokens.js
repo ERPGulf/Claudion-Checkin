@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 /**
  * Claudion 2.0 "Swiss Utility" tokens, exported from the Figma collection of the
  * same name. Change a colour in Figma first, then here.
@@ -93,9 +94,18 @@ export const RADIUS = { badge: 6, tileS: 8, tile: 10, control: 12, toast: 14, ca
 
 export const SIZE = { touch: 44, button: 56, field: 52, icon: 22 };
 
-export const shadow = (c, kind) => ({
-  raised: { shadowColor: '#14171C', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.07, shadowRadius: 9, elevation: 2 },
-  overlay: { shadowColor: '#14171C', shadowOffset: { width: 0, height: 16 }, shadowOpacity: 0.18, shadowRadius: 20, elevation: 12 },
+// The Figma effect styles (Swiss Utility/Raised, Overlay, Glow), drawn by boxShadow so
+// Android shows the same soft, layered shadow as iOS instead of its flat grey
+// elevation. Android before 9 has no boxShadow and keeps elevation.
+const OLD_ANDROID = Platform.OS === 'android' && Platform.Version < 28;
+const SHADOWS = {
+  raised: ['0px 1px 2px 0px rgba(20, 23, 28, 0.06), 0px 6px 18px -2px rgba(20, 23, 28, 0.07)', 2],
+  overlay: ['0px 16px 40px 0px rgba(20, 23, 28, 0.18)', 12],
   // Mint under the primary action in light mode, a plain soft shadow in dark.
-  glow: { shadowColor: c === DARK ? '#000000' : '#20E0B0', shadowOffset: { width: 0, height: 8 }, shadowOpacity: c === DARK ? 0.18 : 0.45, shadowRadius: 11, elevation: 3 },
-})[kind];
+  glow: ['0px 8px 22px -4px rgba(32, 224, 176, 0.45)', 3],
+  glowDark: ['0px 8px 22px -4px rgba(0, 0, 0, 0.18)', 3],
+};
+export const shadow = (c, kind) => {
+  const [boxShadow, elevation] = SHADOWS[kind === 'glow' && c === DARK ? 'glowDark' : kind];
+  return OLD_ANDROID ? { elevation } : { boxShadow };
+};

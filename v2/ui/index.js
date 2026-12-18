@@ -8,3 +8,4 @@ export * from './layout';
 export * from './forms';
 export * from './feedback';
 export * from './shell';
+export { Reveal, useEnter, tick } from './motion';

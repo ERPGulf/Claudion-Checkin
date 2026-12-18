@@ -91,6 +91,8 @@ test('summary text', () => {
   expect(card(new Date(2026, 11, 15, 8, 14).getTime()).punch.subtitle).toBe('On shift since 08:14 · 2 h 27 m');
   expect(card(new Date(2026, 11, 14, 20, 0).getTime()).subtitle).toBe('Checked in Mon 14 Dec 20:00');
   expect(card(null).punch).toMatchObject({ state: 'out', subtitle: 'On shift' });
+  expect(card(new Date(2026, 11, 14, 20, 0).getTime()).punch.subtitle).toBe('On shift since Mon 14 Dec 20:00 · 14 h 41 m');
+  expect(card(new Date(2026, 10, 6, 17, 45).getTime()).punch.subtitle).toBe('On shift since Fri 6 Nov 17:45');
   const requests = openRequests({
     leaves: [{ status: 'Approved', from_date: '2026-12-01', to_date: '2026-12-01' }, { status: 'Rejected' }],
     expenses: [{ status: 'Approved', amount: 86, expense_date: '2026-12-12', expense_type: 'Taxi' }, { status: 'Paid' }],

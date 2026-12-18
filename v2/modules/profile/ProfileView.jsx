@@ -7,7 +7,7 @@ import { Avatar, Banner, Button, Card, DetailCard, Dialog, Header, ListRow, Scre
 
 const LIST = { paddingVertical: SPACE.xs };
 /** A card on a sheet has no shadow. */
-const FLAT = { elevation: 0, shadowOpacity: 0 };
+const FLAT = { elevation: 0, shadowOpacity: 0, boxShadow: [] };
 
 /** The state of saved punches, as the Sync row shows it. */
 export function syncRow({ loading, error, waiting, attention, updated }, t) {

@@ -1,9 +1,10 @@
 /* eslint-disable react/prop-types */
-import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import React, { useRef } from 'react';
+import { ActivityIndicator, Animated, View } from 'react-native';
 import PressableScale from '../../components/common/PressableScale';
 import { RADIUS, SPACE, shadow, useTheme } from '../theme';
 import Icon from './Icon';
+import { useEnter } from './motion';
 import Txt from './Txt';
 
 const STATES = {
@@ -23,6 +24,12 @@ const STATES = {
 export default function Punch({ state = 'in', title, subtitle, icon, onPress, disabled, onTeal, style }) {
   const { c } = useTheme();
   const k = onTeal && state === 'out' ? { ...STATES.out, bg: 'brand2' } : STATES[state];
+  // A new state (checking, checked in, blocked) fades in instead of snapping. Not on first show.
+  const first = useRef(state);
+  const changed = useRef(false);
+  if (state !== first.current) changed.current = true;
+  const fade = useEnter(state, 180);
+  const content = changed.current ? { opacity: fade } : null;
   return (
     <PressableScale
       onPress={onPress}
@@ -33,13 +40,13 @@ export default function Punch({ state = 'in', title, subtitle, icon, onPress, di
       accessibilityLiveRegion="polite"
       style={[{ minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: SPACE.md, paddingStart: SPACE.md, paddingEnd: SPACE.gutter, borderRadius: RADIUS.card, backgroundColor: c[k.bg], borderWidth: k.line ? 1.5 : 0, borderColor: k.line ? c[k.line] : 'transparent' }, k.glow ? shadow(c, 'glow') : null, style]}
     >
-      <View style={{ width: 48, height: 48, borderRadius: RADIUS.control, alignItems: 'center', justifyContent: 'center', backgroundColor: c[k.tile] }}>
+      <Animated.View style={[{ width: 48, height: 48, borderRadius: RADIUS.control, alignItems: 'center', justifyContent: 'center', backgroundColor: c[k.tile] }, content]}>
         {k.busy ? <ActivityIndicator color={c.onDark} /> : <Icon name={icon || k.icon} size={26} c={k.tileFg || k.fg} />}
-      </View>
-      <View style={{ flex: 1, gap: 2 }}>
+      </Animated.View>
+      <Animated.View style={[{ flex: 1, gap: 2 }, content]}>
         <Txt s="title" c={k.fg}>{title}</Txt>
         {subtitle ? <Txt s="bodyS" c={k.sub}>{subtitle}</Txt> : null}
-      </View>
+      </Animated.View>
       {k.end && onPress ? <Icon name={k.end} c={k.endFg || k.fg} /> : null}
     </PressableScale>
   );

@@ -1,9 +1,10 @@
 /* eslint-disable react/prop-types */
 import React from 'react';
-import { View } from 'react-native';
+import { Animated, View } from 'react-native';
 import { RADIUS, SPACE, useTheme } from '../theme';
 import { useT } from '../strings';
 import Icon from './Icon';
+import { useEnter } from './motion';
 import Txt from './Txt';
 
 const TONES = {
@@ -56,15 +57,17 @@ const BANNERS = { offline: ['sunken', 'ink2', 'cloud-offline-outline'], info: ['
 export function Banner({ tone = 'info', title, body, icon, children, style }) {
   const { c } = useTheme();
   const [bg, fg, glyph] = BANNERS[tone];
+  // Eases in when it appears or changes tone, so a new message is noticed without a jump.
+  const enter = useEnter(tone);
   return (
-    <View accessibilityRole={tone === 'alert' ? 'alert' : undefined} style={[{ flexDirection: 'row', gap: SPACE.md, paddingHorizontal: 14, paddingVertical: SPACE.md, borderRadius: RADIUS.control, backgroundColor: c[bg] }, style]}>
+    <Animated.View accessibilityRole={tone === 'alert' ? 'alert' : undefined} style={[{ flexDirection: 'row', gap: SPACE.md, paddingHorizontal: 14, paddingVertical: SPACE.md, borderRadius: RADIUS.control, backgroundColor: c[bg], opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [-4, 0] }) }] }, style]}>
       <Icon name={icon || glyph} size={20} c={fg} />
       <View style={{ flex: 1, gap: 2 }}>
         {title ? <Txt s="label">{title}</Txt> : null}
         {body ? <Txt s="bodyS" c="ink2">{body}</Txt> : null}
         {children}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
