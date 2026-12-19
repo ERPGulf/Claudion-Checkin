@@ -117,7 +117,10 @@ test('Home buttons open the exact screen', () => {
       <HomeView greeting="Hi" modules={PEOPLE.khalid.modules} go={go} cards={{ ...sampleCards(t), attendance: attendanceCard({}, t, 'en'), hr: { rows: [] } }} />
     </SafeAreaProvider>,
   );
-  fireEvent.press(screen.getByText('Approve'));
+  // Approving needs a hold (v2TwoFactor tests the timing): a tap does nothing; a screen reader's activate approves.
+  fireEvent.press(screen.getByText('Hold to approve'));
+  expect(go).not.toHaveBeenCalled();
+  fireEvent(screen.getByLabelText('Approve'), 'accessibilityAction', { nativeEvent: { actionName: 'activate' } });
   expect(go).toHaveBeenLastCalledWith('Sign-in request', { id: 'req-1', answer: 'approved' });
   fireEvent.press(screen.getByText('Overdue · Confirm HVAC supplier quote'));
   expect(go).toHaveBeenLastCalledWith('Task detail', { id: 'TASK-2026-00418' });

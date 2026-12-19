@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React from 'react';
+import React, { useRef } from 'react';
 import { Animated, View } from 'react-native';
 import { differenceInCalendarDays } from 'date-fns';
 import PressableScale from '../../../components/common/PressableScale';
@@ -7,7 +7,7 @@ import useReducedMotion from '../../../hooks/useReducedMotion';
 import { formatClock, formatDay, toDate } from '../../format';
 import { useT } from '../../strings';
 import { RADIUS, SPACE, useTheme } from '../../theme';
-import { Appear, Button, Card, Icon, Row, Status, Tile, Txt, useEnter } from '../../ui';
+import { Button, Card, HoldButton, Icon, Row, Status, Tile, Txt, useEnter } from '../../ui';
 import { TODAY } from './sample';
 
 const DOTS = 24;
@@ -38,18 +38,53 @@ function Ring({ left }) {
   );
 }
 
-/** A code that fades in when it changes (every 30 s), so the new one is noticed before it is typed. Not on first show. */
-function Fresh({ code, style, children }) {
-  return <Appear when={code} initial={false} rise={0} style={style}>{children}</Appear>;
+/**
+ * One digit of a code. When it changes (every 30 s) the old digit rises out as the new one
+ * rises in, like the wheel of a combination lock, so the new code shows which digits moved.
+ * Not on first show; under reduced motion it only crossfades. The old digit stays mounted,
+ * hidden, so the native animation never reaches a removed view. Monospaced, so the two align.
+ */
+function Digit({ digit, s, c: colour, rise }) {
+  const reduced = useReducedMotion();
+  const seen = useRef({ now: digit, before: digit });
+  if (seen.current.now !== digit) seen.current = { now: digit, before: seen.current.now };
+  const value = useEnter(digit, 240, false);
+  const travel = reduced ? 0 : rise;
+  const slide = (from, to) => ({ transform: [{ translateY: value.interpolate({ inputRange: [0, 1], outputRange: [from, to] }) }] });
+  return (
+    <View>
+      <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[{ position: 'absolute', top: 0, start: 0, opacity: value.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }, slide(0, -travel)]}>
+        <Txt s={s} c={colour} ltr>{seen.current.before}</Txt>
+      </Animated.View>
+      <Animated.View style={[{ opacity: value }, slide(travel, 0)]}>
+        <Txt s={s} c={colour} ltr>{digit}</Txt>
+      </Animated.View>
+    </View>
+  );
 }
+
+/** A code as rolling digits, its groups `gap` apart. `label` is the code spelt out, which ListRow reads aloud. */
+function Rolling({ code, s, c, rise, gap, style }) {
+  return (
+    <View style={[{ flexDirection: 'row', gap, direction: 'ltr' }, style]}>
+      {code.split(' ').map((group, g) => (
+        <View key={g} style={{ flexDirection: 'row' }}>
+          {group.split('').map((digit, i) => <Digit key={i} digit={digit} s={s} c={c} rise={rise} />)}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** "123 456" → "1 2 3 4 5 6", so a screen reader reads digits, not a number. */
+const spell = (code) => code.replace(/\D/g, '').split('').join(' ');
 
 /** The large teal code card. Only ever rendered with a code, so a locked screen never holds one. */
 export function CodeCard({ account, code, left, onPress }) {
   const { t } = useT();
   const { c } = useTheme();
-  const digits = code.replace(/\D/g, '').split('').join(' ');
   return (
-    <PressableScale disabled={!onPress} onPress={onPress} scaleTo={0.99} accessibilityLabel={`${account.name}, ${digits}`}>
+    <PressableScale disabled={!onPress} onPress={onPress} scaleTo={0.99} accessibilityLabel={`${account.name}, ${spell(code)}`}>
     <Card teal>
       <View style={{ gap: SPACE.lg }}>
         <Row gap={SPACE.md}>
@@ -63,9 +98,7 @@ export function CodeCard({ account, code, left, onPress }) {
           <Icon name="copy-outline" size={20} c="onDark2" />
         </Row>
         <Row gap={SPACE.md}>
-          <Fresh code={code} style={{ flex: 1, flexDirection: 'row', gap: 22, direction: 'ltr' }}>
-            {code.split(' ').map((group, i) => <Txt key={i} s="code" c="onDark" ltr>{group}</Txt>)}
-          </Fresh>
+          <Rolling code={code} s="code" c="onDark" rise={12} gap={22} style={{ flex: 1 }} />
           <Ring left={left} />
         </Row>
         <Txt s="caption" c="onDark2">{t('New code every 30 s · works offline')}</Txt>
@@ -85,7 +118,7 @@ export function codeRow(account, { code, onPress, last }) {
     last,
     onPress,
     chevron: false,
-    end: code ? <Fresh code={code}><Txt s="monoM" c="ink2" ltr>{code}</Txt></Fresh> : (
+    end: code ? <Rolling code={code} label={spell(code)} s="monoM" c="ink2" rise={6} gap={8} /> : (
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Txt s="monoM" c="ink3" ltr>••• •••</Txt></View>
     ),
   };
@@ -140,7 +173,7 @@ export function ApprovalCard({ request, onApprove, onDeny, busy, note }) {
       <Txt s="bodyS" c="ink2">{t('Only approve if you are signing in right now. Deny if not, and we will tell your admin.')}</Txt>
       <Row>
         <Button kind="secondary" label={t('Deny')} icon="close" onPress={onDeny} disabled={busy} style={{ flex: 1 }} />
-        <Button label={t('Approve')} icon="checkmark" onPress={onApprove} disabled={busy} style={{ flex: 1 }} />
+        <HoldButton label={t('Hold to approve')} action={t('Approve')} onConfirm={onApprove} disabled={busy} style={{ flex: 1 }} />
       </Row>
     </Card>
   );

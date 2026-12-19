@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import PressableScale from '../../../components/common/PressableScale';
 import { useT } from '../../strings';
 import { RADIUS, SPACE, useTheme } from '../../theme';
-import { Button, Card, CardHead, HomeHeader, Icon, Priority, Punch, Reveal, Screen, SectionHead, Status, Tile, Txt } from '../../ui';
+import { Button, Card, CardHead, HoldButton, HomeHeader, Icon, Priority, Punch, Reveal, Screen, SectionHead, Status, Tile, Txt } from '../../ui';
 
 const half = { flex: 1, paddingHorizontal: 6, gap: SPACE.sm };
 
@@ -37,7 +37,7 @@ function NeedsYou({ request, overdue, go }) {
         </View>
         <View style={{ flexDirection: 'row', gap: SPACE.sm }}>
           <Button size="M" kind="secondary" label={t('Deny')} onPress={() => go('Sign-in request', { id: request.id, answer: 'denied' })} style={half} />
-          <Button size="M" kind="dark" label={t('Approve')} onPress={() => go('Sign-in request', { id: request.id, answer: 'approved' })} style={half} />
+          <HoldButton size="M" kind="dark" label={t('Hold to approve')} action={t('Approve')} onConfirm={() => go('Sign-in request', { id: request.id, answer: 'approved' })} style={half} />
         </View>
       </Card>
     ),
