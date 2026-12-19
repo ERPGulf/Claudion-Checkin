@@ -1,8 +1,10 @@
 /** Saved punches keep their exact meanings in 2.0, the detail offers only safe actions, and the Today card never starts anything. */
 import React from 'react';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import AutoCard from '../v2/modules/requests/AutoCard';
+import QueueCard from '../v2/modules/requests/QueueCard';
+import { useChanged } from '../v2/modules/requests/cards';
 import PunchDetail from '../v2/modules/requests/PunchDetail';
 import { describeHealth } from '../v2/modules/requests/AutoScreenView';
 import { findErrors } from '../v2/modules/requests/FormView';
@@ -15,6 +17,7 @@ const mockAuto = jest.fn();
 let mockRecovery;
 let mockState;
 let mockGranted = true;
+let mockQueue;
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('../navigation/rootNavigation', () => ({ navigateSafely: (...args) => mockNavigate(...args) }));
 jest.mock('@react-navigation/native', () => ({ ...jest.requireActual('@react-navigation/native'), useNavigation: () => ({ goBack: jest.fn() }), useRoute: () => ({ params: { id: 12 } }) }));
@@ -22,6 +25,8 @@ jest.mock('react-redux', () => ({ useSelector: (select) => select(mockState) }))
 jest.mock('../redux/Slices/AutoAttendanceSlice', () => ({ selectAutoAttendanceConfigured: (s) => s.configured, selectAutoAttendanceMonitoring: () => 'active' }));
 jest.mock('../hooks/useAttendanceRecovery', () => () => mockRecovery);
 jest.mock('../hooks/useAutoAttendance', () => () => mockAuto());
+jest.mock('../hooks/useOfflineStatus', () => () => mockQueue);
+jest.mock('react-native-toast-message', () => ({ show: jest.fn() }));
 jest.mock('../utils/autoAttendance', () => ({
   describeAutoAttendanceStatus: ({ permitted }) => ({ key: permitted === false ? 'permission' : 'active' }),
   readLocationAccess: async () => ({ granted: mockGranted }), resolveOfficeName: async () => 'Al Yasmin site',
@@ -112,4 +117,31 @@ test('the request form asks for a reason only when the server can keep it', () =
   const answers = { type: 'On Duty', from: new Date(2026, 11, 10), start: new Date(2026, 11, 10, 8), rangeInvalid: true };
   expect(findErrors(t, 'en', { ...answers, needsReason: true })).toMatchObject({ type: null, to: 'Choose a date on or after 10 Dec', reason: expect.any(String) });
   expect(findErrors(t, 'en', answers).reason).toBeNull();
+});
+
+test('a change eases in only after first paint, and nothing is painted while the value is undefined', () => {
+  const { result, rerender } = renderHook(({ value }) => useChanged(value), { initialProps: { value: undefined } });
+  rerender({ value: 'outside' });
+  expect(result.current).toBe(false);
+  rerender({ value: 'inside' });
+  expect(result.current).toBe(true);
+  rerender({ value: 'outside' });
+  expect(result.current).toBe(true);
+});
+
+test('C6/C7: the saved-punches sheet closes when the last punch is sent and does not reopen by itself', async () => {
+  const waiting = (rows) => ({ online: true, syncing: false, phase: 'idle', adminBannerSuppressed: false, unresolvedCount: rows.length, pendingCount: rows.length, blockedCount: 0, rejectedCount: 0, reviewCount: 0, loadUnresolvedRows: async () => rows });
+  mockQueue = waiting([waitingPunch]);
+  const screen = await show(<QueueCard />);
+  fireEvent.press(screen.getByText('1 punch waiting to send'));
+  expect(screen.getByText('Saved punches')).toBeTruthy();
+
+  mockQueue = { ...waiting([]), phase: 'synced' };
+  screen.rerender(<SafeAreaProvider initialMetrics={METRICS}><QueueCard /></SafeAreaProvider>);
+  await waitFor(() => expect(screen.queryByText('Saved punches')).toBeNull(), { timeout: 3000 });
+
+  mockQueue = waiting([{ ...waitingPunch, id: 13 }]);
+  screen.rerender(<SafeAreaProvider initialMetrics={METRICS}><QueueCard /></SafeAreaProvider>);
+  await waitFor(() => expect(screen.getByText('1 punch waiting to send')).toBeTruthy());
+  expect(screen.queryByText('Saved punches')).toBeNull();
 });

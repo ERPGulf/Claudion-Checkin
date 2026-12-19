@@ -3,7 +3,8 @@ import React from 'react';
 import { View } from 'react-native';
 import { useT } from '../../strings';
 import { SPACE } from '../../theme';
-import { Button, Card, DetailCard, Header, ListRow, LoadError, ModuleHeader, Result, Row, Screen, SectionHead, Segment, Sheet, SkeletonList, Status, Steps, Txt, Reveal } from '../../ui';
+import { Appear, Button, Card, DetailCard, Header, ListRow, LoadError, ModuleHeader, Result, Row, Screen, SectionHead, Segment, Sheet, SkeletonList, Status, Steps, Txt, Reveal } from '../../ui';
+import { useChanged } from './cards';
 import { groupByMonth, isComplete, offeredTypes } from './requests';
 
 const TABS = [['pending', 'Pending'], ['approved', 'Approved'], ['all', 'All']];
@@ -19,6 +20,23 @@ export function RequestsView({ items, tab, onTab, loading, failed, onRetry, onNe
   const summary = { pending: 'Requests · {{n}} pending', approved: 'Requests · {{n}} approved', all: 'Requests · {{n}} this year' }[tab];
   const subtitle = counted && items.length ? t(summary, { n: total }) : t('Requests');
   const create = <Button icon="add" label={t('New request')} onPress={onNew} />;
+  // Pending is part of All, so the top rows often match: the new list settles in to show the tap did something.
+  const switched = useChanged(tab);
+  const list = (
+    <>
+      {groupByMonth(shown, t, now).map((group) => (
+        <React.Fragment key={group.key}>
+          <SectionHead title={group.title} />
+          <Card flush>
+            {group.items.map((item, i) => (
+              <ListRow key={item.id} icon={item.icon} tone={item.state.tone} title={item.title} meta={item.meta} end={<Status label={item.state.label} tone={item.state.tone} style={{ alignSelf: 'center' }} />} last={i === group.items.length - 1} onPress={() => onOpen(item)} />
+            ))}
+          </Card>
+        </React.Fragment>
+      ))}
+      {shown.length ? null : <Card><Txt c="ink2">{tab === 'pending' ? t('Nothing is waiting for an answer.') : t('No approved requests yet.')}</Txt></Card>}
+    </>
+  );
 
   return (
     <>
@@ -35,17 +53,7 @@ export function RequestsView({ items, tab, onTab, loading, failed, onRetry, onNe
         ) : (
           <Reveal style={{ gap: SPACE.lg }}>
             <Segment value={tab} onChange={onTab} options={TABS.map(([value, label]) => ({ value, label: t(label), count: counted ? inTab(value).length : undefined }))} />
-            {groupByMonth(shown, t, now).map((group) => (
-              <React.Fragment key={group.key}>
-                <SectionHead title={group.title} />
-                <Card flush>
-                  {group.items.map((item, i) => (
-                    <ListRow key={item.id} icon={item.icon} tone={item.state.tone} title={item.title} meta={item.meta} end={<Status label={item.state.label} tone={item.state.tone} style={{ alignSelf: 'center' }} />} last={i === group.items.length - 1} onPress={() => onOpen(item)} />
-                  ))}
-                </Card>
-              </React.Fragment>
-            ))}
-            {shown.length ? null : <Card><Txt c="ink2">{tab === 'pending' ? t('Nothing is waiting for an answer.') : t('No approved requests yet.')}</Txt></Card>}
+            {switched ? <Appear key={tab} style={{ gap: SPACE.lg }}>{list}</Appear> : list}
             {create}
           </Reveal>
         )}
@@ -75,18 +83,21 @@ function TypeSheet({ visible, onClose, onPick }) {
 /** D3. `rows` are [label, value]; `steps` only when the server (or sample data) has them. */
 export function RequestDetailView({ item, subtitle, sent, rows, steps, loading, failed, onRetry, onBack }) {
   const { t } = useT();
+  // Opened from the list, the request is already here and just shows; read after the skeleton, it fades in.
+  const waited = useChanged(loading);
+  const detail = item && (
+    <>
+      <Row gap={10} style={{ flexWrap: 'wrap' }}>
+        <Status label={item.state.label} tone={item.state.tone} style={{ alignSelf: 'center' }} />
+        {sent ? <Txt s="bodyS" c="ink3">{sent}</Txt> : null}
+      </Row>
+      <DetailCard rows={rows} />
+      {steps ? <><SectionHead title={t('Progress')} /><Card><Steps items={steps} /></Card></> : null}
+    </>
+  );
   return (
     <Screen header={<Header title={item ? item.title : t('Attendance request')} subtitle={subtitle} onBack={onBack} />}>
-      {loading ? <SkeletonList rows={2} /> : failed || !item ? <LoadError onRetry={onRetry} /> : (
-        <>
-          <Row gap={10} style={{ flexWrap: 'wrap' }}>
-            <Status label={item.state.label} tone={item.state.tone} style={{ alignSelf: 'center' }} />
-            {sent ? <Txt s="bodyS" c="ink3">{sent}</Txt> : null}
-          </Row>
-          <DetailCard rows={rows} />
-          {steps ? <><SectionHead title={t('Progress')} /><Card><Steps items={steps} /></Card></> : null}
-        </>
-      )}
+      {loading ? <SkeletonList rows={2} /> : failed || !item ? <LoadError onRetry={onRetry} /> : waited ? <Reveal style={{ gap: SPACE.lg }}>{detail}</Reveal> : detail}
     </Screen>
   );
 }

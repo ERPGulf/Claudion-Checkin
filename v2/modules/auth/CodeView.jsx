@@ -2,7 +2,7 @@
 import React, { useEffect, useRef } from 'react';
 import { isolateBidi } from '../../../localization';
 import { useT } from '../../strings';
-import { Banner, Button, Icon, OtpField, Row, Screen, Txt } from '../../ui';
+import { Appear, Banner, Button, Icon, OtpField, Row, Screen, Txt } from '../../ui';
 import { AuthTop, Heading } from './parts';
 
 /** Codes are six digits (employee_app auth_core). */
@@ -44,8 +44,8 @@ export default function CodeView({ company, number, sent, value, onChange, field
           <Icon name="time-outline" size={18} c="ink3" />
           <Txt s="bodyS" c="ink2">{t('Resend code in {{time}}', { time: clock(seconds) })}</Txt>
         </Row>
-      ) : <Button kind="tertiary" size="M" label={t('Resend code')} disabled={busy} onPress={onResend} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />}
-      {full || busy ? <Button label={t('Continue')} icon="arrow-forward" loading={busy} onPress={onSubmit} /> : null}
+      ) : <Appear style={{ alignSelf: 'flex-start' }}><Button kind="tertiary" size="M" label={t('Resend code')} disabled={busy} onPress={onResend} style={{ paddingHorizontal: 0 }} /></Appear>}
+      {full || busy ? <Appear><Button label={t('Continue')} icon="arrow-forward" loading={busy} onPress={onSubmit} /></Appear> : null}
       {onPassword ? <Button kind="tertiary" size="M" label={t('Use a password instead')} disabled={busy} onPress={onPassword} /> : null}
       {onCreate ? <Button kind="tertiary" size="M" label={t('Create a password')} disabled={busy} onPress={onCreate} /> : null}
       {onForgot ? <Button kind="tertiary" size="M" label={t('Forgot password?')} disabled={busy} onPress={onForgot} /> : null}

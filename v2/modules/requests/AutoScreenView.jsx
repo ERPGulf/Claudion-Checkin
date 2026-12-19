@@ -1,8 +1,8 @@
 /* eslint-disable react/prop-types */
 import React from 'react';
 import { useT } from '../../strings';
-import { Banner, Button, Card, Empty, Header, ListRow, Screen, Status, Txt } from '../../ui';
-import { AUTO_STATES, AutoView } from './cards';
+import { Appear, Banner, Button, Card, Empty, Header, ListRow, Screen, Status, Txt } from '../../ui';
+import { AUTO_STATES, AutoView, useChanged } from './cards';
 
 /**
  * The one thing most worth saying, with its button. `action` is 'allow',
@@ -34,6 +34,9 @@ export function describeHealth(t, { state = 'active', android, optimised, saver,
 export function AutoScreenView({ state = 'active', body, android, optimised, saver, weak, notifications, busy, onAction, onSettings, onBack }) {
   const { t } = useT();
   const header = <Header title={t('Automatic attendance')} subtitle={t('Keep it working on this phone')} onBack={onBack} />;
+  const issue = describeHealth(t, { state, android, optimised, saver, weak });
+  // Back from the phone's settings: a fixed problem gives way to the card that says so, easing in.
+  const fixed = useChanged(issue?.title ?? null);
   if (state === 'missing' || state === 'disabled') {
     return (
       <Screen header={<Header title={t('Automatic attendance')} onBack={onBack} />}>
@@ -43,14 +46,14 @@ export function AutoScreenView({ state = 'active', body, android, optimised, sav
     );
   }
 
-  const issue = describeHealth(t, { state, android, optimised, saver, weak });
   const row = (ok, unknown) => <Status label={unknown ? t('Checking') : ok ? t('On') : t('Check this')} tone={unknown ? 'neutral' : ok ? 'ok' : 'warn'} style={{ alignSelf: 'center' }} />;
   const tone = (ok, unknown) => (unknown ? 'neutral' : ok ? 'ok' : 'warn');
   const located = !['location_services_disabled', 'permission'].includes(state);
   const checking = state === 'access_unknown';
+  const working = <AutoView state={AUTO_STATES[state] ? state : 'starting'} body={body} />;
   return (
     <Screen header={header} footer={issue?.action ? <Button label={issue.label} icon={issue.action === 'allow' ? 'locate-outline' : 'open-outline'} loading={busy} onPress={() => onAction(issue.action)} /> : null}>
-      {issue ? <Banner tone={issue.tone} title={issue.title} body={issue.body} /> : <AutoView state={AUTO_STATES[state] ? state : 'starting'} body={body} />}
+      {issue ? <Banner key={issue.title} tone={issue.tone} title={issue.title} body={issue.body} /> : fixed ? <Appear>{working}</Appear> : working}
       <Card flush>
         {android ? <ListRow icon="phone-portrait-outline" tone={tone(!optimised)} title={t('Battery use')} meta={t(optimised ? 'Optimised' : 'Not restricted')} end={row(!optimised)} onPress={() => onAction('battery')} /> : null}
         <ListRow

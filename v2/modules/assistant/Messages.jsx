@@ -1,10 +1,10 @@
 /* eslint-disable react/prop-types */
-import React from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { useRef } from 'react';
+import { Animated, ScrollView, View } from 'react-native';
 import { formatClock, formatDay } from '../../format';
 import { useT } from '../../strings';
 import { RADIUS, SPACE, useTheme } from '../../theme';
-import { Card, Icon, IconButton, ListRow, SectionHead, Tile, Txt } from '../../ui';
+import { Appear, Card, Icon, IconButton, ListRow, SectionHead, Tile, Txt, usePulse } from '../../ui';
 
 export function answered(date, t, language) {
   return t('Answered {{when}}', { when: `${formatDay(date, language)}${language === 'ar' ? '،' : ','} ${formatClock(date)}` });
@@ -43,7 +43,12 @@ function Table({ columns, rows }) {
 
 function Rating({ message, onUp, onDown }) {
   const { t } = useT();
-  if (message.feedback) return <Txt s="bodyS" c="ink3">{t('Thanks, we got your feedback.')}</Txt>;
+  // Feedback given before this answer was on screen shows at once; given now, the thanks eases in where the buttons were.
+  const rated = useRef(!!message.feedback).current;
+  if (message.feedback) {
+    const thanks = <Txt s="bodyS" c="ink3" accessibilityLiveRegion="polite">{t('Thanks, we got your feedback.')}</Txt>;
+    return rated ? thanks : <Appear>{thanks}</Appear>;
+  }
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.sm }}>
       <Txt s="bodyS" c="ink3" style={{ flex: 1 }}>{t('Was this right?')}</Txt>
@@ -51,6 +56,12 @@ function Rating({ message, onUp, onDown }) {
       <IconButton kind="plain" icon="thumbs-down-outline" label={t('No, this was wrong')} onPress={onDown} />
     </View>
   );
+}
+
+/** The thinking card's hourglass pulses while the answer is on its way, so a long wait does not look stuck. Still under reduced motion. */
+function Hourglass() {
+  const pulse = usePulse(0.35);
+  return <Animated.View style={{ opacity: pulse }}><Icon name="hourglass-outline" size={22} /></Animated.View>;
 }
 
 /** One message of the chat. Answers from the assistant are text from the server, shown as it is. */
@@ -76,7 +87,7 @@ export function Message({ message, onAsk, onUp, onDown }) {
     return (
       <Card style={{ gap: SPACE.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md }} accessibilityLiveRegion="polite">
-          <Icon name="hourglass-outline" size={22} />
+          <Hourglass />
           <Txt s="bodyM" c="ink2">{t('Looking for the answer…')}</Txt>
         </View>
         <Txt s="bodyS" c="ink2">{t('This can take up to a minute. Keep Claudion open.')}</Txt>

@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React from 'react';
+import React, { useRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
@@ -57,13 +57,17 @@ export default function Switcher({ visible, onClose, modules, onPick }) {
   const sample = SAMPLE_DATA ? sampleCards(t) : {};
   const root = navigationRef.isReady() ? navigationRef.getRootState() : null;
   const route = root?.routes[root.index]?.name;
+  // A pick navigates at once while the sheet is still sliding away; the tick stays on
+  // the row it was on, so the rows do not shift under the closing sheet.
+  const current = useRef();
+  if (visible) current.current = route === 'homeTab' ? 'home' : modules.find((module) => module.route === route)?.key;
   return (
     <SwitcherView
       visible={visible}
       onClose={onClose}
       modules={modules}
       onPick={onPick}
-      current={route === 'homeTab' ? 'home' : modules.find((module) => module.route === route)?.key}
+      current={current.current}
       meta={{
         home: t('Today across your modules'),
         attendance: attendanceCard({ ...attendance, now: Date.now() }, t, language).short,

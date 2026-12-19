@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { formatClock, formatDay } from '../../format';
 import { useT } from '../../strings';
 import { SPACE } from '../../theme';
-import { Button, Card, DetailCard, Empty, Header, ListRow, ModuleHeader, Screen, SearchField, SectionHead, Segment, Stat, Txt } from '../../ui';
+import { Appear, Button, Card, DetailCard, Empty, Header, ListRow, ModuleHeader, Screen, SearchField, SectionHead, Segment, Stat, Txt } from '../../ui';
 import { Code, EntryRows, place, signed } from './parts';
 
 /** K8. */
@@ -12,6 +12,7 @@ export function ItemsView({ stock, query, onQuery, onOpen, tabbed }) {
   const { t } = useT();
   const wanted = query.trim().toLowerCase();
   const shown = stock.items.filter((item) => `${item.name} ${item.code} ${item.barcode}`.toLowerCase().includes(wanted));
+  const empty = <Empty icon="search-outline" title={t('No item matches')} body={t('Try the name, the code or the number under the barcode.')} />;
   return (
     <Screen tabbed={tabbed} header={<ModuleHeader title={t('Items')} subtitle={t('Stock · {{place}}', { place: place(stock) })} />}>
       <SearchField placeholder={t('Search items or codes')} value={query} onChangeText={onQuery} />
@@ -21,7 +22,7 @@ export function ItemsView({ stock, query, onQuery, onOpen, tabbed }) {
             <ListRow key={item.code} icon="cube-outline" title={item.name} meta={<Txt s="bodyS" c="ink3" ltr>{item.code}</Txt>} value={item.qty} last={i === shown.length - 1} onPress={() => onOpen(item)} />
           ))}
         </Card>
-      ) : <Empty icon="search-outline" title={t('No item matches')} body={t('Try the name, the code or the number under the barcode.')} />}
+      ) : <Appear rise={4} accessibilityLiveRegion="polite">{empty}</Appear>}
     </Screen>
   );
 }

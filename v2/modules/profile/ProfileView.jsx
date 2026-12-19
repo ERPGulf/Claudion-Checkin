@@ -3,11 +3,16 @@ import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { useT } from '../../strings';
 import { SPACE } from '../../theme';
-import { Avatar, Banner, Button, Card, DetailCard, Dialog, Header, ListRow, Screen, SectionHead, Sheet, Status, Txt, useShell } from '../../ui';
+import { Appear, Avatar, Banner, Button, Card, DetailCard, Dialog, Header, ListRow, Screen, SectionHead, Sheet, Status, Txt, useShell } from '../../ui';
 
 const LIST = { paddingVertical: SPACE.xs };
 /** A card on a sheet has no shadow. */
 const FLAT = { elevation: 0, shadowOpacity: 0, boxShadow: [] };
+
+/** A row's value that eases in when it arrives or changes. ListRow reads `label` aloud. */
+function RowValue({ label }) {
+  return <Appear when={label} initial={false} rise={0} style={{ flexShrink: 1 }}>{label ? <Txt c="ink2">{label}</Txt> : null}</Appear>;
+}
 
 /** The state of saved punches, as the Sync row shows it. */
 export function syncRow({ loading, error, waiting, attention, updated }, t) {
@@ -53,13 +58,15 @@ export default function ProfileView({ company, job, place, employee, apps = [], 
       <Card flush style={LIST}>
         <ListRow icon="language-outline" title={t('Language')} value={language} onPress={onLanguage} />
         <ListRow icon="moon-outline" title={t('Appearance')} value={appearance} onPress={onAppearance} />
-        <ListRow icon="notifications-outline" title={t('Notifications')} value={notifications} onPress={onNotifications} last={!company} />
+        <ListRow icon="notifications-outline" title={t('Notifications')} end={<RowValue label={notifications} />} onPress={onNotifications} last={!company} />
         {company ? <ListRow icon="business-outline" title={t('Company')} meta={company} onPress={onCompany} last /> : null}
       </Card>
 
       <SectionHead title={t('Sync')} />
       <Card flush style={LIST}>
-        <ListRow icon={state.icon} tone={state.tone} title={state.title} meta={state.meta} end={state.status ? <Status {...state.status} style={{ alignSelf: 'center' }} /> : null} chevron={false} onPress={onSync} last />
+        <Appear when={state.title} initial={false} rise={4}>
+          <ListRow icon={state.icon} tone={state.tone} title={state.title} meta={state.meta} end={state.status ? <Status {...state.status} style={{ alignSelf: 'center' }} /> : null} chevron={false} onPress={onSync} last />
+        </Appear>
       </Card>
 
       <SectionHead title={t('About')} />

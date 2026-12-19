@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import PressableScale from '../../../components/common/PressableScale';
 import { useT } from '../../strings';
 import { RADIUS, SPACE, useTheme } from '../../theme';
-import { Banner, Button, Card, Header, Icon, ListRow, Result, Row, Screen, Status, Stepper, Tile, Txt } from '../../ui';
+import { Appear, Banner, Button, Card, Header, Icon, ListRow, Result, Row, Screen, Status, Stepper, Tile, Txt } from '../../ui';
 import { CodeCard } from './parts';
 
 const CORNER = 44;
@@ -41,27 +41,29 @@ export function ScanView({ onBack, onSample }) {
 
 const STEPS = ['Scan', 'Verify', 'Done'];
 
-/** F3. The first code, to type into ERPNext. */
+/** F3. The first code, to type into ERPNext. Only ever reached from the scan, so its content arrives as the next step. */
 export function VerifyView({ account, left, onBack, onTyped }) {
   const { t } = useT();
   return (
     <Screen header={<Header title={t('Add an account')} subtitle={t('Step 2 of 3 · Verify')} onBack={onBack}><Stepper steps={STEPS.map((s) => t(s))} current={1} /></Header>} footer={<Button label={t('I typed the code')} icon="checkmark" onPress={onTyped} />}>
-      <Card>
-        <Row gap={SPACE.md}>
-          <Tile icon="qr-code-outline" tone="brand" size={64} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <Txt s="headline">{account.name}</Txt>
-            <Txt s="bodyS" c="ink3">{account.meta}</Txt>
-            <Status label={t('QR scanned')} tone="ok" />
-          </View>
-        </Row>
-      </Card>
-      <View style={{ gap: SPACE.sm }}>
-        <Txt s="heading" accessibilityRole="header">{t('Type this code in ERPNext')}</Txt>
-        <Txt s="bodyS" c="ink2">{t('ERPNext asks for a code to finish turning on two-factor. Type the one below before it changes.')}</Txt>
-      </View>
-      <CodeCard account={account} code={account.code} left={left} />
-      <Banner title={t('No text message needed')} body={t('This phone makes the code. If an SMS asks you for a code, it did not come from Claudion.')} />
+      <Appear style={{ gap: SPACE.lg }}>
+        <Card>
+          <Row gap={SPACE.md}>
+            <Tile icon="qr-code-outline" tone="brand" size={64} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <Txt s="headline">{account.name}</Txt>
+              <Txt s="bodyS" c="ink3">{account.meta}</Txt>
+              <Status label={t('QR scanned')} tone="ok" />
+            </View>
+          </Row>
+        </Card>
+        <View style={{ gap: SPACE.sm }}>
+          <Txt s="heading" accessibilityRole="header">{t('Type this code in ERPNext')}</Txt>
+          <Txt s="bodyS" c="ink2">{t('ERPNext asks for a code to finish turning on two-factor. Type the one below before it changes.')}</Txt>
+        </View>
+        <CodeCard account={account} code={account.code} left={left} />
+        <Banner title={t('No text message needed')} body={t('This phone makes the code. If an SMS asks you for a code, it did not come from Claudion.')} />
+      </Appear>
     </Screen>
   );
 }

@@ -5,7 +5,7 @@ import useMobileLoginRoute from '../../../hooks/useMobileLoginRoute';
 import { hapticsMessage } from '../../../utils/HapticsMessage';
 import { isProvisioned } from '../../../utils/provisioning';
 import { useT } from '../../strings';
-import { Screen } from '../../ui';
+import { Appear, Screen } from '../../ui';
 import CodeView from './CodeView';
 import CompanyView from './CompanyView';
 import NewPasswordView from './NewPasswordView';
@@ -51,6 +51,9 @@ export default function MobileLoginScreen() {
   const wrongCompany = companyError(login, t);
   useEffect(() => { if (wrongCompany) setCompany(''); }, [wrongCompany]);
 
+  // The first step arrives with the screen's own push; every later one settles in.
+  const show = (key, view) => <Appear when={key} initial={false} rise={4} style={{ flex: 1 }}>{view}</Appear>;
+
   if (login.isHydrating) return <Screen />;
 
   const label = company || login.backendUrl.replace(/^https?:\/\//i, '');
@@ -58,12 +61,12 @@ export default function MobileLoginScreen() {
   const message = (...shown) => (shown.includes(login.error) ? '' : login.error);
 
   if (step === 'COMPLETE') {
-    return <SetupView name={name} items={[{ label: t('Signed in'), done: true }, { label: t('Getting today’s shift and your requests…') }]} />;
+    return show(step, <SetupView name={name} items={[{ label: t('Signed in'), done: true }, { label: t('Getting today’s shift and your requests…') }]} />);
   }
 
   if (step === 'OTP') {
     const passwordFollows = login.passwordMode || (login.flow?.action === 'SIGN_UP' && login.flow.credentials.password.requirement !== 'disabled');
-    return (
+    return show(step,
       <CodeView
         {...common}
         number={login.mobileNumber}
@@ -85,7 +88,7 @@ export default function MobileLoginScreen() {
 
   if (step === 'PASSWORD_SIGN_IN') {
     const codeFollows = login.flow?.credentials.otp.requirement !== 'disabled';
-    return (
+    return show(step,
       <PasswordView
         {...common}
         number={login.mobileNumber}
@@ -105,7 +108,7 @@ export default function MobileLoginScreen() {
 
   if (step === 'PASSWORD_CREATE' || step === 'PASSWORD_OPTION') {
     const optional = step === 'PASSWORD_OPTION';
-    return (
+    return show('PASSWORD_NEW',
       <NewPasswordView
         {...common}
         title={login.passwordMode === 'reset' ? t('Reset your password') : t('Create a password')}
@@ -126,7 +129,7 @@ export default function MobileLoginScreen() {
 
   if (!login.backendUrl && (!company || wrongCompany)) {
     const typed = login.discovery === 'server' ? login.serverAddress : login.companyCode;
-    return (
+    return show('COMPANY',
       <CompanyView
         value={typed}
         onChange={(text) => chooseCompany(login, text)}
@@ -140,7 +143,7 @@ export default function MobileLoginScreen() {
     );
   }
 
-  return (
+  return show('NUMBER',
     <NumberView
       {...common}
       value={login.mobileNumber}

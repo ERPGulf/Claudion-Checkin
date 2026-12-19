@@ -4,9 +4,9 @@ import { View } from 'react-native';
 import { SPACE } from '../../theme';
 import { useT } from '../../strings';
 import { formatClock, formatDay } from '../../format';
-import { Banner, Button, Card, Dialog, Empty, Icon, LoadError, ModuleHeader, Punch, Screen, SectionHead, SkeletonList, Status, Txt, Reveal } from '../../ui';
+import { Appear, Banner, Button, Card, Dialog, Empty, Icon, LoadError, ModuleHeader, Punch, Screen, SectionHead, SkeletonList, Status, Txt } from '../../ui';
 import { formatDuration, formatMetres } from './day';
-import { Clock, PlaceCard, PunchList, Ruler, TealLine } from './parts';
+import { Clock, LOADED, PlaceCard, PunchList, Ruler, SWAP, TealLine, usePrevious } from './parts';
 import { punchCopy } from './todayState';
 
 const PUNCH_STATE = {
@@ -40,6 +40,8 @@ export default function TodayView(props) {
     onPunch, onOpenPunch, onBreakPress, onAgain, onRecheck, onLocation, onMaps, onRetryPunches, onConfirm, onCancel, refreshing, onRefresh,
   } = props;
   const { t, language } = useT();
+  // Undefined at the first paint, which shows as it is; what arrives or changes after it settles in.
+  const painted = !!usePrevious(true);
   const [title, subtitle] = copyFor(props, t);
   const finished = state === 'finished';
   const day = formatDay(now, language, { weekday: true });
@@ -78,11 +80,11 @@ export default function TodayView(props) {
       <Card teal>
         <View style={{ gap: 14 }}>
           <View>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: SPACE.sm }}>
+            <Appear key={`${status[0]}${waiting}`} initial={painted} {...SWAP} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: SPACE.sm }}>
               <Status onTeal label={status[0]} tone={status[1]} />
               <View style={{ flex: 1 }} />
               {waiting ? <Status onTeal label={t('Waiting to send')} tone="warn" /> : <Txt s="label" c="onDark2" ltr={finished}>{corner}</Txt>}
-            </View>
+            </Appear>
             <View style={{ marginTop: SPACE.lg }}><Clock now={now} offset={offset} zone={zone} /></View>
             {shift || progress ? (
               <View style={{ marginTop: SPACE.md }}>
@@ -95,13 +97,13 @@ export default function TodayView(props) {
           </View>
           <View style={{ gap: 14 }}>
             <Punch onTeal state={PUNCH_STATE[state]} title={title} subtitle={subtitle} icon={state === 'checkIn' ? 'finger-print-outline' : undefined} onPress={finished ? undefined : onPunch} />
-            {breakButton && state === 'onShift' ? <Button kind="hero" size="M" icon="cafe-outline" label={breakButton.allowed ? t('Start break') : t('Break not allowed')} disabled={!breakButton.allowed} loading={breakButton.loading} onPress={onBreakPress} /> : null}
+            {breakButton && state === 'onShift' ? <Appear initial={painted}><Button kind="hero" size="M" icon="cafe-outline" label={breakButton.allowed ? t('Start break') : t('Break not allowed')} disabled={!breakButton.allowed} loading={breakButton.loading} onPress={onBreakPress} /></Appear> : null}
           </View>
         </View>
       </Card>
 
       {notice ? <Banner tone="alert" body={notice} /> : null}
-      {finished ? <Button kind="secondary" icon="log-in-outline" label={t('Check in again')} onPress={onAgain} /> : null}
+      {finished ? <Appear initial={painted}><Button kind="secondary" icon="log-in-outline" label={t('Check in again')} onPress={onAgain} /></Appear> : null}
       {state === 'offline' && !queued && !autoOffline ? <Button kind="secondary" icon="refresh-outline" label={t('Try again')} onPress={onRecheck} /> : null}
 
       {state === 'locationOff' ? (
@@ -124,43 +126,49 @@ export default function TodayView(props) {
       {autoCard}
 
       {location ? (
-        <PlaceCard
-          state={location.state}
-          title={!place ? t('Work area') : location.state === 'verified' ? t('Inside {{place}}', { place }) : location.state === 'outside' ? (auto ? t('{{distance}} from {{place}}', { distance: formatMetres(outsideBy, t), place }) : t('Outside {{place}}', { place })) : place}
-          meta={location.state === 'checking'
-            ? location.accuracy ? t('GPS accuracy ±{{metres}} m', { metres: location.accuracy }) : t('Checking your location')
-            : location.state === 'outside' && !(auto && location.at) ? t('{{distance}} from the work area', { distance: formatMetres(outsideBy, t) })
-              : [t('Verified {{time}}', { time: formatClock(location.at) }), location.accuracy && t('±{{metres}} m', { metres: location.accuracy })].filter(Boolean).join(' · ')}
-        />
+        <Appear initial={painted}>
+          <PlaceCard
+            state={location.state}
+            title={!place ? t('Work area') : location.state === 'verified' ? t('Inside {{place}}', { place }) : location.state === 'outside' ? (auto ? t('{{distance}} from {{place}}', { distance: formatMetres(outsideBy, t), place }) : t('Outside {{place}}', { place })) : place}
+            meta={location.state === 'checking'
+              ? location.accuracy ? t('GPS accuracy ±{{metres}} m', { metres: location.accuracy }) : t('Checking your location')
+              : location.state === 'outside' && !(auto && location.at) ? t('{{distance}} from the work area', { distance: formatMetres(outsideBy, t) })
+                : [t('Verified {{time}}', { time: formatClock(location.at) }), location.accuracy && t('±{{metres}} m', { metres: location.accuracy })].filter(Boolean).join(' · ')}
+          />
+        </Appear>
       ) : null}
 
       {outside && !(auto && state === 'outside') ? (
-        <Card style={{ flexDirection: 'row', gap: SPACE.md }}>
-          <Icon name="information-circle-outline" size={20} c="accent" />
-          <View style={{ flex: 1, gap: 4 }}>
-            {state === 'outside' ? (
-              <>
-                <Txt s="label">{checkedIn ? t('Move inside the work area to check out') : t('Move inside the work area to check in')}</Txt>
-                <Txt s="bodyS" c="ink2">{checkedIn ? t('Check-out opens once your location is inside {{place}}. It refreshes on its own.', { place: place || t('the work area') }) : t('Check-in opens once your location is inside {{place}}. It refreshes on its own.', { place: place || t('the work area') })}</Txt>
-                {onMaps ? <Button size="M" kind="tertiary" icon="navigate-outline" label={t('Open in Maps')} onPress={onMaps} style={{ alignSelf: 'flex-start' }} /> : null}
-              </>
-            ) : (
-              <>
-                <Txt s="label">{t('We couldn’t confirm where you are')}</Txt>
-                <Txt s="bodyS" c="ink2">{t('Move to an open area and tap the button above to check again.')}</Txt>
-              </>
-            )}
-          </View>
-        </Card>
+        <Appear key={state} initial={painted}>
+          <Card style={{ flexDirection: 'row', gap: SPACE.md }}>
+            <Icon name="information-circle-outline" size={20} c="accent" />
+            <View style={{ flex: 1, gap: 4 }}>
+              {state === 'outside' ? (
+                <>
+                  <Txt s="label">{checkedIn ? t('Move inside the work area to check out') : t('Move inside the work area to check in')}</Txt>
+                  <Txt s="bodyS" c="ink2">{checkedIn ? t('Check-out opens once your location is inside {{place}}. It refreshes on its own.', { place: place || t('the work area') }) : t('Check-in opens once your location is inside {{place}}. It refreshes on its own.', { place: place || t('the work area') })}</Txt>
+                  {onMaps ? <Button size="M" kind="tertiary" icon="navigate-outline" label={t('Open in Maps')} onPress={onMaps} style={{ alignSelf: 'flex-start' }} /> : null}
+                </>
+              ) : (
+                <>
+                  <Txt s="label">{t('We couldn’t confirm where you are')}</Txt>
+                  <Txt s="bodyS" c="ink2">{t('Move to an open area and tap the button above to check again.')}</Txt>
+                </>
+              )}
+            </View>
+          </Card>
+        </Appear>
       ) : null}
 
       {punchesState === 'hidden' ? null : (
         <>
           <SectionHead title={t('Today’s punches')} count={punchesState === 'ready' ? punches.length : undefined} />
-          {punches.length ? <Reveal><PunchList items={punches} onOpen={onOpenPunch} /></Reveal>
-            : punchesState === 'loading' ? <SkeletonList rows={1} />
-              : punchesState === 'error' ? <LoadError body={t('We couldn’t load today’s attendance. Punches already saved on this phone are safe.')} onRetry={onRetryPunches} />
-                : <Empty title={t('No punches today')} body={t('Your check-ins and check-outs show up here.')} />}
+          <Appear key={punches.length ? 'list' : punchesState} initial={painted} {...LOADED}>
+            {punches.length ? <PunchList items={punches} onOpen={onOpenPunch} />
+              : punchesState === 'loading' ? <SkeletonList rows={1} />
+                : punchesState === 'error' ? <LoadError body={t('We couldn’t load today’s attendance. Punches already saved on this phone are safe.')} onRetry={onRetryPunches} />
+                  : <Empty title={t('No punches today')} body={t('Your check-ins and check-outs show up here.')} />}
+          </Appear>
         </>
       )}
 

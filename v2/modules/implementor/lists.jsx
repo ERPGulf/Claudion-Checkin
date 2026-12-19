@@ -1,9 +1,9 @@
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, View } from 'react-native';
 import PressableScale from '../../../components/common/PressableScale';
 import { SPACE, useTheme } from '../../theme';
-import { Button, Card, Chip, Chips, Empty, Icon, ListRow, ModuleHeader, OptionSheet, Priority, Screen, SearchField, SectionHead, Segment, Sheet, Stat, Status, Txt } from '../../ui';
+import { Appear, Button, Card, Chip, Chips, Empty, Icon, ListRow, ModuleHeader, OptionSheet, Priority, Screen, SearchField, SectionHead, Segment, Sheet, Stat, Status, Txt, EASE_OUT, tick } from '../../ui';
 import { DEFAULT_FILTERS, PRIORITIES, STATUSES, dueState, filterTasks, groupTodos, matchesDue, taskStats } from './logic';
 import { ProjectProgress, TaskCard, useWords } from './parts';
 
@@ -66,6 +66,7 @@ export function ProjectsView({ projects, tasks, now, tabbed, stage = 'active', o
   const needle = search.trim().toLowerCase();
   const shown = projects.filter((p) => p.stage === stage && (!needle || `${p.customer} ${p.title} ${p.id}`.toLowerCase().includes(needle)));
   const names = { active: t('Active'), 'go-live': t('Go-live'), hypercare: t('Hypercare'), amc: t('AMC') };
+  const empty = <Empty icon="briefcase-outline" title={t('No projects here')} body={t('Try another stage or a different search.')} />;
   return (
     <Screen tabbed={tabbed} header={<ModuleHeader title={t('Implementor')} subtitle={t('Projects · {{count}} active', { count: projects.filter((p) => p.stage === 'active').length })} />} footer={<Button label={t('New project')} icon="add" onPress={onNew} />}>
       <SearchField placeholder={t('Search projects or customers')} value={search} onChangeText={onSearch} />
@@ -87,7 +88,7 @@ export function ProjectsView({ projects, tasks, now, tabbed, stage = 'active', o
             </Card>
           </PressableScale>
         );
-      }) : <Empty icon="briefcase-outline" title={t('No projects here')} body={t('Try another stage or a different search.')} />}
+      }) : <Appear rise={4} accessibilityLiveRegion="polite">{empty}</Appear>}
     </Screen>
   );
 }
@@ -174,6 +175,12 @@ export function TasksView({ tasks, projects, people, now, tabbed, filters, onFil
   ].filter(Boolean);
   const project = byId[filters.project];
   const header = <ModuleHeader title={t('Implementor')} subtitle={t('Tasks · {{count}} open', { count: open })} />;
+  const empty = (
+    <View style={{ alignItems: 'center', gap: SPACE.xl, paddingTop: 48 }}>
+      <Empty card={false} icon="funnel-outline" title={t('No tasks match')} body={t('Try fewer filters. There are {{count}} open tasks in your projects.', { count: open })} />
+      <Button kind="secondary" label={t('Clear filters')} icon="close" onPress={() => { onFilters(DEFAULT_FILTERS); onSearch(''); }} />
+    </View>
+  );
   return (
     <Screen tabbed={tabbed} header={header}>
       <SearchField placeholder={t('Search tasks, projects or ID')} value={search} onChangeText={onSearch} />
@@ -185,69 +192,91 @@ export function TasksView({ tasks, projects, people, now, tabbed, filters, onFil
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Txt s="bodyS" c="ink2">{openOnly ? t('{{shown}} of {{total}} open tasks', { shown: result.length, total: open }) : t('{{count}} tasks', { count: result.length })}</Txt>
-            <PressableScale onPress={() => onSort(SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length])} accessibilityLabel={sort === 'due' ? t('Due first') : t('Priority first')} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <PressableScale onPress={() => { tick(); onSort(SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length]); }} accessibilityLabel={sort === 'due' ? t('Due first') : t('Priority first')} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Icon name="swap-vertical" size={16} c="accent" />
               <Txt s="label" c="accent">{sort === 'due' ? t('Due first') : t('Priority first')}</Txt>
             </PressableScale>
           </View>
           {result.map((task) => <TaskCard key={task.id} task={task} project={byId[task.projectId]} people={people} now={now} onPress={() => onTask(task.id)} />)}
         </>
-      ) : (
-        <View style={{ alignItems: 'center', gap: SPACE.xl, paddingTop: 48 }}>
-          <Empty card={false} icon="funnel-outline" title={t('No tasks match')} body={t('Try fewer filters. There are {{count}} open tasks in your projects.', { count: open })} />
-          <Button kind="secondary" label={t('Clear filters')} icon="close" onPress={() => { onFilters(DEFAULT_FILTERS); onSearch(''); }} />
-        </View>
-      )}
+      ) : <Appear rise={4} accessibilityLiveRegion="polite">{empty}</Appear>}
       <FilterSheet key={String(sheet === 'filter')} visible={sheet === 'filter'} onClose={() => onSheet(null)} tasks={tasks} projects={projects} now={now} filters={filters} onApply={onFilters} />
     </Screen>
   );
 }
 
-function TodoRow({ todo, project, now, last, onToggle }) {
+function TodoRow({ todo, project, now, last, settling, fade, onToggle }) {
   const { c } = useTheme();
   const { t, day } = useWords();
   const state = dueState({ ...todo, status: todo.done ? 'completed' : 'open' }, now);
   const when = !todo.due ? '' : state === 'today' ? t('Due today') : t('Due {{day}}', { day: day(todo.due, { weekday: state === 'overdue' || undefined }) });
   const tone = state === 'overdue' ? 'alert' : 'ink3';
+  const check = <Icon name="checkmark" size={18} c="onAccent" />;
   return (
-    <ListRow
-      last={last} chevron={false}
-      leading={(
-        <PressableScale onPress={onToggle} accessibilityRole="checkbox" accessibilityLabel={todo.title} accessibilityState={{ checked: todo.done }} hitSlop={8} style={{ width: 28, height: 28, borderRadius: 8, borderWidth: todo.done ? 0 : 1.5, borderColor: c.lineStrong, backgroundColor: todo.done ? c.accent : c.surface, alignItems: 'center', justifyContent: 'center' }}>
-          {todo.done ? <Icon name="checkmark" size={18} c="onAccent" /> : null}
-        </PressableScale>
-      )}
-      title={(
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.sm }}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Txt s="bodyM" style={todo.done ? { textDecorationLine: 'line-through' } : null} c={todo.done ? 'ink3' : 'ink'}>{todo.title}</Txt>
-            {when || project ? <Txt s="bodyS" c={tone}>{[when, project?.customer].filter(Boolean).join(' · ')}</Txt> : null}
+    <Animated.View style={{ opacity: settling ? fade : 1 }}>
+      <ListRow
+        last={last} chevron={false}
+        leading={(
+          <PressableScale onPress={onToggle} accessibilityRole="checkbox" accessibilityLabel={todo.title} accessibilityState={{ checked: todo.done }} hitSlop={8} style={{ width: 28, height: 28, borderRadius: 8, borderWidth: todo.done ? 0 : 1.5, borderColor: c.lineStrong, backgroundColor: todo.done ? c.accent : c.surface, alignItems: 'center', justifyContent: 'center' }}>
+            {todo.done ? (settling ? <Appear rise={0} scale={0.88} duration={180}>{check}</Appear> : check) : null}
+          </PressableScale>
+        )}
+        title={(
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: SPACE.sm }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt s="bodyM" style={todo.done ? { textDecorationLine: 'line-through' } : null} c={todo.done ? 'ink3' : 'ink'}>{todo.title}</Txt>
+              {when || project ? <Txt s="bodyS" c={tone}>{[when, project?.customer].filter(Boolean).join(' · ')}</Txt> : null}
+            </View>
+            <Priority level={todo.priority} />
           </View>
-          <Priority level={todo.priority} />
-        </View>
-      )}
-    />
+        )}
+      />
+    </Animated.View>
   );
 }
 
 /** T8. */
 export function TodosView({ todos, projects, now, tabbed, tab = 'open', onTab, onToggle, onNew }) {
   const { t } = useWords();
+  // A ticked row stays in its list until 0.7 s after the last tick, then fades and leaves,
+  // so the list does not move under a finger ticking several in a row. The tab counts change at once.
+  const [settling, setSettling] = useState([]);
+  const [ticked, setTicked] = useState(false);
+  const fade = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!settling.length) return undefined;
+    const timer = setTimeout(() => Animated.timing(fade, { toValue: 0, duration: 200, easing: EASE_OUT, useNativeDriver: true }).start(({ finished }) => { if (finished) setSettling([]); }), 700);
+    return () => { clearTimeout(timer); fade.stopAnimation(); };
+  }, [settling, fade]);
+  const toggle = (id) => {
+    tick();
+    fade.setValue(1);
+    setTicked(true);
+    setSettling((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+    onToggle(id);
+  };
+  const changeTab = (value) => { setSettling([]); setTicked(false); onTab(value); };
+  const kept = (todo) => settling.includes(todo.id);
+  const latest = Object.fromEntries(todos.map((x) => [x.id, x]));
   const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
   const open = todos.filter((x) => !x.done);
   const done = todos.filter((x) => x.done);
-  const groups = groupTodos(todos, now);
+  const groups = groupTodos(todos.map((x) => (kept(x) ? { ...x, done: false } : x)), now);
+  const doneShown = todos.filter((x) => x.done || kept(x));
   const titles = { overdue: t('Overdue'), today: t('Today'), later: t('Later') };
   const list = (items) => (
-    <Card flush>{items.map((todo, i) => <TodoRow key={todo.id} todo={todo} project={byId[todo.projectId]} now={now} last={i === items.length - 1} onToggle={() => onToggle(todo.id)} />)}</Card>
+    <Card flush>{items.map((item, i) => <TodoRow key={item.id} todo={latest[item.id]} project={byId[item.projectId]} now={now} last={i === items.length - 1} settling={kept(item)} fade={fade} onToggle={() => toggle(item.id)} />)}</Card>
   );
+  const keys = ['overdue', 'today', 'later'].filter((key) => groups[key].length);
+  // The empty state after the last tick is an outcome, so it arrives; on opening the tab it is just there.
+  const arrive = (node) => (ticked ? <Appear rise={4} accessibilityLiveRegion="polite">{node}</Appear> : node);
   return (
     <Screen tabbed={tabbed} header={<ModuleHeader title={t('Implementor')} subtitle={t('To-dos · {{count}} open', { count: open.length })} />} footer={<Button label={t('New to-do')} icon="add" onPress={onNew} />}>
-      <Segment value={tab} onChange={onTab} options={[{ value: 'open', label: t('Open'), count: open.length }, { value: 'done', label: t('Done'), count: done.length }]} />
-      {tab === 'done' ? (done.length ? list(done) : <Empty icon="checkmark-done-outline" title={t('Nothing done yet')} />)
-        : open.length ? ['overdue', 'today', 'later'].filter((key) => groups[key].length).map((key) => (
+      <Segment value={tab} onChange={changeTab} options={[{ value: 'open', label: t('Open'), count: open.length }, { value: 'done', label: t('Done'), count: done.length }]} />
+      {tab === 'done' ? (doneShown.length ? list(doneShown) : arrive(<Empty icon="checkmark-done-outline" title={t('Nothing done yet')} />))
+        : keys.length ? keys.map((key) => (
           <View key={key} style={{ gap: SPACE.md }}><SectionHead title={titles[key]} count={groups[key].length} />{list(groups[key])}</View>
-        )) : <Empty icon="checkmark-done-outline" title={t('Nothing left to do')} body={t('New to-dos you add show up here.')} />}
+        )) : arrive(<Empty icon="checkmark-done-outline" title={t('Nothing left to do')} body={t('New to-dos you add show up here.')} />)}
     </Screen>
   );
 }

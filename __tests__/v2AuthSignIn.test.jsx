@@ -1,5 +1,6 @@
 /** 2.0 sign-in screens over the real hooks and SDK, with synthetic answers. */
 import React from 'react';
+import { StyleSheet } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAuthClient } from '@erpgulf/auth-sdk';
@@ -135,6 +136,20 @@ test('the sixth digit submits once', async () => {
   await act(async () => { fireEvent.changeText(screen.getByLabelText('Enter the 6-digit code'), '314159'); });
   expect(completeMobileSignIn).toHaveBeenCalledTimes(1);
   expect(completeMobileSignIn.mock.calls[0][0].credentials).toEqual({ otp: '314159' });
+});
+
+// The step's Appear is an ancestor that starts below full opacity.
+const settles = (node) => {
+  for (let n = node.parent; n; n = n.parent) if (StyleSheet.flatten(n.props.style)?.opacity < 1) return true;
+  return false;
+};
+
+test('the first step comes with the push, later steps settle in', async () => {
+  await AsyncStorage.setItem('backendUrl', BACKEND);
+  const screen = await open();
+  expect(settles(screen.getByText('What’s your mobile number?'))).toBe(false);
+  await sendNumber(screen);
+  expect(settles(screen.getByText('Enter the 6-digit code'))).toBe(true);
 });
 
 test('a full code that was already there waits for the button', async () => {

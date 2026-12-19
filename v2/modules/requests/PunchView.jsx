@@ -1,10 +1,13 @@
 /* eslint-disable react/prop-types */
 import React from 'react';
+import { View } from 'react-native';
 import { canVerifyRecoveryRow } from '../../../utils/attendanceRecovery';
 import { parseLogTime } from '../../../utils/attendanceHistory';
 import { formatClock, formatDay, toDate } from '../../format';
 import { useT } from '../../strings';
-import { Banner, Button, Card, DetailCard, Empty, Header, LoadError, Screen, SectionHead, SkeletonList, Steps, Txt } from '../../ui';
+import { SPACE } from '../../theme';
+import { Banner, Button, Card, DetailCard, Empty, Header, LoadError, Reveal, Screen, SectionHead, SkeletonList, Steps, Txt } from '../../ui';
+import { useChanged } from './cards';
 import { describePunch, isCheckOut, punchClock } from './punches';
 import { longDay } from './requests';
 
@@ -66,6 +69,8 @@ export function describePunchDetail(t, language, row, { tried, ...context } = {}
 
 export function PunchView({ row, rows, online = true, tried, busy, loading, failed, onReload, onRetry, onCorrect, onBack }) {
   const { t, language } = useT();
+  // A punch read after the skeleton fades in; one that was there at first paint just shows.
+  const waited = useChanged(!row);
   if (!row) {
     return (
       <Screen header={<Header title={t('Saved punch')} onBack={onBack} />}>
@@ -75,6 +80,15 @@ export function PunchView({ row, rows, online = true, tried, busy, loading, fail
     );
   }
   const { title, subtitle, banner, rows: lines, steps, retry, canCorrect } = describePunchDetail(t, language, row, { rows, deviceOnline: online, tried });
+  const content = (
+    <>
+      {/* What Try again found eases in and is read out, since focus stays on the button. */}
+      {banner ? <View accessibilityLiveRegion="polite"><Banner key={banner.title + banner.body} {...banner} /></View> : null}
+      <DetailCard rows={lines} />
+      <SectionHead title={t('What happened')} />
+      <Card><Steps items={steps} /></Card>
+    </>
+  );
   return (
     <Screen
       header={<Header title={title} subtitle={subtitle} onBack={onBack} />}
@@ -85,10 +99,7 @@ export function PunchView({ row, rows, online = true, tried, busy, loading, fail
         </>
       ) : null}
     >
-      {banner ? <Banner {...banner} /> : null}
-      <DetailCard rows={lines} />
-      <SectionHead title={t('What happened')} />
-      <Card><Steps items={steps} /></Card>
+      {waited ? <Reveal style={{ gap: SPACE.lg }}>{content}</Reveal> : content}
     </Screen>
   );
 }

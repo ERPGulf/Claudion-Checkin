@@ -20,7 +20,7 @@ import { formatClock } from '../../format';
 import { useModules } from '../../navigation/modules';
 import { useT } from '../../strings';
 import { useTheme } from '../../theme';
-import { Button } from '../../ui';
+import { Appear, Button, Txt } from '../../ui';
 import homeSample from '../home/sample';
 import { useSavedRules } from '../home/summary';
 import useLanguageChoice from './language';
@@ -125,7 +125,7 @@ export default function Profile() {
           [t('System'), `${Device.osName || ''} ${Device.osVersion || ''}`.trim() || '–'],
           [t('Update'), [update.runningUpdate.label, update.runningUpdate.detail].filter(Boolean).join('\n')],
           [t('Runtime'), update.runningUpdate.runtimeVersion],
-          [t('Status'), t(update.updateStatus.key, update.updateStatus.values)],
+          [t('Status'), <Appear key="status" when={update.updateStatus.key} initial={false} rise={0}><Txt s="bodyM">{t(update.updateStatus.key, update.updateStatus.values)}</Txt></Appear>],
         ]}
         footer={<Button kind="secondary" label={t('Check for updates')} loading={update.isCheckingUpdate} onPress={update.handleCheckForUpdates} />}
       />

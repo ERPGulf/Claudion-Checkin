@@ -3,6 +3,7 @@ import { AppState, Linking } from 'react-native';
 import NetInfo, { useNetInfo } from '@react-native-community/netinfo';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { hapticsMessage } from '../../../utils/HapticsMessage';
 import { formatClock, formatDay } from '../../format';
 import { useT } from '../../strings';
 import CountView from './CountView';
@@ -82,13 +83,17 @@ export function ScanItem() {
   const onCode = useCallback(({ data }) => {
     if (busy.current || !data) return;
     busy.current = true;
+    // The phone is aimed, not tapped: a buzz tells the person the camera read a code, and whether it matched.
+    // Only while this screen shows: the camera can keep reading under the count screen.
+    const buzz = (type) => { if (navigation.isFocused()) hapticsMessage(type); };
     if (shelfMode) {
       const shelf = stock.shelves.find((one) => one.name.toLowerCase() === String(data).trim().toLowerCase());
-      if (shelf) { setShelf(shelf.name); navigation.goBack(); return; }
+      if (shelf) { buzz('success'); setShelf(shelf.name); navigation.goBack(); return; }
     } else {
       const item = findItem(data);
-      if (item) { navigation.navigate('Count item', { code: item.code, fromScan: true }); busy.current = false; return; }
+      if (item) { buzz('success'); navigation.navigate('Count item', { code: item.code, fromScan: true }); busy.current = false; return; }
     }
+    buzz('error');
     setNotFound(String(data));
   }, [navigation, shelfMode, stock.shelves]);
   const again = () => { busy.current = false; setNotFound(null); };
@@ -131,6 +136,7 @@ export function CountItem() {
   if (!item) return null;
   const save = () => {
     const entry = saveCount(item.code, Number(qty));
+    hapticsMessage('success');
     if (params.fromScan) navigation.popTo('Scan item', { savedId: entry.id });
     else navigation.goBack();
   };
@@ -158,7 +164,7 @@ export function CorrectEntry() {
       onQty={setQty}
       last={entry}
       offline={offline}
-      onSave={() => { correctEntry(entry.id, Number(qty)); navigation.goBack(); }}
+      onSave={() => { correctEntry(entry.id, Number(qty)); hapticsMessage('success'); navigation.goBack(); }}
       onBack={navigation.goBack}
     />
   );

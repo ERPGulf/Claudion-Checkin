@@ -59,7 +59,7 @@ export function RequestsView({ rows, tab, onTab, loading, failed, complete = tru
           </Reveal>
         ) : null}
         {failed ? <LoadError title={rows.length ? t('Some requests didn’t load') : undefined} onRetry={onRetry} /> : null}
-        {!loading && !failed && !rows.length ? <Empty icon="document-text-outline" title={t('No requests yet')} body={t('Leave, expenses and loans you ask for are listed here with the answer.')} /> : null}
+        {!loading && !failed && !rows.length ? <Reveal><Empty icon="document-text-outline" title={t('No requests yet')} body={t('Leave, expenses and loans you ask for are listed here with the answer.')} /></Reveal> : null}
         {create}
       </Screen>
       {sheets}

@@ -62,7 +62,7 @@ export default function NotificationsView({ groups, unread, loading, error, refr
             ))}
             {total > limit ? <Button kind="secondary" label={t('Show older')} onPress={() => setLimit(limit + PAGE)} /> : null}
           </Reveal>
-        ) : error ? <LoadError onRetry={onRefresh} /> : (
+        ) : error ? <Reveal><LoadError onRetry={onRefresh} /></Reveal> : (
           <Result icon="notifications-outline" tone="brand" title={t('No notifications yet')} body={t('Automatic check-ins, answers to your requests and sign-in questions show up here.')} />
         )}
       </Screen>

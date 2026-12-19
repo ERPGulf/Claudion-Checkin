@@ -1,13 +1,25 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { RADIUS, SPACE, textStyle, useTheme } from '../../theme';
 import { useT } from '../../strings';
 import { formatClock } from '../../format';
 import PressableScale from '../../../components/common/PressableScale';
-import { Card, Icon, Status, Tile, Txt } from '../../ui';
+import { Appear, Card, Icon, Status, Tile, Txt } from '../../ui';
 
 const pad = (n) => String(n).padStart(2, '0');
+
+/** What `value` was at the last commit; undefined while a component draws for the first time. */
+export function usePrevious(value) {
+  const last = useRef();
+  useEffect(() => { last.current = value; });
+  return last.current;
+}
+
+/** A state that changes in place, timed as Punch's crossfade. */
+export const SWAP = { rise: 0, duration: 180 };
+/** Content after a load or for another month, timed as Reveal. */
+export const LOADED = { rise: 0, duration: 220 };
 
 /** Server-corrected time, updated on every full `step` (a second or a minute). */
 export function useNow(offset, step) {
@@ -96,23 +108,27 @@ const PLACE = {
 export function PlaceCard({ state, title, meta }) {
   const { c } = useTheme();
   const { t } = useT();
+  const painted = !!usePrevious(true);
   const [line, fill, you, label, tone] = PLACE[state];
   const grid = (style) => <View style={[{ position: 'absolute', backgroundColor: c.surface }, style]} />;
   return (
-    <Card style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md, padding: 10, borderRadius: RADIUS.toast }}>
-      <View accessible={false} style={{ width: 48, height: 48, borderRadius: RADIUS.tile, backgroundColor: c.accentSurface, alignItems: 'center', justifyContent: 'center' }}>
-        {grid({ start: 15, top: 0, bottom: 0, width: 1 })}
-        {grid({ start: 32, top: 0, bottom: 0, width: 1 })}
-        {grid({ top: 15, start: 0, end: 0, height: 1 })}
-        {grid({ top: 32, start: 0, end: 0, height: 1 })}
-        <View style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c[line], backgroundColor: c[fill] }} />
-        <View style={[{ position: 'absolute', width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: c.surface, backgroundColor: c[you] }, state === 'outside' ? { top: -2, end: -2 } : null]} />
-      </View>
-      <View accessible style={{ flex: 1, gap: 2 }}>
-        <Txt s="bodyM">{title}</Txt>
-        {meta ? <Txt s="bodyS" c="ink3">{meta}</Txt> : null}
-      </View>
-      <Status label={t(label)} tone={tone} style={{ alignSelf: 'center' }} />
+    <Card style={{ padding: 10, borderRadius: RADIUS.toast }}>
+      {/* A new answer fades in; a recheck with the same answer changes only the words. */}
+      <Appear key={state} initial={painted} {...SWAP} style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md }}>
+        <View accessible={false} style={{ width: 48, height: 48, borderRadius: RADIUS.tile, backgroundColor: c.accentSurface, alignItems: 'center', justifyContent: 'center' }}>
+          {grid({ start: 15, top: 0, bottom: 0, width: 1 })}
+          {grid({ start: 32, top: 0, bottom: 0, width: 1 })}
+          {grid({ top: 15, start: 0, end: 0, height: 1 })}
+          {grid({ top: 32, start: 0, end: 0, height: 1 })}
+          <View style={{ width: 30, height: 30, borderRadius: 15, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c[line], backgroundColor: c[fill] }} />
+          <View style={[{ position: 'absolute', width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: c.surface, backgroundColor: c[you] }, state === 'outside' ? { top: -2, end: -2 } : null]} />
+        </View>
+        <View accessible style={{ flex: 1, gap: 2 }}>
+          <Txt s="bodyM">{title}</Txt>
+          {meta ? <Txt s="bodyS" c="ink3">{meta}</Txt> : null}
+        </View>
+        <Status label={t(label)} tone={tone} style={{ alignSelf: 'center' }} />
+      </Appear>
     </Card>
   );
 }
@@ -124,26 +140,34 @@ const PUNCH = {
   back: ['Back from break', 'play-circle-outline'],
 };
 
+/** One punch whatever its id: a saved punch keeps it when the server's copy replaces it. */
+const identity = ({ kind, at }) => `${kind}${Math.floor(at / 1000)}`;
+
 /** A day's punches, oldest first. `items`: [{ id, at, kind, meta, status, localId }]. `onOpen(localId)` opens a punch of the phone's queue. */
 export function PunchList({ items, onOpen }) {
   const { c } = useTheme();
   const { t } = useT();
+  // Only a punch added while the list is on screen settles in, once.
+  const known = new Set((usePrevious(items) || items).map(identity));
   return (
     <Card flush style={{ paddingHorizontal: SPACE.lg }}>
-      {items.map(({ id, at, kind, meta, status, localId }, i) => {
+      {items.map((item, i) => {
+        const { id, at, kind, meta, status, localId } = item;
         const open = onOpen && localId != null ? () => onOpen(localId) : null;
         const Wrap = open ? PressableScale : View;
         const wrap = open ? { onPress: open, scaleTo: 0.99, accessibilityLabel: [formatClock(at), t(PUNCH[kind][0]), meta, status.label].filter(Boolean).join(', ') } : { accessible: true };
         return (
-        <Wrap key={id} {...wrap} style={{ flexDirection: 'row', gap: SPACE.md, paddingVertical: SPACE.md, borderBottomWidth: i === items.length - 1 ? 0 : 1, borderBottomColor: c.line }}>
-          <Txt s="monoM" ltr>{formatClock(at)}</Txt>
-          <Tile icon={PUNCH[kind][1]} tone="neutral" size={32} iconSize={18} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <Txt s="bodyM">{t(PUNCH[kind][0])}</Txt>
-            {meta ? <Txt s="bodyS" c="ink3">{meta}</Txt> : null}
-            <Status label={status.label} tone={status.tone} />
-          </View>
-        </Wrap>
+        <Appear key={id} initial={!known.has(identity(item))}>
+          <Wrap {...wrap} style={{ flexDirection: 'row', gap: SPACE.md, paddingVertical: SPACE.md, borderBottomWidth: i === items.length - 1 ? 0 : 1, borderBottomColor: c.line }}>
+            <Txt s="monoM" ltr>{formatClock(at)}</Txt>
+            <Tile icon={PUNCH[kind][1]} tone="neutral" size={32} iconSize={18} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <Txt s="bodyM">{t(PUNCH[kind][0])}</Txt>
+              {meta ? <Txt s="bodyS" c="ink3">{meta}</Txt> : null}
+              <Status label={status.label} tone={status.tone} />
+            </View>
+          </Wrap>
+        </Appear>
         );
       })}
     </Card>

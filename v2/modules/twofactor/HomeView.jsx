@@ -3,7 +3,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useT } from '../../strings';
 import { SPACE } from '../../theme';
-import { Banner, Icon, Button, Card, LinkButton, ListRow, ModuleHeader, Result, Screen, SectionHead, Status, Txt } from '../../ui';
+import { Appear, Banner, Icon, Button, Card, LinkButton, ListRow, ModuleHeader, Result, Screen, SectionHead, Status, Txt } from '../../ui';
 import { ApprovalCard, CodeCard, DeviceTile, codeRow, deviceStatus, lastUsed } from './parts';
 
 function Devices({ devices, onManage }) {
@@ -49,23 +49,26 @@ export default function HomeView({ accounts, request, devices, codes, left, lock
           <ApprovalCard request={request} busy={busy} onApprove={onApprove} onDeny={onDeny} note={` · ${t('just now')}`} />
         </View>
       ) : null}
+      {/* Unlocking shows the codes, which ease in; locking hides them at once. */}
       {unlocked && !offline ? (
-        <View accessible style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md, marginBottom: -SPACE.md }}>
-          <Icon name="eye-outline" size={20} c="ok" />
-          <View style={{ flex: 1 }}><Txt s="bodyS" c="ink2">{t('Unlocked with Face ID · locks again in {{count}} s', { count: lockIn })}</Txt></View>
-          <LinkButton label={t('Lock now')} onPress={onLock} />
-        </View>
+        <Appear rise={4} style={{ marginBottom: -SPACE.md }}>
+          <View accessible style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md }}>
+            <Icon name="eye-outline" size={20} c="ok" />
+            <View style={{ flex: 1 }}><Txt s="bodyS" c="ink2">{t('Unlocked with Face ID · locks again in {{count}} s', { count: lockIn })}</Txt></View>
+            <LinkButton label={t('Lock now')} onPress={onLock} />
+          </View>
+        </Appear>
       ) : null}
       <View style={{ gap: SPACE.md }}>
         <SectionHead title={t('Codes')} count={accounts.length} action={offline ? undefined : t('Add')} onAction={onAdd} />
         {unlocked ? (
-          <>
+          <Appear rise={4} style={{ gap: SPACE.md }}>
             <CodeCard account={first} code={codes[first.id]} left={left} onPress={() => onAccount(first.id)} />
             <Card flush>
               {rest.map((a, i) => <ListRow key={a.id} {...codeRow(a, { code: codes[a.id], onPress: () => onAccount(a.id), last: i === rest.length - 1 })} />)}
             </Card>
             <Txt s="bodyS" c="ink2">{offline ? t('Codes are made on this phone, so they work without a connection.') : t('Tap a code to copy it. New codes every 30 s, also without internet.')}</Txt>
-          </>
+          </Appear>
         ) : (
           <>
             <Banner tone="offline" icon="lock-closed-outline" title={t('Codes are locked')} body={t('Unlock with Face ID to see them. Codes work offline.')} />

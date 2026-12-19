@@ -12,8 +12,9 @@ import { selectAutoAttendanceConfigured, selectAutoAttendanceMonitoring } from '
 import { toTimestampMs } from '../../../utils/attendanceSession';
 import { describeAutoAttendanceStatus, readLocationAccess, resolveOfficeName } from '../../../utils/autoAttendance';
 import { useT } from '../../strings';
+import { Appear } from '../../ui';
 import LocationSheet from '../attendance/LocationSheet';
-import { AutoView, activeText } from './cards';
+import { AutoView, activeText, useChanged } from './cards';
 
 /**
  * The permission flow belongs to useAutoAttendance, which also reads GPS and the
@@ -75,14 +76,13 @@ function Configured() {
   }, [refresh, monitoring, checkedIn]);
 
   const { key } = describeAutoAttendanceStatus({ configured: true, monitoring, permitted: phone.permitted, locationAccess: phone.locationAccess });
-  if (key === 'permission') return <NeedsPermission onAnswered={refresh} site={phone.site} />;
-  return (
-    <AutoView
-      state={key}
-      body={key === 'active' ? activeText(t, { site: phone.site, transition: phone.transition, checkedInAt: checkedIn ? toTimestampMs(checkinTime) : null }) : undefined}
-      onPress={() => navigateSafely('Auto attendance')}
-    />
-  );
+  const body = key === 'active' ? activeText(t, { site: phone.site, transition: phone.transition, checkedInAt: checkedIn ? toTimestampMs(checkinTime) : null }) : undefined;
+  // Inside, outside, needs permission: what the phone first answered just shows; a later change eases in.
+  const said = body || key;
+  const changed = useChanged(phone === NOTHING ? undefined : said);
+  const card = key === 'permission' ? <NeedsPermission onAnswered={refresh} site={phone.site} />
+    : <AutoView state={key} body={body} onPress={() => navigateSafely('Auto attendance')} />;
+  return changed ? <Appear key={said}>{card}</Appear> : card;
 }
 
 /** Automatic attendance on Today (C1, C2, C5). Nothing when the employer has not set it up. */

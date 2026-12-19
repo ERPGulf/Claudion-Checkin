@@ -1,11 +1,9 @@
 /* eslint-disable react/prop-types */
 import React from 'react';
-import { View } from 'react-native';
 import { formatClock, formatDay } from '../../format';
 import { useT } from '../../strings';
-import { SPACE } from '../../theme';
-import { Button, DetailCard, Dialog, Header, Result, Screen, SelectField, TextField, Txt } from '../../ui';
-import { FileSlot, FormScreen } from './parts';
+import { Appear, Button, DetailCard, Dialog, Header, Result, Screen, SelectField, TextField, Txt } from '../../ui';
+import { FileSlots, FormScreen } from './parts';
 import { longDay } from './words';
 
 /**
@@ -44,10 +42,7 @@ export function ResignFormView({ lastDay, onBack, date, onDate, reason, onReason
     >
       <SelectField label={lastDay ? t('Last working day') : t('Resignation date')} value={formatDay(date, language, { weekday: true, year: true })} placeholder={t('Choose')} icon="calendar-outline" onPress={onDate} error={errors.date} />
       <TextField label={t('Reason')} value={reason} onChangeText={onReason} multiline error={errors.reason} />
-      <View style={{ gap: SPACE.sm }}>
-        <FileSlot label={t('Attachments')} file={file1} onPick={onFile1} onRemove={onRemoveFile1} />
-        {file1 || file2 ? <FileSlot title={t('Add another file')} file={file2} onPick={onFile2} onRemove={onRemoveFile2} /> : null}
-      </View>
+      <FileSlots {...{ file1, file2, onFile1, onFile2, onRemoveFile1, onRemoveFile2 }} />
     </FormScreen>
   );
 }
@@ -58,13 +53,16 @@ export function ResignSentView({ lastDay, reference, date, sentAt, onDone }) {
   return (
     <Screen header={<Header title={t('Resign')} onBack={onDone} />} footer={<Button label={t('Done')} icon="checkmark" onPress={onDone} />}>
       <Result title={t('Resignation sent')} body={t('HR will contact you about the next steps.')} />
-      <DetailCard
-        rows={[
-          [t('Reference'), <Txt key="reference" s="monoM" ltr>{reference}</Txt>],
-          [lastDay ? t('Last day') : t('Resignation date'), longDay(date, language, { weekday: true, year: true })],
-          [t('Sent'), t('{{day}}, {{time}}', { day: formatDay(sentAt, language, { weekday: true }), time: formatClock(sentAt) })],
-        ]}
-      />
+      {/* Arrives with Result's words, so the outcome is read before the details. */}
+      <Appear duration={320}>
+        <DetailCard
+          rows={[
+            [t('Reference'), <Txt key="reference" s="monoM" ltr>{reference}</Txt>],
+            [lastDay ? t('Last day') : t('Resignation date'), longDay(date, language, { weekday: true, year: true })],
+            [t('Sent'), t('{{day}}, {{time}}', { day: formatDay(sentAt, language, { weekday: true }), time: formatClock(sentAt) })],
+          ]}
+        />
+      </Appear>
     </Screen>
   );
 }

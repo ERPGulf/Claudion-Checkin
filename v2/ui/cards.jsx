@@ -6,6 +6,7 @@ import { RADIUS, SIZE, SPACE, shadow, useTheme } from '../theme';
 import Icon, { Tile } from './Icon';
 import { LinkButton } from './buttons';
 import { Count } from './status';
+import { Appear } from './motion';
 import Txt from './Txt';
 
 /** White card. `flush` removes the padding for lists of rows. `teal` is the live instrument card. */
@@ -37,7 +38,7 @@ export function CardHead({ icon, title, subtitle, onPress, tone = 'brand' }) {
       <Tile icon={icon} tone={tone} size={40} />
       <View style={{ flex: 1, gap: 2 }}>
         <Txt s="headline">{title}</Txt>
-        {subtitle ? <Txt s="bodyS" c="ink3">{subtitle}</Txt> : null}
+        {subtitle ? <Appear when={subtitle} initial={false} rise={0}><Txt s="bodyS" c="ink3">{subtitle}</Txt></Appear> : null}
       </View>
       {onPress ? <Icon name="chevron-forward" size={20} c="ink3" /> : null}
     </PressableScale>

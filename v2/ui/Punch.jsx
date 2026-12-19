@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useRef } from 'react';
+import React from 'react';
 import { ActivityIndicator, Animated, View } from 'react-native';
 import PressableScale from '../../components/common/PressableScale';
 import { RADIUS, SPACE, shadow, useTheme } from '../theme';
@@ -25,11 +25,7 @@ export default function Punch({ state = 'in', title, subtitle, icon, onPress, di
   const { c } = useTheme();
   const k = onTeal && state === 'out' ? { ...STATES.out, bg: 'brand2' } : STATES[state];
   // A new state (checking, checked in, blocked) fades in instead of snapping. Not on first show.
-  const first = useRef(state);
-  const changed = useRef(false);
-  if (state !== first.current) changed.current = true;
-  const fade = useEnter(state, 180);
-  const content = changed.current ? { opacity: fade } : null;
+  const content = { opacity: useEnter(state, 180, false) };
   return (
     <PressableScale
       onPress={onPress}

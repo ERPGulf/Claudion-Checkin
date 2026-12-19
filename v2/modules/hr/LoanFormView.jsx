@@ -1,11 +1,9 @@
 /* eslint-disable react/prop-types */
 import React from 'react';
-import { View } from 'react-native';
 import { loanProductIcon } from '../../../utils/loanApplication';
 import { useT } from '../../strings';
-import { SPACE } from '../../theme';
 import { Banner, SelectField, TextField } from '../../ui';
-import { ChoiceSheet, FileSlot, FormScreen, Pair } from './parts';
+import { ChoiceSheet, FileSlots, FormScreen, Pair } from './parts';
 import { toAmount } from './words';
 
 /** E9. */
@@ -34,10 +32,7 @@ export function LoanFormView({ onBack, product, products, productOpen, onOpenPro
       </Pair>
       <Banner title={t('Fixed amount each month')} body={t('Paid back from your salary until the loan is finished.')} />
       <TextField label={t('Reason')} value={reason} onChangeText={onReason} error={errors.reason} />
-      <View style={{ gap: SPACE.sm }}>
-        <FileSlot label={t('Attachments')} need file={file1} onPick={onFile1} onRemove={onRemoveFile1} error={errors.file} />
-        {file1 || file2 ? <FileSlot title={t('Add another file')} file={file2} onPick={onFile2} onRemove={onRemoveFile2} /> : null}
-      </View>
+      <FileSlots need error={errors.file} {...{ file1, file2, onFile1, onFile2, onRemoveFile1, onRemoveFile2 }} />
     </FormScreen>
   );
 }

@@ -1,12 +1,14 @@
 /* eslint-disable react/prop-types */
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, KeyboardAvoidingView, Platform, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PressableScale from '../../components/common/PressableScale';
+import useReducedMotion from '../../hooks/useReducedMotion';
 import { RADIUS, SIZE, SPACE, useTheme } from '../theme';
 import { useT } from '../strings';
 import { IconButton } from './buttons';
 import { Avatar } from './status';
+import { EASE_IN_OUT, Painted } from './motion';
 import { useShell } from './shell';
 import Icon from './Icon';
 import Txt from './Txt';
@@ -21,34 +23,38 @@ export function Screen({ header, footer, children, scroll = true, gap = SPACE.lg
   const insets = useSafeAreaInsets();
   const bottom = footer || tabbed ? SPACE.xl : insets.bottom + SPACE.xl;
   const scrollY = useRef(new Animated.Value(0)).current;
+  const painted = useRef(false);
+  useEffect(() => { painted.current = true; }, []);
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.canvas, direction }}>
-      {scroll ? (
-        <Animated.ScrollView
-          keyboardShouldPersistTaps="handled"
-          scrollEventThrottle={16}
-          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
-          contentContainerStyle={{ paddingTop: insets.top, paddingBottom: bottom, flexGrow: 1 }}
-          refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.accent} colors={[c.accent]} progressViewOffset={insets.top} /> : undefined}
-        >
-          {header}
-          <View style={[{ paddingHorizontal: SPACE.gutter, gap, flexGrow: 1 }, contentStyle]}>{children}</View>
-        </Animated.ScrollView>
-      ) : null}
-      {scroll ? (
-        // Content scrolls under the status bar: this strip keeps the clock and battery on a clean
-        // background, and its hairline fades in once the page has moved (native driver, no re-render).
-        <View pointerEvents="none" style={{ position: 'absolute', top: 0, start: 0, end: 0, height: insets.top, backgroundColor: c.canvas }}>
-          <Animated.View style={{ position: 'absolute', bottom: 0, start: 0, end: 0, height: 1, backgroundColor: c.line, opacity: scrollY.interpolate({ inputRange: [0, 12], outputRange: [0, 1], extrapolate: 'clamp' }) }} />
-        </View>
-      ) : (
-        <View style={{ flex: 1, paddingTop: insets.top }}>
-          {header}
-          <View style={[{ flex: 1 }, contentStyle]}>{children}</View>
-        </View>
-      )}
-      {footer ? <Footer tabbed={tabbed}>{footer}</Footer> : null}
-    </KeyboardAvoidingView>
+    <Painted.Provider value={painted}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.canvas, direction }}>
+        {scroll ? (
+          <Animated.ScrollView
+            keyboardShouldPersistTaps="handled"
+            scrollEventThrottle={16}
+            onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+            contentContainerStyle={{ paddingTop: insets.top, paddingBottom: bottom, flexGrow: 1 }}
+            refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.accent} colors={[c.accent]} progressViewOffset={insets.top} /> : undefined}
+          >
+            {header}
+            <View style={[{ paddingHorizontal: SPACE.gutter, gap, flexGrow: 1 }, contentStyle]}>{children}</View>
+          </Animated.ScrollView>
+        ) : null}
+        {scroll ? (
+          // Content scrolls under the status bar: this strip keeps the clock and battery on a clean
+          // background, and its hairline fades in once the page has moved (native driver, no re-render).
+          <View pointerEvents="none" style={{ position: 'absolute', top: 0, start: 0, end: 0, height: insets.top, backgroundColor: c.canvas }}>
+            <Animated.View style={{ position: 'absolute', bottom: 0, start: 0, end: 0, height: 1, backgroundColor: c.line, opacity: scrollY.interpolate({ inputRange: [0, 12], outputRange: [0, 1], extrapolate: 'clamp' }) }} />
+          </View>
+        ) : (
+          <View style={{ flex: 1, paddingTop: insets.top }}>
+            {header}
+            <View style={[{ flex: 1 }, contentStyle]}>{children}</View>
+          </View>
+        )}
+        {footer ? <Footer tabbed={tabbed}>{footer}</Footer> : null}
+      </KeyboardAvoidingView>
+    </Painted.Provider>
   );
 }
 
@@ -157,15 +163,29 @@ export function HomeHeader({ greeting, subtitle }) {
 /** Bottom tabs of a module. `tabs`: [{ name, label, icon }]. */
 export function ModuleTabs({ tabs, active, onPress }) {
   const { c } = useTheme();
-  const { t, direction } = useT();
+  const { t, direction, isRTL } = useT();
   const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
+  // One bar slides to the chosen tab, as the segmented control's pill does. Until
+  // the width is known the chosen tab draws its own bar, so the first frame is right.
+  const [width, setWidth] = useState(0);
+  const index = tabs.findIndex((tab) => tab.name === active);
+  const x = useRef(new Animated.Value(Math.max(index, 0))).current;
+  useEffect(() => {
+    if (index < 0) return;
+    if (reduced) x.setValue(index);
+    else Animated.timing(x, { toValue: index, duration: 220, easing: EASE_IN_OUT, useNativeDriver: true }).start();
+  }, [index, reduced, x]);
+  const step = width ? (width - SPACE.sm * 2) / tabs.length : 0;
+  const bar = { width: 28, height: 3, borderRadius: RADIUS.badge / 3, backgroundColor: c.accent };
   return (
-    <View accessibilityRole="tablist" style={{ direction, flexDirection: 'row', paddingHorizontal: SPACE.sm, paddingBottom: insets.bottom, backgroundColor: c.surface, borderTopWidth: 1, borderTopColor: c.line }}>
+    <View accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ direction, flexDirection: 'row', paddingHorizontal: SPACE.sm, paddingBottom: insets.bottom, backgroundColor: c.surface, borderTopWidth: 1, borderTopColor: c.line }}>
+      {step && index >= 0 ? <Animated.View pointerEvents="none" style={[bar, { position: 'absolute', top: 0, start: SPACE.sm + (step - 28) / 2, transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: [0, isRTL ? -step : step] }) }] }]} /> : null}
       {tabs.map((tab) => {
         const on = tab.name === active;
         return (
           <PressableScale key={tab.name} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t(tab.label)} onPress={() => onPress(tab.name)} scaleTo={0.98} style={{ flex: 1, alignItems: 'center', gap: 4, paddingHorizontal: 4, paddingBottom: 6, minHeight: 66 }}>
-            <View style={{ width: 28, height: 3, borderRadius: RADIUS.badge / 3, backgroundColor: on ? c.accent : 'transparent' }} />
+            <View style={[bar, on && !step ? null : { backgroundColor: 'transparent' }]} />
             <View style={{ marginTop: 8 }}><Icon name={tab.icon} size={24} c={on ? 'accent' : 'ink3'} /></View>
             <Txt s={on ? 'badge' : 'caption'} c={on ? 'ink' : 'ink3'} align="center" maxFontSizeMultiplier={1.3} numberOfLines={1}>{t(tab.label)}</Txt>
           </PressableScale>

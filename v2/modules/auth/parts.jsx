@@ -6,7 +6,7 @@ import lightWordmark from '../../../assets/claudion-wordmark-light.png';
 import { isolateBidi } from '../../../localization';
 import { useT } from '../../strings';
 import { SIZE, SPACE, useTheme } from '../../theme';
-import { Card, Icon, IconButton, Txt } from '../../ui';
+import { Appear, Card, Icon, IconButton, Txt } from '../../ui';
 
 /** Both files are 3081 × 763. */
 export function Logo({ width = 146 }) {
@@ -62,7 +62,7 @@ export function Checklist({ items }) {
     <Card flush style={{ paddingVertical: 4 }}>
       {items.map(({ label, done }) => (
         <View key={label} accessible accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={label} style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.lg, paddingVertical: SPACE.md }}>
-          <Icon name={done ? 'checkmark-circle' : 'hourglass-outline'} size={20} c={done ? 'ok' : 'ink3'} />
+          <Appear key={done ? 'done' : 'open'} rise={0} scale={0.88}><Icon name={done ? 'checkmark-circle' : 'hourglass-outline'} size={20} c={done ? 'ok' : 'ink3'} /></Appear>
           <Txt s={done ? 'bodyM' : 'body'} c={done ? 'ink' : 'ink2'} style={{ flex: 1 }}>{label}</Txt>
         </View>
       ))}

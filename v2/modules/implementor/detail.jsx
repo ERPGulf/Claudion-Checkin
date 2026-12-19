@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { SPACE } from '../../theme';
-import { Avatar, Banner, Button, Card, DetailCard, Dialog, Header, IconButton, ListRow, OptionSheet, Priority, Row, Screen, SectionHead, Sheet, Status, Steps, TextField, Txt } from '../../ui';
+import { hapticsMessage } from '../../../utils/HapticsMessage';
+import { Appear, Avatar, Banner, Button, Card, DetailCard, Dialog, Header, IconButton, ListRow, OptionSheet, Priority, Row, Screen, SectionHead, Sheet, Status, Steps, TextField, Txt } from '../../ui';
 import { DateField } from './forms';
 import { checkMilestone, checkNote, daysBetween, dueState, isOpen, nextDays, dayLabel, percent, PRIORITIES } from './logic';
 import { Bar, useWords } from './parts';
@@ -38,6 +39,10 @@ export function TaskDetailView({ task, project, people, now, sheet, noteDraft, o
   const relative = (value) => { const gap = daysBetween(value, now); return gap === 0 ? t('Today') : gap === 1 ? t('Yesterday') : day(value); };
   const done = !isOpen(task.status);
   const close = () => onSheet(null);
+  const setStatus = (value) => {
+    if (value !== task.status && value === 'completed') hapticsMessage('success');
+    onStatus(value);
+  };
   const rows = [
     [t('Assigned to'), person ? <Row><Avatar initials={person.initials} size={32} tint /><Txt s="bodyM">{person.name}</Txt></Row> : t('Nobody')],
     [t('Due'), task.due ? <Txt s="bodyM" c={late ? 'alert' : 'ink'}>{late ? t('{{day}} · {{count}} days overdue', { day: dueLine, count: days }) : dueLine}</Txt> : t('No due date')],
@@ -52,14 +57,14 @@ export function TaskDetailView({ task, project, people, now, sheet, noteDraft, o
         footer={(
           <Row>
             <Button kind="secondary" label={t('Add note')} icon="chatbubble-ellipses-outline" onPress={() => onSheet('note')} style={{ flex: 1 }} />
-            {done ? <Button kind="secondary" label={t('Reopen')} icon="refresh" onPress={() => onStatus('open')} style={{ flex: 1 }} />
-              : <Button label={t('Complete')} icon="checkmark" onPress={() => onStatus('completed')} style={{ flex: 1 }} />}
+            {done ? <Button kind="secondary" label={t('Reopen')} icon="refresh" onPress={() => setStatus('open')} style={{ flex: 1 }} />
+              : <Button label={t('Complete')} icon="checkmark" onPress={() => setStatus('completed')} style={{ flex: 1 }} />}
           </Row>
         )}
       >
         <Card>
           <View style={{ gap: SPACE.md }}>
-            <Row style={{ justifyContent: 'space-between' }}><Priority level={task.priority} /><Status label={status.label} tone={status.tone} /></Row>
+            <Row style={{ justifyContent: 'space-between' }}><Priority level={task.priority} /><Appear when={status.label} initial={false} rise={4} accessibilityLiveRegion="polite"><Status label={status.label} tone={status.tone} /></Appear></Row>
             <Txt s="title">{task.title}</Txt>
             {task.description ? <Txt c="ink2">{task.description}</Txt> : null}
           </View>
@@ -88,7 +93,7 @@ export function TaskDetailView({ task, project, people, now, sheet, noteDraft, o
           </Card>
         </View>
       </Sheet>
-      <OptionSheet visible={sheet === 'status'} onClose={close} title={t('Status')} value={task.status} options={Object.entries(statusNames).map(([value, label]) => ({ value, label }))} onSelect={onStatus} />
+      <OptionSheet visible={sheet === 'status'} onClose={close} title={t('Status')} value={task.status} options={Object.entries(statusNames).map(([value, label]) => ({ value, label }))} onSelect={setStatus} />
       <OptionSheet visible={sheet === 'due'} onClose={close} title={t('Due date')} value={task.due} options={nextDays(now).map((value) => ({ value, label: dayLabel(value, language) }))} onSelect={onDue} />
       <OptionSheet visible={sheet === 'assignee'} onClose={close} title={t('Assigned to')} value={task.assignee} options={people.map((p) => ({ value: p.id, label: p.name }))} onSelect={onAssignee} />
       <OptionSheet visible={sheet === 'priority'} onClose={close} title={t('Urgency')} value={task.priority} options={PRIORITIES.map((value) => ({ value, label: priorityNames[value] }))} onSelect={onPriority} />

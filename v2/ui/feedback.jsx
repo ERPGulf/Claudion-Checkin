@@ -1,15 +1,14 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Modal, Pressable, View } from 'react-native';
 import BottomSheet from '../../components/common/BottomSheet';
 import PressableScale from '../../components/common/PressableScale';
-import useReducedMotion from '../../hooks/useReducedMotion';
 import { RADIUS, SIZE, SPACE, shadow, textStyle, useTheme } from '../theme';
 import { useT } from '../strings';
 import { Button } from './buttons';
 import { Card, ListRow } from './cards';
 import Icon, { Tile } from './Icon';
-import { useEnter } from './motion';
+import { Appear, useAppear, usePulse } from './motion';
 import Txt from './Txt';
 
 /** Bottom sheet in 2.0 colours. `footer` is the sticky action area. */
@@ -52,12 +51,12 @@ export function Dialog({ visible, icon, tone = 'warn', title, body, confirm, can
   // The Modal fades; the card also grows from 96 % each time it opens, so it arrives rather than appears.
   const [opens, setOpens] = useState(0);
   useEffect(() => { if (visible) setOpens((n) => n + 1); }, [visible]);
-  const enter = useEnter(opens);
+  const enter = useAppear(opens, { rise: 0, scale: 0.96 });
   return (
     <Modal transparent visible={!!visible} animationType="fade" onRequestClose={cancel?.onPress} statusBarTranslucent>
       <View style={{ direction, flex: 1, justifyContent: 'center', padding: SPACE.xxl }}>
         <Pressable onPress={cancel?.onPress} accessible={false} style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: c.scrim, opacity: 0.5 }} />
-        <Animated.View accessibilityViewIsModal style={[{ borderRadius: RADIUS.hero, backgroundColor: c.surface, padding: SPACE.xl, gap: SPACE.lg, transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }, shadow(c, 'overlay')]}>
+        <Animated.View accessibilityViewIsModal style={[{ borderRadius: RADIUS.hero, backgroundColor: c.surface, padding: SPACE.xl, gap: SPACE.lg }, { transform: enter.transform }, shadow(c, 'overlay')]}>
           {icon ? <Tile icon={icon} tone={tone} size={44} iconSize={22} /> : null}
           <View style={{ gap: SPACE.sm }}>
             <Txt s="title" accessibilityRole="header">{title}</Txt>
@@ -95,15 +94,15 @@ export function LoadError({ title, body, onRetry }) {
   return <Empty icon="cloud-offline-outline" title={title || t("This didn't load")} body={body || t('Check your connection and try again.')} action={onRetry ? t('Try again') : undefined} onAction={onRetry} />;
 }
 
-/** Large centred outcome of a flow. */
+/** Large centred outcome of a flow. The tile settles in first, then the words, so the outcome is read before the text. */
 export function Result({ icon = 'checkmark-circle-outline', tone = 'ok', title, body, children }) {
   return (
     <View style={{ alignItems: 'center', gap: SPACE.lg, paddingTop: 48, paddingBottom: SPACE.lg }}>
-      <Tile icon={icon} tone={tone} size={64} iconSize={34} />
-      <View style={{ gap: SPACE.sm, alignItems: 'center' }}>
+      <Appear rise={0} scale={0.88} duration={260}><Tile icon={icon} tone={tone} size={64} iconSize={34} /></Appear>
+      <Appear rise={6} duration={320} style={{ gap: SPACE.sm, alignItems: 'center' }}>
         <Txt s="title" align="center" accessibilityRole="header">{title}</Txt>
         {body ? <Txt c="ink2" align="center">{body}</Txt> : null}
-      </View>
+      </Appear>
       {children}
     </View>
   );
@@ -112,17 +111,7 @@ export function Result({ icon = 'checkmark-circle-outline', tone = 'ok', title, 
 /** Grey bar while loading. Still when the person asked for less motion. */
 export function Bone({ width = '100%', height = 14, radius = 6, style }) {
   const { c } = useTheme();
-  const reduced = useReducedMotion();
-  const pulse = useRef(new Animated.Value(1)).current;
-  useEffect(() => {
-    if (reduced) return undefined;
-    const loop = Animated.loop(Animated.sequence([
-      Animated.timing(pulse, { toValue: 0.5, duration: 700, useNativeDriver: true }),
-      Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: true }),
-    ]));
-    loop.start();
-    return () => loop.stop();
-  }, [pulse, reduced]);
+  const pulse = usePulse();
   return <Animated.View style={[{ width, height, borderRadius: radius, backgroundColor: c.sunken, opacity: pulse }, style]} />;
 }
 

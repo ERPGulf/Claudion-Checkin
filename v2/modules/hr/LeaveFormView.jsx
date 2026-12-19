@@ -4,7 +4,7 @@ import { ScrollView } from 'react-native';
 import { countLeaveDays, leaveTypeIcon } from '../../../utils/leaveRequest';
 import { useT } from '../../strings';
 import { SPACE } from '../../theme';
-import { Banner, Button, CheckRow, SelectField, Sheet, TextField, Txt } from '../../ui';
+import { Appear, Banner, Button, CheckRow, SelectField, Sheet, TextField, Txt } from '../../ui';
 import { ChoiceSheet, FileSlot, FormScreen, Pair } from './parts';
 import { calendarDays, fieldDay, longDay, leaveTypeLabel } from './words';
 
@@ -43,10 +43,11 @@ export function LeaveFormView({ onBack, type, types, typeOpen, onOpenType, onClo
       </Pair>
       {days ? <Banner title={calendarDays(days, t)} body={days === 1 ? longDay(from, language, { weekday: true }) : t('Weekends inside the dates are counted.')} /> : null}
       {remote ? (
-        <>
+        // Arrives with the choice of Remote, which is what asks for it.
+        <Appear style={{ gap: SPACE.lg }}>
           <CheckRow label={t('I’ve read the remote work policy')} hint={t('Needed for remote days. Tap to read it.')} value={agreed} onChange={(next) => (next ? setReading(true) : onAgree(false))} />
           {errors.agreed ? <Banner tone="alert" body={errors.agreed} /> : null}
-        </>
+        </Appear>
       ) : null}
       <TextField label={t('Reason')} hint={t('Optional. Your manager sees this note.')} value={reason} onChangeText={onReason} />
       <FileSlot label={t('Attachment')} file={file} onPick={onFile} onRemove={onRemoveFile} />

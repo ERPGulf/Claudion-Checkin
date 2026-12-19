@@ -43,12 +43,17 @@ export default function QueueCard() {
   // On a company server that can't take saved punches, or with sync alerts off,
   // a notice nobody can clear is noise. Corrections and reviews always show.
   const shown = adminBannerSuppressed ? rows.filter((row) => row.status !== 'blocked') : rows;
-  if (!shown.length || !unresolvedCount) return null;
-  const { attention } = describeQueue(t, shown, online);
+  const hidden = !shown.length || !unresolvedCount;
+  // When the card goes, its sheet slides away instead of vanishing, still showing
+  // what it showed, and stays shut until it is opened again.
+  const last = useRef(shown);
+  if (!hidden) last.current = shown;
+  useEffect(() => { if (hidden) setOpen(false); }, [hidden]);
+  const attention = hidden ? [] : describeQueue(t, shown, online).attention;
   return (
     <>
-      <QueueView rows={shown} online={online} onPress={() => (attention.length === 1 ? openPunch(attention[0]) : setOpen(true))} />
-      <SyncSheet visible={open} onClose={() => setOpen(false)} rows={shown} online={online} />
+      {hidden ? null : <QueueView rows={shown} online={online} onPress={() => (attention.length === 1 ? openPunch(attention[0]) : setOpen(true))} />}
+      <SyncSheet visible={open && !hidden} onClose={() => setOpen(false)} rows={last.current} online={online} />
     </>
   );
 }

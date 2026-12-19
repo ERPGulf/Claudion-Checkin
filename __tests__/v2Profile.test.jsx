@@ -89,3 +89,14 @@ test('"Match phone" stores no language, so the phone decides at the next start',
   await waitFor(async () => expect(await AsyncStorage.getItem(LANGUAGE_KEY)).toBe('ar'));
   expect(getLanguage()).toBe('ar');
 });
+
+test('a row whose value changes still says it aloud and still opens', async () => {
+  mockRecovery.counts = { recoverableCount: 2, syncingCount: 0 };
+  const screen = await show();
+  screen.getByLabelText('Notifications, On');
+  screen.getByText('2 punches');
+  mockRecovery = { ...mockRecovery, counts: { recoverableCount: 0, syncingCount: 0 }, open: jest.fn() };
+  await act(async () => { screen.rerender(<SafeAreaProvider initialMetrics={METRICS}><Profile /></SafeAreaProvider>); });
+  fireEvent.press(screen.getByLabelText(/^Nothing waiting to send, All punches sent/));
+  expect(mockRecovery.open).toHaveBeenCalledTimes(1);
+});

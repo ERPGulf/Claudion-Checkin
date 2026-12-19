@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useIsFocused, useNavigation, useRoute } from '@react-navigation/native';
+import { hapticsMessage } from '../../../utils/HapticsMessage';
 import AccountView from './AccountView';
 import { DevicesView, HistoryView, NewPhoneView } from './ListViews';
 import { AddedView, ScanView, VerifyView } from './AddView';
@@ -13,7 +14,7 @@ export function AddAccount() {
   const [step, setStep] = useState('scan');
   const seconds = useSeconds(step === 'verify' && focused);
   if (step === 'scan') return <ScanView onBack={navigation.goBack} onSample={() => setStep('verify')} />;
-  if (step === 'verify') return <VerifyView account={NEW_ACCOUNT} left={((24 - 1 - seconds) % 30 + 30) % 30 + 1} onBack={() => setStep('scan')} onTyped={() => setStep('done')} />;
+  if (step === 'verify') return <VerifyView account={NEW_ACCOUNT} left={((24 - 1 - seconds) % 30 + 30) % 30 + 1} onBack={() => setStep('scan')} onTyped={() => { setStep('done'); hapticsMessage('success'); }} />;
   return <AddedView onBack={navigation.goBack} onDone={() => navigation.navigate('Two-factor')} />;
 }
 

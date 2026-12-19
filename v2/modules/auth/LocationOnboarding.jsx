@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Linking, Modal, Platform } from 'react-native';
 import useLocationExplainer from '../../../hooks/useLocationExplainer';
 import useLocationOnboarding from '../../../hooks/useLocationOnboarding';
 import useReducedMotion from '../../../hooks/useReducedMotion';
 import { useT } from '../../strings';
+import { useTheme } from '../../theme';
+import { Appear } from '../../ui';
 import { useCompanyName } from './company';
 import { LocationSettingsView, LocationWhyView } from './LocationViews';
 
@@ -23,26 +25,34 @@ const settingsSteps = (t, access) => [
 export default function LocationOnboarding() {
   useLocationOnboarding();
   const { t } = useT();
+  const { c } = useTheme();
   const reduceMotion = useReducedMotion();
   const { visible, preview, signedIn, busy, steps, offline, onShow, onContinue, onDecline } = useLocationExplainer();
   const [blocked, setBlocked] = useState(null);
   const settings = !visible && !!blocked && signedIn;
   const company = useCompanyName(visible);
   const later = () => setBlocked(null);
+  // The page last drawn while open, so the modal does not change page as it leaves.
+  const shown = useRef(null);
+  if (visible) shown.current = null;
+  else if (settings) shown.current = blocked;
 
   return (
     <Modal
       testID="location-access-explainer"
       visible={visible || settings}
       animationType={reduceMotion ? 'fade' : 'slide'}
+      backdropColor={c.canvas}
       statusBarTranslucent
       navigationBarTranslucent
       onShow={onShow}
       // Android's Back; iOS offers no gesture that reaches this.
       onRequestClose={() => { if (settings) later(); else if (!busy) onDecline(); }}
     >
-      {blocked && !visible ? (
-        <LocationSettingsView steps={settingsSteps(t, blocked)} onOpen={() => { later(); Linking.openSettings(); }} onLater={later} />
+      {shown.current ? (
+        <Appear rise={4} style={{ flex: 1 }}>
+          <LocationSettingsView steps={settingsSteps(t, shown.current)} onOpen={() => { later(); Linking.openSettings(); }} onLater={later} />
+        </Appear>
       ) : (
         <LocationWhyView
           company={company}

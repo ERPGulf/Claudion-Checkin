@@ -6,16 +6,20 @@ import { parseLogTime } from '../../../utils/attendanceHistory';
 import { formatDay } from '../../format';
 import { useT } from '../../strings';
 import { SPACE } from '../../theme';
-import { Button, Card, Row, Sheet, Status, Txt } from '../../ui';
+import { Appear, Button, Card, Row, Sheet, Status, Txt } from '../../ui';
+import { useChanged } from './cards';
 import { askForCorrection, describePunch, isCheckOut, openPunch, punchClock } from './punches';
 
 function SavedPunch({ row, context, onCorrect, onOpen }) {
   const { t, language } = useT();
   const state = describePunch(row, context);
   const support = describeQueueDiagnostics(row);
+  // Waiting to send, sending, needs attention: a punch that changes while the sheet is open eases into its new state.
+  const changed = useChanged(state.reason);
+  const Body = changed ? Appear : View;
   return (
     <Card>
-      <View style={{ gap: SPACE.md }}>
+      <Body key={state.reason} style={{ gap: SPACE.md }}>
         <View style={{ gap: 4 }}>
           <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <Txt s="bodyM">{t(isCheckOut(row) ? 'Check-out · {{time}}' : 'Check-in · {{time}}', { time: punchClock(row) })}</Txt>
@@ -27,7 +31,7 @@ function SavedPunch({ row, context, onCorrect, onOpen }) {
         {state.canCorrect ? <Button size="M" kind="dark" label={t('Ask for a correction')} onPress={() => onCorrect(row)} />
           : state.kind === 'attention' ? <Button size="M" kind="secondary" label={t('Open')} onPress={() => onOpen(row)} /> : null}
         {support ? <Txt s="caption" c="ink3" accessibilityLabel={t('Details for support: {{text}}', { text: support })}>{support}</Txt> : null}
-      </View>
+      </Body>
     </Card>
   );
 }

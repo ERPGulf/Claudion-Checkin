@@ -1,9 +1,9 @@
 /* eslint-disable react/prop-types */
-import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { ActivityIndicator, Animated, View } from 'react-native';
 import { useT } from '../../strings';
 import { RADIUS, SPACE, useTheme } from '../../theme';
-import { Button, Empty, Header, Icon, Screen, Txt } from '../../ui';
+import { Button, EASE_OUT, Empty, Header, Icon, Screen, Txt } from '../../ui';
 
 const FRAME = 220;
 
@@ -20,15 +20,19 @@ function Viewfinder({ camera, warming }) {
   const { c } = useTheme();
   const { t } = useT();
   const edge = SPACE.md;
+  // The cover fades off the first picture instead of cutting to it; it comes back at once.
+  const cover = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (warming) cover.setValue(1);
+    else Animated.timing(cover, { toValue: 0, duration: 200, easing: EASE_OUT, useNativeDriver: true }).start();
+  }, [warming, cover]);
   return (
     <View style={{ height: 392 + edge * 2, marginHorizontal: -edge, marginTop: 4 - edge }}>
       <View style={{ position: 'absolute', top: edge, bottom: edge, start: edge, end: edge, backgroundColor: c.brand }}>{camera}</View>
-      {warming ? (
-        <View pointerEvents="none" style={{ position: 'absolute', top: edge, bottom: edge, start: edge, end: edge, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="qr-code-outline" size={96} c="onDark2" style={{ opacity: 0.6 }} />
-          {camera ? <View style={{ position: 'absolute', bottom: SPACE.gutter, flexDirection: 'row', gap: SPACE.sm }}><ActivityIndicator size="small" color={c.onDark} /><Txt s="bodyS" c="onDark">{t('Preparing camera…')}</Txt></View> : null}
-        </View>
-      ) : null}
+      <Animated.View pointerEvents="none" accessibilityElementsHidden={!warming} importantForAccessibility={warming ? 'auto' : 'no-hide-descendants'} style={{ position: 'absolute', top: edge, bottom: edge, start: edge, end: edge, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center', opacity: cover }}>
+        <Icon name="qr-code-outline" size={96} c="onDark2" style={{ opacity: 0.6 }} />
+        {camera && warming ? <View style={{ position: 'absolute', bottom: SPACE.gutter, flexDirection: 'row', gap: SPACE.sm }}><ActivityIndicator size="small" color={c.onDark} /><Txt s="bodyS" c="onDark">{t('Preparing camera…')}</Txt></View> : null}
+      </Animated.View>
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, borderWidth: edge, borderColor: c.canvas, borderRadius: edge + RADIUS.hero, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: FRAME, height: FRAME }}>
           <Corner style={{ top: 0, start: 0, borderTopWidth: 4, borderStartWidth: 4, borderTopStartRadius: RADIUS.control }} />

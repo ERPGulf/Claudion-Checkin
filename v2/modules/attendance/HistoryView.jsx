@@ -6,8 +6,9 @@ import PressableScale from '../../../components/common/PressableScale';
 import { RADIUS, SPACE, useTheme } from '../../theme';
 import { useT } from '../../strings';
 import { formatDay } from '../../format';
-import { Banner, Bone, Button, Card, Empty, Header, IconButton, ListRow, ModuleHeader, Result, Row, Screen, SectionHead, SkeletonList, Stat, Status, Txt, Reveal } from '../../ui';
-import { daySpan, dayStatus, formatDuration, weekdayName } from './day';
+import { Appear, Banner, Bone, Button, Card, Empty, Header, IconButton, ListRow, ModuleHeader, Result, Row, Screen, SectionHead, SkeletonList, Stat, Status, Txt } from '../../ui';
+import { daySpan, dayStatus, formatDuration, monthKey, weekdayName } from './day';
+import { LOADED, usePrevious } from './parts';
 
 const FULL = 52;
 
@@ -141,6 +142,10 @@ export default function HistoryView({
 }) {
   const { c } = useTheme();
   const { t, language } = useT();
+  // What replaces the skeleton or another state fades in; at the first paint it just shows.
+  const last = usePrevious(state);
+  const lastStats = usePrevious(stats);
+  const loaded = { initial: last !== undefined, ...LOADED };
   const subtitle = [t('History'), state === 'offline' ? (updated && t(`updated ${updated.when}, {{time}}`, updated)) : state === 'ready' ? place : null].filter(Boolean).join(' · ');
   const header = tabbed ? <ModuleHeader title={t('Attendance')} subtitle={subtitle} /> : <Header title={t('Attendance')} subtitle={subtitle} onBack={onBack} />;
   const page = { tabbed, header, refreshing, onRefresh };
@@ -154,7 +159,7 @@ export default function HistoryView({
       </Screen>
     );
   }
-  if (state === 'empty') return <Screen {...page}><Empty icon="calendar-outline" title={t('No attendance yet')} body={t('Your check-ins and check-outs show up here.')} /></Screen>;
+  if (state === 'empty') return <Screen {...page}><Appear {...loaded}><Empty icon="calendar-outline" title={t('No attendance yet')} body={t('Your check-ins and check-outs show up here.')} /></Appear></Screen>;
 
   if (state === 'offline') {
     const total = saved.week.reduce((sum, day) => sum + day.minutes, 0);
@@ -162,12 +167,14 @@ export default function HistoryView({
     return (
       <Screen {...page}>
         <Banner tone="offline" title={t('You’re offline')} body={updated ? t(`Showing what was saved ${updated.when} at {{time}}. It updates when you’re back online.`, updated) : t('Showing the punches saved on this phone. The rest comes back when you’re online.')} />
-        <Row gap={SPACE.lg}>
-          <Stat label={t('This week')} value={h} unit={t('h {{m}} m', { m: String(Math.floor(total % 60)).padStart(2, '0') })} />
-          <Stat label={t('Days worked')} value={saved.week.filter(({ from, to }) => from || to).length} />
-        </Row>
-        <SavedDays title={t('This week')} days={saved.week} hours={hours} place={dayPlace} onOpen={onOpen} />
-        <SavedDays title={t('Earlier')} days={saved.earlier} hours={hours} place={dayPlace} onOpen={onOpen} />
+        <Appear {...loaded} style={{ gap: SPACE.lg }}>
+          <Row gap={SPACE.lg}>
+            <Stat label={t('This week')} value={h} unit={t('h {{m}} m', { m: String(Math.floor(total % 60)).padStart(2, '0') })} />
+            <Stat label={t('Days worked')} value={saved.week.filter(({ from, to }) => from || to).length} />
+          </Row>
+          <SavedDays title={t('This week')} days={saved.week} hours={hours} place={dayPlace} onOpen={onOpen} />
+          <SavedDays title={t('Earlier')} days={saved.earlier} hours={hours} place={dayPlace} onOpen={onOpen} />
+        </Appear>
       </Screen>
     );
   }
@@ -176,47 +183,62 @@ export default function HistoryView({
   const monthHours = hours ? { from: parseInt(hours.start, 10), to: parseInt(hours.end, 10), ...hours } : null;
   const range = rangeOf(days, now);
   const line = <View style={{ height: 1, backgroundColor: c.line }} />;
+  // Another month, or days that come after the page: those parts fade in again.
+  const again = { initial: last === 'ready', ...LOADED };
+  const m = monthKey(month);
   return (
     <Screen {...page}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.sm }}>
-        <IconButton icon="chevron-back" label={t('Previous month')} disabled={!onPrevious} onPress={onPrevious} />
-        <Txt s="heading" align="center" accessibilityRole="header" accessibilityLiveRegion="polite" style={{ flex: 1 }}>{`${name} ${month.getFullYear()}`}</Txt>
-        <IconButton icon="chevron-forward" label={t('Next month')} disabled={!onNext} onPress={onNext} />
-      </View>
+      <Appear {...loaded} style={{ gap: SPACE.lg }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.sm }}>
+          <IconButton icon="chevron-back" label={t('Previous month')} disabled={!onPrevious} onPress={onPrevious} />
+          <Txt s="heading" align="center" accessibilityRole="header" accessibilityLiveRegion="polite" style={{ flex: 1 }}>{`${name} ${month.getFullYear()}`}</Txt>
+          <IconButton icon="chevron-forward" label={t('Next month')} disabled={!onNext} onPress={onNext} />
+        </View>
 
-      {stale ? <Banner tone="warn" title={t('Couldn’t refresh')} body={t('Showing saved records. Pull down to try again.')} /> : null}
+        {stale ? <Banner tone="warn" title={t('Couldn’t refresh')} body={t('Showing saved records. Pull down to try again.')} /> : null}
 
-      {week || stats ? (
-        <Card style={{ gap: SPACE.lg }}>
-          {week ? (
-            <View style={{ gap: 14 }}>
-              <View style={{ gap: 2 }}>
-                <Txt s="label" c="ink2">{t('This week')}</Txt>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.sm }}>
-                  <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 6 }}>
-                    <Txt s="numL">{formatDuration(week.minutes, t)}</Txt>
-                    {week.target ? <Txt s="bodyS" c="ink3">{t('of {{hours}} h', { hours: week.target / 60 })}</Txt> : null}
+        {week || stats ? (
+          <Appear key={`sum${m}`} {...again}>
+            <Card style={{ gap: SPACE.lg }}>
+              {week ? (
+                <View style={{ gap: 14 }}>
+                  <View style={{ gap: 2 }}>
+                    <Txt s="label" c="ink2">{t('This week')}</Txt>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.sm }}>
+                      <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 6 }}>
+                        <Txt s="numL">{formatDuration(week.minutes, t)}</Txt>
+                        {week.target ? <Txt s="bodyS" c="ink3">{t('of {{hours}} h', { hours: week.target / 60 })}</Txt> : null}
+                      </View>
+                      {week.target ? <Status tone="accent" label={t('{{percent}}% of target', { percent: Math.round((week.minutes / week.target) * 100) })} style={{ alignSelf: 'center' }} /> : null}
+                    </View>
                   </View>
-                  {week.target ? <Status tone="accent" label={t('{{percent}}% of target', { percent: Math.round((week.minutes / week.target) * 100) })} style={{ alignSelf: 'center' }} /> : null}
+                  <WeekChart bars={week.bars} dayTarget={week.dayTarget} />
+                  {hours ? <Legend /> : null}
                 </View>
-              </View>
-              <WeekChart bars={week.bars} dayTarget={week.dayTarget} />
-              {hours ? <Legend /> : null}
-            </View>
-          ) : null}
-          {week && stats ? line : null}
-          {stats === 'loading' ? <Row gap={SPACE.lg}>{[0, 1].map((i) => <Bone key={i} width="38%" height={40} />)}</Row> : null}
-          {stats && stats !== 'loading' ? <Row gap={SPACE.md} style={{ alignItems: 'flex-start' }}>{stats.map((stat) => <Stat key={stat.label} {...stat} />)}</Row> : null}
-        </Card>
-      ) : null}
+              ) : null}
+              {week && stats ? line : null}
+              {stats === 'loading' ? <Row gap={SPACE.lg}>{[0, 1].map((i) => <Bone key={i} width="38%" height={40} />)}</Row> : null}
+              {stats && stats !== 'loading' ? (
+                <Appear initial={last === 'ready' && lastStats === 'loading'} {...LOADED}>
+                  <Row gap={SPACE.md} style={{ alignItems: 'flex-start' }}>{stats.map((stat) => <Stat key={stat.label} {...stat} />)}</Row>
+                </Appear>
+              ) : null}
+            </Card>
+          </Appear>
+        ) : null}
 
-      <SectionHead title={name} count={days.length ? t('{{count}} days', { count }) : undefined} />
-      {days.length ? (
-        <Reveal><Card flush>
-          {days.map((day, i) => <DayRow key={day.key} day={day} now={now} hours={monthHours} range={range} today={day.date.toDateString() === new Date(now).toDateString()} last={i === days.length - 1} onPress={() => onOpen(day)} />)}
-        </Card></Reveal>
-      ) : loadingOlder ? null : <Empty title={t('No attendance in {{month}}', { month: name })} body={t('Your check-ins and check-outs show up here.')} />}
-      {loadingOlder ? <SkeletonList rows={days.length ? 1 : 3} /> : null}
+        <SectionHead title={name} count={days.length ? t('{{count}} days', { count }) : undefined} />
+        {days.length || !loadingOlder ? (
+          <Appear key={`${m}${days.length ? 'days' : 'none'}`} {...again}>
+            {days.length ? (
+              <Card flush>
+                {days.map((day, i) => <DayRow key={day.key} day={day} now={now} hours={monthHours} range={range} today={day.date.toDateString() === new Date(now).toDateString()} last={i === days.length - 1} onPress={() => onOpen(day)} />)}
+              </Card>
+            ) : <Empty title={t('No attendance in {{month}}', { month: name })} body={t('Your check-ins and check-outs show up here.')} />}
+          </Appear>
+        ) : null}
+        {loadingOlder ? <SkeletonList rows={days.length ? 1 : 3} /> : null}
+      </Appear>
     </Screen>
   );
 }

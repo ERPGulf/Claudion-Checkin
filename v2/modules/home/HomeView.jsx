@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import PressableScale from '../../../components/common/PressableScale';
 import { useT } from '../../strings';
 import { RADIUS, SPACE, useTheme } from '../../theme';
-import { Button, Card, CardHead, HomeHeader, Icon, Priority, Punch, Screen, SectionHead, Status, Tile, Txt } from '../../ui';
+import { Button, Card, CardHead, HomeHeader, Icon, Priority, Punch, Reveal, Screen, SectionHead, Status, Tile, Txt } from '../../ui';
 
 const half = { flex: 1, paddingHorizontal: 6, gap: SPACE.sm };
 
@@ -97,11 +97,14 @@ function Tasks({ tasks = [] }) {
 
 function Hr({ rows, notice, canLeave, canExpense, go }) {
   const { t } = useT();
+  // The requests load after the rest of Home has drawn: when they arrive they fade in rather than pop
+  // (Reveal stays still for rows already there on the first draw).
+  const lines = rows.map((row, i) => <Line key={row.key} title={row.title} meta={row.meta} end={<Status {...row.status} style={{ alignSelf: 'center' }} />} divider={!!notice || i < rows.length - 1} />);
   return (
     <>
       {rows.length || notice ? (
         <View style={{ marginTop: -10 }}>
-          {rows.map((row, i) => <Line key={row.key} title={row.title} meta={row.meta} end={<Status {...row.status} style={{ alignSelf: 'center' }} />} divider={!!notice || i < rows.length - 1} />)}
+          {rows.length ? <Reveal>{lines}</Reveal> : null}
           {notice ? <Line leading={<Icon name="megaphone-outline" size={20} c="ink2" />} title={notice.title} meta={notice.meta} /> : null}
         </View>
       ) : null}

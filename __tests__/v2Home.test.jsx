@@ -19,6 +19,8 @@ jest.mock('../services/api/leave.service', () => ({ getLeaveApplications: jest.f
 jest.mock('../services/api/expense.service', () => ({ getExpenseClaims: jest.fn() }));
 jest.mock('../services/notifications/fcm.service', () => ({ fetchTopicsFromServer: jest.fn(async () => []) }));
 jest.mock('../services/offline/attendanceConfigCache', () => ({ readAttendanceConfig: jest.fn() }));
+let mockRoute;
+jest.mock('../navigation/rootNavigation', () => ({ navigationRef: { isReady: () => true, getRootState: () => ({ index: 0, routes: [{ name: mockRoute }] }) } }));
 
 /* eslint-disable import/first */
 import { getLeaveApplications } from '../services/api/leave.service';
@@ -27,6 +29,7 @@ import { readAttendanceConfig } from '../services/offline/attendanceConfigCache'
 import { buildSettingsScope, normalizeFeatureSettings } from '../utils/featureSettings';
 import { translate } from '../v2/strings';
 import Home, { greetingKey } from '../v2/modules/home/Home';
+import Switcher from '../v2/modules/home/Switcher';
 import { attendanceCard, hrLine, openRequests } from '../v2/modules/home/summary';
 /* eslint-enable import/first */
 
@@ -124,4 +127,21 @@ test('Home buttons open the exact screen', () => {
     fireEvent.press(screen.getByText('Scan item'));
     expect(go).toHaveBeenLastCalledWith('Scan item');
   }
+});
+
+test('picking a module moves the tick only when the switcher next opens, not under the closing sheet', () => {
+  /* eslint-disable-next-line global-require */
+  const { PEOPLE } = require('../v2/gallery/Frame');
+  const client = new QueryClient();
+  const sheet = (visible) => <SafeAreaProvider initialMetrics={METRICS}><QueryClientProvider client={client}><Switcher visible={visible} onClose={jest.fn()} onPick={jest.fn()} modules={PEOPLE.khalid.modules} /></QueryClientProvider></SafeAreaProvider>;
+  const selected = (screen, name) => screen.getByLabelText(new RegExp(`^${name}`)).props.accessibilityState.selected;
+  mockRoute = 'Attendance action';
+  const screen = render(sheet(true));
+  expect(selected(screen, 'Attendance')).toBe(true);
+  // The pick has navigated; the sheet is still sliding away.
+  mockRoute = PEOPLE.khalid.modules.find(({ key }) => key === 'hr').route;
+  screen.rerender(sheet(false));
+  expect([selected(screen, 'Attendance'), selected(screen, 'HR')]).toEqual([true, false]);
+  screen.rerender(sheet(true));
+  expect([selected(screen, 'Attendance'), selected(screen, 'HR')]).toEqual([false, true]);
 });

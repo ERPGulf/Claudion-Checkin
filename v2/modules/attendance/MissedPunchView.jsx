@@ -3,7 +3,7 @@ import React from 'react';
 import { SPACE } from '../../theme';
 import { useT } from '../../strings';
 import { formatDay } from '../../format';
-import { Banner, Button, Chip, Chips, Field, Header, Row, Screen, SelectField, TextField } from '../../ui';
+import { Banner, Button, Chip, Chips, Field, Header, Row, Screen, SelectField, TextField, tick } from '../../ui';
 
 const TYPES = ['Missed punch', 'Work from home', 'On duty'];
 
@@ -20,7 +20,7 @@ export default function MissedPunchView({ form, approver, onType, onChange, onSe
       </Field>
       <TextField label={t('Date')} value={formatDay(form.date, language, { weekday: true, year: true })} editable={false} />
       <Row gap={SPACE.md} style={{ alignItems: 'flex-start' }}>
-        <SelectField label={t('Punch')} value={form.out ? t('Check out') : t('Check in')} onPress={() => onChange({ out: !form.out })} style={{ flex: 1 }} />
+        <SelectField label={t('Punch')} value={form.out ? t('Check out') : t('Check in')} onPress={() => { tick(); onChange({ out: !form.out }); }} style={{ flex: 1 }} />
         <TextField label={t('Time')} value={form.time} onChangeText={(time) => onChange({ time })} keyboardType="numbers-and-punctuation" maxLength={5} style={{ flex: 1 }} />
       </Row>
       <TextField label={t('Reason')} hint={t('Your manager sees this.')} value={form.reason} onChangeText={(reason) => onChange({ reason })} />

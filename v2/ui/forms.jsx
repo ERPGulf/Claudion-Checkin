@@ -6,7 +6,7 @@ import { RADIUS, SIZE, SPACE, shadow, textStyle, useTheme } from '../theme';
 import { useT } from '../strings';
 import Icon, { Tile } from './Icon';
 import { IconButton } from './buttons';
-import { EASE_IN_OUT, EASE_OUT, tick } from './motion';
+import { Appear, EASE_IN_OUT, EASE_OUT, tick } from './motion';
 import Txt from './Txt';
 
 /** Label above, hint or error below. Wrap any control. */
@@ -16,7 +16,7 @@ export function Field({ label, hint, error, children, style }) {
       {label ? <Txt s="label" c="ink2">{label}</Txt> : null}
       {children}
       {error ? (
-        <Txt s="bodyS" c="alert" accessibilityRole="alert">{error}</Txt>
+        <Appear when={error} rise={-4}><Txt s="bodyS" c="alert" accessibilityRole="alert">{error}</Txt></Appear>
       ) : hint ? <Txt s="bodyS" c="ink3">{hint}</Txt> : null}
     </View>
   );
@@ -164,9 +164,9 @@ export function Toggle({ value, onChange, label, disabled }) {
 export function CheckRow({ label, hint, value, onChange }) {
   const { c } = useTheme();
   return (
-    <PressableScale accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: !!value }} onPress={() => onChange(!value)} scaleTo={0.99} style={{ flexDirection: 'row', gap: SPACE.md, paddingVertical: SPACE.sm, minHeight: SIZE.touch, alignItems: hint ? 'flex-start' : 'center' }}>
+    <PressableScale accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: !!value }} onPress={() => { tick(); onChange(!value); }} scaleTo={0.99} style={{ flexDirection: 'row', gap: SPACE.md, paddingVertical: SPACE.sm, minHeight: SIZE.touch, alignItems: hint ? 'flex-start' : 'center' }}>
       <View style={{ width: 26, height: 26, borderRadius: RADIUS.tileS, alignItems: 'center', justifyContent: 'center', backgroundColor: value ? c.accent : c.surface, borderWidth: value ? 0 : 1.5, borderColor: c.lineStrong }}>
-        {value ? <Icon name="checkmark" size={16} c="onAccent" /> : null}
+        <Appear when={value} initial={false} rise={0} scale={0.88}>{value ? <Icon name="checkmark" size={16} c="onAccent" /> : null}</Appear>
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <Txt s="bodyM">{label}</Txt>
@@ -235,7 +235,7 @@ export function Stepper({ steps, current }) {
 export function Quantity({ value, unit, onChange, label }) {
   const { c } = useTheme();
   const { t, isRTL } = useT();
-  const set = (next) => onChange(String(Math.max(0, next)));
+  const set = (next) => { tick(); onChange(String(Math.max(0, next))); };
   const number = Number(value) || 0;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md, padding: SPACE.md, borderRadius: RADIUS.card, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.surface }}>

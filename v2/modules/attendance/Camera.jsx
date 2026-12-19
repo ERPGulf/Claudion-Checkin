@@ -25,7 +25,8 @@ export default function Camera() {
 
   const granted = permission?.granted;
   let feed = null;
-  if (photo) feed = <Image source={{ uri: photo.uri }} cachePolicy="disk" contentFit="cover" style={FILL} accessibilityLabel={t('Your photo')} />;
+  // The still fades in over the card once decoded, so the capture reads as taken.
+  if (photo) feed = <Image source={{ uri: photo.uri }} cachePolicy="disk" contentFit="cover" transition={180} style={FILL} accessibilityLabel={t('Your photo')} />;
   else if (granted) feed = <DeviceCamera ref={cameraRef} facing={facing} style={FILL} />;
 
   return (

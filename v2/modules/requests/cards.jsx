@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React from 'react';
+import React, { useRef } from 'react';
 import { View } from 'react-native';
 import PressableScale from '../../../components/common/PressableScale';
 import { formatClock } from '../../format';
@@ -7,6 +7,17 @@ import { useT } from '../../strings';
 import { SPACE } from '../../theme';
 import { Banner, Button, Card, Status, Tile, Txt } from '../../ui';
 import { describePunch, isCheckOut, punchClock } from './punches';
+
+/**
+ * True for good once `value` differs from what was on screen at first paint, so
+ * a change can ease in while first paint just shows. `undefined`: nothing painted yet.
+ */
+export function useChanged(value) {
+  const seen = useRef({}).current;
+  if (seen.first === undefined) seen.first = value;
+  else if (value !== seen.first) seen.changed = true;
+  return !!seen.changed;
+}
 
 /** Status key of `describeAutoAttendanceStatus` -> how 2.0 shows it. There is no "Paused". */
 export const AUTO_STATES = {
@@ -79,6 +90,7 @@ export function describeQueue(t, rows, online) {
 export function QueueView({ rows, online = true, onPress }) {
   const { t } = useT();
   const { tone, icon, title, body } = describeQueue(t, rows, online);
-  const banner = <Banner tone={tone} icon={icon} title={title} body={body} />;
-  return onPress ? <PressableScale scaleTo={0.99} onPress={onPress} accessibilityLabel={`${title}. ${body}`}>{banner}</PressableScale> : banner;
+  // A new message settles in as a new banner would: offline, waiting to send, needs attention.
+  const banner = <Banner key={title + body} tone={tone} icon={icon} title={title} body={body} />;
+  return onPress ? <PressableScale scaleTo={0.99} onPress={onPress} accessibilityLabel={`${title}. ${body}`} accessibilityLiveRegion="polite">{banner}</PressableScale> : banner;
 }

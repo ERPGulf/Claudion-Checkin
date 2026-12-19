@@ -7,6 +7,7 @@ import { isMobileAuthAvailable } from '../../utils/mobileAuthCrypto';
 import { readInitialAuthRoute } from '../../utils/provisioning';
 import { useT } from '../strings';
 import { useTheme } from '../theme';
+import { RootFade } from '../ui';
 import * as auth from '../modules/auth';
 
 const Stack = createNativeStackNavigator();
@@ -29,16 +30,18 @@ export default function AuthNavigator() {
 
   if (!initialRoute) return null;
   return (
-    <Stack.Navigator
-      initialRouteName={initialRoute}
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        title: t(route.name),
-        contentStyle: { direction, backgroundColor: c.canvas },
-        ...(Platform.OS === 'android' ? { statusBarStyle: isDark ? 'light' : 'dark' } : null),
-      })}
-    >
-      {ROUTES.filter(({ name }) => mobileAvailable || name !== 'mobile login').map(({ name, component }) => <Stack.Screen key={name} name={name} component={component} />)}
-    </Stack.Navigator>
+    <RootFade>
+      <Stack.Navigator
+        initialRouteName={initialRoute}
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          title: t(route.name),
+          contentStyle: { direction, backgroundColor: c.canvas },
+          ...(Platform.OS === 'android' ? { statusBarStyle: isDark ? 'light' : 'dark' } : null),
+        })}
+      >
+        {ROUTES.filter(({ name }) => mobileAvailable || name !== 'mobile login').map(({ name, component }) => <Stack.Screen key={name} name={name} component={component} />)}
+      </Stack.Navigator>
+    </RootFade>
   );
 }

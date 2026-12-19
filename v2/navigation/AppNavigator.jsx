@@ -7,6 +7,7 @@ import { fetchTopicsFromServer } from '../../services/notifications/fcm.service'
 import { describeHttpFailure } from '../../utils/httpDiagnostics';
 import { useT } from '../strings';
 import { useTheme } from '../theme';
+import { RootFade } from '../ui';
 import Home from '../modules/home/Home';
 import * as home from '../modules/home';
 import * as attendance from '../modules/attendance';
@@ -78,21 +79,23 @@ export default function AppNavigator() {
   const { t, direction } = useT();
   const { c, isDark } = useTheme();
   return (
-    <ShellProvider>
-      <Stack.Navigator
-        initialRouteName="homeTab"
-        screenOptions={({ route }) => ({
-          headerShown: false,
-          title: t(route.name),
-          contentStyle: { direction, backgroundColor: c.canvas },
-          // Android reads the style from the route; on iOS this option crashes
-          // and expo-status-bar does the job (components/common/ThemedStatusBar).
-          ...(Platform.OS === 'android' ? { statusBarStyle: isDark ? 'light' : 'dark' } : null),
-        })}
-      >
-        <Stack.Screen name="homeTab" component={Entry} />
-        {ROUTES.map(({ name, component, options }) => <Stack.Screen key={name} name={name} component={component} options={options} />)}
-      </Stack.Navigator>
-    </ShellProvider>
+    <RootFade>
+      <ShellProvider>
+        <Stack.Navigator
+          initialRouteName="homeTab"
+          screenOptions={({ route }) => ({
+            headerShown: false,
+            title: t(route.name),
+            contentStyle: { direction, backgroundColor: c.canvas },
+            // Android reads the style from the route; on iOS this option crashes
+            // and expo-status-bar does the job (components/common/ThemedStatusBar).
+            ...(Platform.OS === 'android' ? { statusBarStyle: isDark ? 'light' : 'dark' } : null),
+          })}
+        >
+          <Stack.Screen name="homeTab" component={Entry} />
+          {ROUTES.map(({ name, component, options }) => <Stack.Screen key={name} name={name} component={component} options={options} />)}
+        </Stack.Navigator>
+      </ShellProvider>
+    </RootFade>
   );
 }

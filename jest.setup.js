@@ -57,6 +57,7 @@ jest.mock("expo-sqlite", () => ({
 jest.mock("expo-haptics", () => ({
   __esModule: true,
   notificationAsync: jest.fn(() => Promise.resolve()),
+  selectionAsync: jest.fn(() => Promise.resolve()),
   NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
 }));
 
