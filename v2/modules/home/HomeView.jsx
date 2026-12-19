@@ -55,8 +55,10 @@ function NeedsYou({ request, overdue, go }) {
     ),
   ].filter(Boolean);
   if (!items.length) return null;
+  // A group of its own: 24 pt to the module cards, so the teal attendance card below is not
+  // read as one more thing that needs you (and the two teal fills do not stack).
   return (
-    <View style={{ gap: SPACE.md }}>
+    <View style={{ gap: SPACE.md, marginBottom: SPACE.sm }}>
       <SectionHead title={t('Needs you')} count={items.length} />
       {items}
     </View>
@@ -119,9 +121,7 @@ function Hr({ rows, notice, canLeave, canExpense, go }) {
 
 const BODY = {
   attendance: function Attendance({ punch, go }) {
-    const { c } = useTheme();
-    // On a white card the check-out button is `brand`; the kit's tone is for the teal card.
-    return <Punch {...punch} onPress={() => go('Attendance action')} />;
+    return <Punch {...punch} onTeal onPress={() => go('Attendance action')} />;
   },
   assistant: Assistant,
   implementor: Tasks,
@@ -144,9 +144,13 @@ export default function HomeView({ today, modules, cards, go }) {
       {modules.map((module) => {
         const card = cards[module.key] || {};
         const Body = BODY[module.key];
+        // Attendance leads Home: the one teal card, a short echo of the Attendance screen's
+        // (no clock or timeline: those stay that screen's own). Every other module is white. One
+        // inner edge for every card, the teal one too, so the icons stay in one column.
+        const teal = module.key === 'attendance';
         return (
-          <Card key={module.key} style={{ gap: 14 }}>
-            <CardHead icon={module.icon} title={t(module.name)} subtitle={card.subtitle} onPress={() => go(module.route)} />
+          <Card key={module.key} teal={teal} style={{ gap: 14, padding: SPACE.lg }}>
+            <CardHead icon={module.icon} title={t(module.name)} subtitle={card.subtitle} onTeal={teal} onPress={() => go(module.route)} />
             {Body ? <Body {...card} go={go} /> : null}
           </Card>
         );

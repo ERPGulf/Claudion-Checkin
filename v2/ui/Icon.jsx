@@ -36,10 +36,10 @@ const TONES = {
 
 /**
  * Leading icon of a row or card head: no box, the tone's colour, one 24 pt column so
- * every label starts on the same line. Brand and accent tones draw in the accent.
+ * every label starts on the same line. Brand and accent tones draw in the accent; `onTeal` in its bright mint.
  */
 export function Glyph({ icon, tone = 'neutral', size = 20 }) {
-  const ink = tone === 'action' ? 'accent' : (TONES[tone] || TONES.neutral)[1];
+  const ink = tone === 'onTeal' ? 'accentBright' : tone === 'action' ? 'accent' : (TONES[tone] || TONES.neutral)[1];
   return <View style={{ width: 24, alignItems: 'center' }}><Icon name={icon} size={size} c={ink} /></View>;
 }
 

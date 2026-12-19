@@ -35,16 +35,16 @@ export function SectionHead({ title, count, action, onAction, style }) {
   );
 }
 
-/** Top of a module card on Home. Opens the module. */
-export function CardHead({ icon, title, subtitle, onPress, tone = 'brand' }) {
+/** Top of a module card on Home. Opens the module. `onTeal` on the teal attendance card. */
+export function CardHead({ icon, title, subtitle, onPress, tone = 'brand', onTeal }) {
   return (
     <PressableScale disabled={!onPress} onPress={onPress} accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md, minHeight: SIZE.touch }}>
-      <Glyph icon={icon} tone={tone} size={22} />
+      <Glyph icon={icon} tone={onTeal ? 'onTeal' : tone} size={22} />
       <View style={{ flex: 1, gap: 2 }}>
-        <Txt s="headline">{title}</Txt>
-        {subtitle ? <Appear when={subtitle} initial={false} rise={0}><Txt s="bodyS" c="ink3">{subtitle}</Txt></Appear> : null}
+        <Txt s="headline" c={onTeal ? 'onDark' : 'ink'}>{title}</Txt>
+        {subtitle ? <Appear when={subtitle} initial={false} rise={0}><Txt s="bodyS" c={onTeal ? 'onDark2' : 'ink3'}>{subtitle}</Txt></Appear> : null}
       </View>
-      {onPress ? <Icon name="chevron-forward" size={20} c="ink3" /> : null}
+      {onPress ? <Icon name="chevron-forward" size={20} c={onTeal ? 'onDark2' : 'ink3'} /> : null}
     </PressableScale>
   );
 }
