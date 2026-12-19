@@ -7,7 +7,7 @@ import { SAMPLE_DATA } from '../flags';
 /** In the order Home and the switcher show them. `route` is the root stack route. */
 export const MODULES = [
   { key: 'attendance', route: 'Attendance action', name: 'Attendance', icon: 'time-outline' },
-  { key: 'assistant', route: 'AI assistant', name: 'AI assistant', icon: 'sparkles-outline' },
+  { key: 'assistant', route: 'AI assistant', name: 'AI assistant', icon: 'chatbubbles-outline' },
   { key: 'implementor', route: 'Implementor', name: 'Implementor', icon: 'briefcase-outline' },
   { key: 'stock', route: 'Stock', name: 'Stock', icon: 'cube-outline' },
   { key: 'hr', route: 'HR', name: 'HR self-service', icon: 'document-text-outline' },

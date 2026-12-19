@@ -18,7 +18,7 @@ export function DocumentsView({ documents, loading, failed, onRetry, onRefresh, 
         <Reveal>
           <Card flush>
             {documents.map((doc, i) => (
-              <ListRow key={doc.slot} icon={doc.icon} tone={doc.state?.tone} title={doc.title} meta={doc.meta} end={doc.state ? <Status label={doc.state.label} tone={doc.state.tone} style={{ alignSelf: 'center' }} /> : null} last={i === documents.length - 1} onPress={() => onOpen(doc)} />
+              <ListRow key={doc.slot} icon={doc.icon} title={doc.title} meta={doc.meta} end={doc.state && !doc.state.quiet ? <Status label={doc.state.label} tone={doc.state.tone} style={{ alignSelf: 'center' }} /> : null} last={i === documents.length - 1} onPress={() => onOpen(doc)} />
             ))}
           </Card>
         </Reveal>

@@ -10,11 +10,9 @@ import { useModules } from '../../navigation/modules';
 import { useT } from '../../strings';
 import HomeView from './HomeView';
 import sampleCards from './sample';
-import { attendanceCard, hrLine, openRequests, useAttendanceState, useSavedRules } from './summary';
+import { attendanceCard, hrLine, openRequests, todayLine, useAttendanceState, useSavedRules } from './summary';
 
 const none = async () => ({ message: [] });
-
-export const greetingKey = (hour) => (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening');
 
 export default function Home() {
   const { t, language } = useT();
@@ -24,7 +22,7 @@ export default function Home() {
   const state = useAttendanceState();
   const rules = useSavedRules();
 
-  // Home never unmounts: the greeting and the time on shift follow the clock.
+  // Home never unmounts: the date and the time on shift follow the clock.
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!focused) return undefined;
@@ -55,7 +53,7 @@ export default function Home() {
 
   return (
     <HomeView
-      greeting={t(greetingKey(new Date(now).getHours()))}
+      today={todayLine(now, modules.some(({ key }) => key === 'attendance') && rules.shift, t, language)}
       modules={modules}
       go={navigation.navigate}
       cards={{

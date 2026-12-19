@@ -42,7 +42,6 @@ export const LIGHT = {
   brand: '#084048',
   action: '#20E0B0',
   onAction: '#084048',
-  glow: 'rgba(32, 224, 176, 0.45)',
   heroControl: '#FFFFFF',
   heroMuted: '#EDEFF2',
   heroLine: '#C8CDD3',
@@ -81,7 +80,6 @@ export const DARK = {
   brand: '#1E454C',
   action: '#62BDA6',
   onAction: '#0C2629',
-  glow: 'rgba(0, 0, 0, 0.18)',
   heroControl: '#1E454C',
   heroMuted: '#183A40',
   heroLine: '#5B8890',
@@ -94,18 +92,16 @@ export const RADIUS = { badge: 6, tileS: 8, tile: 10, control: 12, toast: 14, ca
 
 export const SIZE = { touch: 44, button: 56, field: 52, icon: 22 };
 
-// The Figma effect styles (Swiss Utility/Raised, Overlay, Glow), drawn by boxShadow so
+// The Figma effect styles (Swiss Utility/Raised, Overlay), drawn by boxShadow so
 // Android shows the same soft, layered shadow as iOS instead of its flat grey
 // elevation. Android before 9 has no boxShadow and keeps elevation.
 const OLD_ANDROID = Platform.OS === 'android' && Platform.Version < 28;
 const SHADOWS = {
   raised: ['0px 1px 2px 0px rgba(20, 23, 28, 0.06), 0px 6px 18px -2px rgba(20, 23, 28, 0.07)', 2],
   overlay: ['0px 16px 40px 0px rgba(20, 23, 28, 0.18)', 12],
-  // Mint under the primary action in light mode, a plain soft shadow in dark.
-  glow: ['0px 8px 22px -4px rgba(32, 224, 176, 0.45)', 3],
-  glowDark: ['0px 8px 22px -4px rgba(0, 0, 0, 0.18)', 3],
 };
+// No coloured glow: the primary action lifts like a card and the mint fill does the rest.
 export const shadow = (c, kind) => {
-  const [boxShadow, elevation] = SHADOWS[kind === 'glow' && c === DARK ? 'glowDark' : kind];
+  const [boxShadow, elevation] = SHADOWS[kind];
   return OLD_ANDROID ? { elevation } : { boxShadow };
 };

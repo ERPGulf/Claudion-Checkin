@@ -8,7 +8,7 @@ import { useEnter } from './motion';
 import Txt from './Txt';
 
 const STATES = {
-  in: { bg: 'action', tile: 'veil', fg: 'onAction', sub: 'onAction', icon: 'log-in-outline', end: 'arrow-forward', glow: true },
+  in: { bg: 'action', tile: 'veil', fg: 'onAction', sub: 'onAction', icon: 'log-in-outline', end: 'arrow-forward', raised: true },
   out: { bg: 'brand', tile: 'brand2', fg: 'onDark', sub: 'onDark2', icon: 'log-out-outline', end: 'arrow-forward' },
   working: { bg: 'accentPressed', tile: 'veil', fg: 'onDark', sub: 'onDark', busy: true },
   done: { bg: 'okTint', line: 'ok', tile: 'ok', tileFg: 'onAccent', fg: 'ink', sub: 'ok', icon: 'checkmark' },
@@ -34,7 +34,7 @@ export default function Punch({ state = 'in', title, subtitle, icon, onPress, di
       accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')}
       accessibilityState={{ disabled: !!disabled || !onPress, busy: !!k.busy }}
       accessibilityLiveRegion="polite"
-      style={[{ minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: SPACE.md, paddingStart: SPACE.md, paddingEnd: SPACE.gutter, borderRadius: RADIUS.card, backgroundColor: c[k.bg], borderWidth: k.line ? 1.5 : 0, borderColor: k.line ? c[k.line] : 'transparent' }, k.glow ? shadow(c, 'glow') : null, style]}
+      style={[{ minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: SPACE.md, paddingStart: SPACE.md, paddingEnd: SPACE.gutter, borderRadius: RADIUS.card, backgroundColor: c[k.bg], borderWidth: k.line ? 1.5 : 0, borderColor: k.line ? c[k.line] : 'transparent' }, k.raised ? shadow(c, 'raised') : null, style]}
     >
       <Animated.View style={[{ width: 48, height: 48, borderRadius: RADIUS.control, alignItems: 'center', justifyContent: 'center', backgroundColor: c[k.tile] }, content]}>
         {k.busy ? <ActivityIndicator color={c.onDark} /> : <Icon name={icon || k.icon} size={26} c={k.tileFg || k.fg} />}

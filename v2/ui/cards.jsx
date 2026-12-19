@@ -3,7 +3,7 @@ import React from 'react';
 import { View } from 'react-native';
 import PressableScale from '../../components/common/PressableScale';
 import { RADIUS, SIZE, SPACE, shadow, useTheme } from '../theme';
-import Icon, { Tile } from './Icon';
+import Icon, { Glyph, Tile } from './Icon';
 import { LinkButton } from './buttons';
 import { Count } from './status';
 import { Appear } from './motion';
@@ -19,10 +19,14 @@ export function Card({ children, flush, teal, style }) {
   );
 }
 
-/** Heading above a group: title, optional count, optional link. */
+/**
+ * Heading above a group: title, optional count, optional link. It sits 8 pt further from
+ * the section above and 4 pt closer to its own content than the gap of its parent, so a
+ * heading reads as part of what follows it.
+ */
 export function SectionHead({ title, count, action, onAction, style }) {
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, minHeight: 24 }, style]}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: SPACE.sm, minHeight: 24, marginTop: SPACE.sm, marginBottom: -SPACE.xs }, style]}>
       <Txt s="heading" accessibilityRole="header" style={{ flexShrink: 1 }}>{title}</Txt>
       {count != null ? <Count value={count} /> : null}
       <View style={{ flex: 1 }} />
@@ -35,7 +39,7 @@ export function SectionHead({ title, count, action, onAction, style }) {
 export function CardHead({ icon, title, subtitle, onPress, tone = 'brand' }) {
   return (
     <PressableScale disabled={!onPress} onPress={onPress} accessibilityLabel={[title, subtitle].filter(Boolean).join(', ')} style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md, minHeight: SIZE.touch }}>
-      <Tile icon={icon} tone={tone} size={40} />
+      <Glyph icon={icon} tone={tone} size={22} />
       <View style={{ flex: 1, gap: 2 }}>
         <Txt s="headline">{title}</Txt>
         {subtitle ? <Appear when={subtitle} initial={false} rise={0}><Txt s="bodyS" c="ink3">{subtitle}</Txt></Appear> : null}
@@ -53,12 +57,14 @@ export function ListRow({ icon, tone = 'neutral', leading, title, meta, metaTone
   const { c } = useTheme();
   const arrow = chevron ?? !!onPress;
   const Wrap = onPress ? PressableScale : View;
-  const wrapProps = onPress ? { onPress, scaleTo: 0.99, accessibilityLabel: [title, meta, value, end?.props?.label].filter((part) => typeof part === 'string').join(', '), accessibilityState: selected == null ? undefined : { selected } } : null;
-  const inset = leading || icon ? 64 : SPACE.lg;
+  // A Status at the end gives its `label`; plain text at the end gives its words.
+  const spoken = end?.props?.label ?? end?.props?.children;
+  const wrapProps = onPress ? { onPress, scaleTo: 0.99, accessibilityLabel: [title, meta, value, spoken].filter((part) => typeof part === 'string').join(', '), accessibilityState: selected == null ? undefined : { selected } } : null;
+  const inset = leading ? 64 : icon ? SPACE.lg + 24 + SPACE.md : SPACE.lg;
   return (
     <View style={style}>
       <Wrap {...wrapProps} style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md, minHeight: 60, paddingHorizontal: SPACE.lg, paddingVertical: SPACE.md }}>
-        {leading || (icon ? <Tile icon={icon} tone={tone} /> : null)}
+        {leading || (icon ? <Glyph icon={icon} tone={tone} /> : null)}
         <View style={{ flex: 1, gap: 2 }}>
           {typeof title === 'string' ? <Txt s="bodyM" c={titleTone}>{title}</Txt> : title}
           {meta ? (typeof meta === 'string' ? <Txt s="bodyS" c={metaTone}>{meta}</Txt> : meta) : null}
@@ -67,7 +73,7 @@ export function ListRow({ icon, tone = 'neutral', leading, title, meta, metaTone
         {end}
         {arrow ? <Icon name="chevron-forward" size={16} c="ink3" /> : null}
       </Wrap>
-      {last ? null : <View style={{ height: 1, marginStart: inset, marginEnd: inset === 64 ? 0 : SPACE.lg, backgroundColor: c.line }} />}
+      {last ? null : <View style={{ height: 1, marginStart: inset, marginEnd: leading || icon ? 0 : SPACE.lg, backgroundColor: c.line }} />}
     </View>
   );
 }

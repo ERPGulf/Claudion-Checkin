@@ -5,7 +5,7 @@ import Frame, { PEOPLE } from '../../gallery/Frame';
 import { toastConfig } from '../../ui/feedback';
 import { useT } from '../../strings';
 import HomeView from '../home/HomeView';
-import { attendanceCard } from '../home/summary';
+import { attendanceCard, todayLine } from '../home/summary';
 import { LoadingView, ModuleOffView, OfflineCard, ProblemView, SessionEndedView, UpdateNeededView, UpdateReadyView } from './views';
 
 const noop = () => {};
@@ -46,12 +46,13 @@ const TABS = [
   { name: 'Requests', label: 'Requests', icon: 'document-text-outline' },
 ];
 const NOW = new Date(2026, 11, 15, 10, 41).getTime();
+const SHIFT = { from: '08:00', to: '17:00' };
 
 function HomeBehind() {
   const { t, language } = useT();
   return (
     <HomeView
-      greeting={t('Good morning')}
+      today={todayLine(NOW, SHIFT, t, language)}
       modules={PEOPLE.sara.modules}
       go={noop}
       cards={{
@@ -63,15 +64,15 @@ function HomeBehind() {
 }
 
 function Loading() {
-  const { t } = useT();
-  return <LoadingView greeting={t('Good morning')} />;
+  const { t, language } = useT();
+  return <LoadingView today={todayLine(NOW, SHIFT, t, language)} />;
 }
 
 function Offline() {
-  const { t } = useT();
+  const { t, language } = useT();
   const [attendance, hr] = PEOPLE.sara.modules;
   return (
-    <Screen header={<HomeHeader greeting={t('Good morning')} />}>
+    <Screen header={<HomeHeader today={todayLine(NOW, SHIFT, t, language)} />}>
       <OfflineCard updated="10:12" />
       <Card style={{ gap: 14 }}>
         <CardHead icon={attendance.icon} title={t(attendance.name)} subtitle={`${t('Since {{time}}', { time: '07:58' })} · ${t('Head office')}`} onPress={noop} />

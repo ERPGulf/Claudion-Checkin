@@ -20,8 +20,14 @@ function since(time, now, language) {
   return today ? formatClock(date) : `${formatDay(date, language, { weekday: true })} ${formatClock(date)}`;
 }
 
-/** Text of the Attendance card. The button only opens the module; nothing here punches. */
-export function attendanceCard({ checkin, checkinTime, place, photo, shift, now }, t, language) {
+/**
+ * The line above the name on Home: "Tue 15 Dec", and the shift when it is known. The shift's
+ * spaces do not break, so a narrow screen wraps at the dot, never inside "08:00 – 17:00".
+ */
+export const todayLine = (now, shift, t, language) => line(formatDay(now, language, { weekday: true }), shift && t('shift {{from}} – {{to}}', shift).replace(/ /g, '\u00A0'));
+
+/** Text of the Attendance card. The button only opens the module; nothing here punches. The shift is in the line above the name. */
+export function attendanceCard({ checkin, checkinTime, place, photo, now }, t, language) {
   const time = checkin ? since(checkinTime, now, language) : '';
   if (checkin) {
     const start = toDate(checkinTime);
@@ -38,7 +44,7 @@ export function attendanceCard({ checkin, checkinTime, place, photo, shift, now 
     };
   }
   return {
-    subtitle: line(t('Not checked in'), shift && t('shift {{from}} – {{to}}', shift)),
+    subtitle: t('Not checked in'),
     short: t('Not checked in'),
     punch: { state: 'in', title: t('Check in'), subtitle: line(photo && t('Photo needed'), place), icon: photo ? 'camera-outline' : undefined },
   };

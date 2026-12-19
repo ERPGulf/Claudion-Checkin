@@ -4,19 +4,19 @@ import { View } from 'react-native';
 import PressableScale from '../../../components/common/PressableScale';
 import { useT } from '../../strings';
 import { RADIUS, SPACE, useTheme } from '../../theme';
-import { Button, Card, CardHead, HoldButton, HomeHeader, Icon, Priority, Punch, Reveal, Screen, SectionHead, Status, Tile, Txt } from '../../ui';
+import { Button, Card, CardHead, Glyph, HoldButton, HomeHeader, Icon, Priority, Punch, Reveal, Screen, SectionHead, Status, Txt } from '../../ui';
 
 const half = { flex: 1, paddingHorizontal: 6, gap: SPACE.sm };
 
 /** Row inside a card that already has its own padding. */
-function Line({ leading, title, meta, metaTone = 'ink3', end, divider }) {
+function Line({ leading, title, meta, end, divider }) {
   const { c } = useTheme();
   return (
     <View accessible style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingVertical: SPACE.md, borderBottomWidth: divider ? 1 : 0, borderBottomColor: c.line }}>
       {leading}
       <View style={{ flex: 1, gap: 2 }}>
         <Txt s="bodyM">{title}</Txt>
-        <Txt s="bodyS" c={metaTone}>{meta}</Txt>
+        <Txt s="bodyS" c="ink3">{meta}</Txt>
       </View>
       {end}
     </View>
@@ -29,7 +29,7 @@ function NeedsYou({ request, overdue, go }) {
     request && (
       <Card key="request" style={{ paddingVertical: 14, gap: SPACE.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md }}>
-          <Tile icon="shield-checkmark-outline" tone="warn" />
+          <Glyph icon="shield-checkmark-outline" tone="warn" size={22} />
           <View style={{ flex: 1, gap: 2 }}>
             <Txt s="headline">{request.title}</Txt>
             <Txt s="bodyS" c="ink2">{request.meta}</Txt>
@@ -44,7 +44,7 @@ function NeedsYou({ request, overdue, go }) {
     overdue && (
       <PressableScale key="overdue" onPress={() => go('Task detail', { id: overdue.id })} scaleTo={0.99} accessibilityLabel={`${overdue.title}, ${overdue.meta}`}>
         <Card style={{ paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: SPACE.md }}>
-          <Tile icon="alert-circle-outline" tone="alert" />
+          <Glyph icon="alert-circle-outline" tone="alert" size={22} />
           <View style={{ flex: 1, gap: 2 }}>
             <Txt s="headline">{overdue.title}</Txt>
             <Txt s="bodyS" c="ink2">{overdue.meta}</Txt>
@@ -56,7 +56,7 @@ function NeedsYou({ request, overdue, go }) {
   ].filter(Boolean);
   if (!items.length) return null;
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: SPACE.md }}>
       <SectionHead title={t('Needs you')} count={items.length} />
       {items}
     </View>
@@ -75,9 +75,8 @@ function Assistant({ questions = [], go }) {
       </PressableScale>
       <View>
         {questions.map((question) => (
-          <PressableScale key={question} onPress={() => open(question)} scaleTo={0.99} accessibilityLabel={question} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon name="sparkles-outline" size={16} c="accent" />
-            <Txt s="bodyS" c="ink2" style={{ flex: 1 }}>{question}</Txt>
+          <PressableScale key={question} onPress={() => open(question)} scaleTo={0.99} accessibilityLabel={question} style={{ minHeight: 44, justifyContent: 'center' }}>
+            <Txt s="bodyS" c="accent">{question}</Txt>
           </PressableScale>
         ))}
       </View>
@@ -89,7 +88,7 @@ function Tasks({ tasks = [] }) {
   return (
     <View style={{ marginTop: -10 }}>
       {tasks.map((task, i) => (
-        <Line key={task.title} leading={<View style={{ minWidth: 96 }}><Priority level={task.level} /></View>} title={task.title} meta={task.meta} metaTone={task.soon ? 'warn' : 'ink3'} divider={i < tasks.length - 1} />
+        <Line key={task.title} leading={<View style={{ minWidth: 96 }}><Priority level={task.level} /></View>} title={task.title} meta={task.meta} divider={i < tasks.length - 1} />
       ))}
     </View>
   );
@@ -105,13 +104,13 @@ function Hr({ rows, notice, canLeave, canExpense, go }) {
       {rows.length || notice ? (
         <View style={{ marginTop: -10 }}>
           {rows.length ? <Reveal>{lines}</Reveal> : null}
-          {notice ? <Line leading={<Icon name="megaphone-outline" size={20} c="ink2" />} title={notice.title} meta={notice.meta} /> : null}
+          {notice ? <Line leading={<Glyph icon="megaphone-outline" />} title={notice.title} meta={notice.meta} /> : null}
         </View>
       ) : null}
       {canLeave || canExpense ? (
         <View style={{ flexDirection: 'row', gap: SPACE.sm }}>
-          {canLeave ? <Button size="M" kind="secondary" icon="airplane-outline" label={t('Request leave')} onPress={() => go('Leave request')} style={half} /> : null}
-          {canExpense ? <Button size="M" kind="secondary" icon="receipt-outline" label={t('Claim expense')} onPress={() => go('Expense claim')} style={half} /> : null}
+          {canLeave ? <Button size="M" kind="secondary" label={t('Request leave')} onPress={() => go('Leave request')} style={half} /> : null}
+          {canExpense ? <Button size="M" kind="secondary" label={t('Claim expense')} onPress={() => go('Expense claim')} style={half} /> : null}
         </View>
       ) : null}
     </>
@@ -128,7 +127,7 @@ const BODY = {
   implementor: Tasks,
   stock: function Scan({ go }) {
     const { t } = useT();
-    return <Button kind="secondary" icon="barcode-outline" label={t('Scan item')} onPress={() => go('Scan item')} />;
+    return <Button kind="secondary" label={t('Scan item')} onPress={() => go('Scan item')} />;
   },
   hr: Hr,
 };
@@ -137,10 +136,10 @@ const BODY = {
  * Home of a person with two or more modules: one card per module, in the order
  * of `modules`. `cards[key]` holds what the card shows; `go(route)` opens it.
  */
-export default function HomeView({ greeting, modules, cards, go }) {
+export default function HomeView({ today, modules, cards, go }) {
   const { t } = useT();
   return (
-    <Screen header={<HomeHeader greeting={greeting} />}>
+    <Screen header={<HomeHeader today={today} />}>
       <NeedsYou request={cards.twofactor?.request} overdue={cards.implementor?.overdue} go={go} />
       {modules.map((module) => {
         const card = cards[module.key] || {};

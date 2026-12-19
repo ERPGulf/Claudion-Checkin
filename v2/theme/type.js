@@ -1,14 +1,15 @@
 /** Text styles from Figma. [size, lineHeight, letterSpacing %, weight]. */
-const A = { 400: 'Archivo_400Regular', 500: 'Archivo_500Medium', 600: 'Archivo_600SemiBold', 700: 'Archivo_700Bold' };
+const A = { 400: 'Archivo_400Regular', 500: 'Archivo_500Medium', 600: 'Archivo_600SemiBold' };
 const M = { 500: 'IBMPlexMono_500Medium', 600: 'IBMPlexMono_600SemiBold' };
-const N = { 400: 'NotoSansArabic_400Regular', 500: 'NotoSansArabic_500Medium', 600: 'NotoSansArabic_600SemiBold', 700: 'NotoSansArabic_700Bold' };
+const N = { 400: 'NotoSansArabic_400Regular', 500: 'NotoSansArabic_500Medium', 600: 'NotoSansArabic_600SemiBold' };
 
+// Titles are SemiBold, not Bold: size makes the hierarchy, so a screen uses three weights (400, 500, 600).
 const STYLES = {
   clock: [80, 80, -3, 600, 'clock'],
-  display: [40, 44, -2, 700],
-  titleL: [28, 34, -1.5, 700],
-  title: [20, 26, -1, 700],
-  heading: [18, 24, -0.5, 700],
+  display: [40, 44, -2, 600],
+  titleL: [28, 34, -1.5, 600],
+  title: [20, 26, -1, 600],
+  heading: [18, 24, -0.5, 600],
   headline: [16, 22, -0.3, 600],
   button: [16, 20, 0, 600],
   body: [15, 22, 0, 400],

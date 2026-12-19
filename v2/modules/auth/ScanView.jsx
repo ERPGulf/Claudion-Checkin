@@ -54,7 +54,7 @@ export default function ScanView({ camera, warming = true, denied, rejected, onA
       footer={(
         <>
           {rejected && !denied ? <Button label={t('Scan again')} icon="scan-outline" onPress={onAgain} /> : null}
-          <Button kind="secondary" label={t('Choose from photos')} icon="images-outline" onPress={onPhotos} />
+          <Button kind="secondary" label={t('Choose from photos')} onPress={onPhotos} />
           {onCompany ? <Button kind="tertiary" size="M" label={t('Enter a company code instead')} onPress={onCompany} /> : null}
         </>
       )}

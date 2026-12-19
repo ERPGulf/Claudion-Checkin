@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useT } from '../../strings';
 import { SPACE } from '../../theme';
 import { Appear, Banner, Icon, Button, Card, LinkButton, ListRow, ModuleHeader, Result, Screen, SectionHead, Status, Txt } from '../../ui';
-import { ApprovalCard, CodeCard, DeviceTile, codeRow, deviceStatus, lastUsed } from './parts';
+import { ApprovalCard, CodeCard, codeRow, deviceIcon, deviceStatus, lastUsed } from './parts';
 
 function Devices({ devices, onManage }) {
   const { t, language } = useT();
@@ -13,7 +13,7 @@ function Devices({ devices, onManage }) {
       <SectionHead title={t('Trusted devices')} count={devices.length} action={t('Manage')} onAction={onManage} />
       <Card flush>
         {devices.map((d, i) => (
-          <ListRow key={d.id} leading={<DeviceTile device={d} />} title={d.name} meta={d.usage ? t(d.usage) : lastUsed(d.lastUsed, t, language)} end={deviceStatus(d, t, true)} last={i === devices.length - 1} chevron={false} />
+          <ListRow key={d.id} {...deviceIcon(d)} title={d.name} meta={d.usage ? t(d.usage) : lastUsed(d.lastUsed, t, language)} end={deviceStatus(d, t, true)} last={i === devices.length - 1} chevron={false} />
         ))}
       </Card>
     </View>
@@ -75,7 +75,7 @@ export default function HomeView({ accounts, request, devices, codes, left, lock
             <Card flush>
               {accounts.map((a, i) => <ListRow key={a.id} {...codeRow(a, { last: i === accounts.length - 1 })} />)}
             </Card>
-            <Button kind="secondary" label={t('Unlock with Face ID')} icon="scan-outline" onPress={onUnlock} />
+            <Button kind="secondary" label={t('Unlock with Face ID')} onPress={onUnlock} />
           </>
         )}
       </View>

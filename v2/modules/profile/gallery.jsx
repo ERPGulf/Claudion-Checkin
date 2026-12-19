@@ -77,7 +77,7 @@ function Inbox({ empty, open }) {
   const groups = [
     { title: t('Today'), unread: 2, items: [
       { key: '1', icon: 'checkmark-circle-outline', tone: 'ok', unread: true, title: t('Missed punch approved'), meta: t('Attendance · 10:12 · Mon 14 Dec now shows 9 h 06 m') },
-      { key: '2', icon: 'airplane-outline', tone: 'brand', unread: true, title: t('Leave request sent'), meta: t('HR · 09:30 · 21–24 Dec, with Khalid Nasser') },
+      { key: '2', icon: 'calendar-clear-outline', tone: 'brand', unread: true, title: t('Leave request sent'), meta: t('HR · 09:30 · 21–24 Dec, with Khalid Nasser') },
     ] },
     { title: t('Yesterday'), unread: 0, items: [
       { key: '3', icon: 'log-out-outline', tone: 'neutral', title: t('Checked out 17:04'), meta: t('Attendance · Head office · sent') },

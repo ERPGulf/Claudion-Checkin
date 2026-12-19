@@ -5,7 +5,7 @@ import { RADIUS, SPACE, textStyle, useTheme } from '../../theme';
 import { useT } from '../../strings';
 import { formatClock } from '../../format';
 import PressableScale from '../../../components/common/PressableScale';
-import { Appear, Card, Icon, Status, Tile, Txt } from '../../ui';
+import { Appear, Card, Glyph, Icon, Status, Txt } from '../../ui';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -127,7 +127,8 @@ export function PlaceCard({ state, title, meta }) {
           <Txt s="bodyM">{title}</Txt>
           {meta ? <Txt s="bodyS" c="ink3">{meta}</Txt> : null}
         </View>
-        <Status label={t(label)} tone={tone} style={{ alignSelf: 'center' }} />
+        {/* Verified is already in the line under the place. */}
+        {state === 'verified' ? null : <Status label={t(label)} tone={tone} style={{ alignSelf: 'center' }} />}
       </Appear>
     </Card>
   );
@@ -160,11 +161,11 @@ export function PunchList({ items, onOpen }) {
         <Appear key={id} initial={!known.has(identity(item))}>
           <Wrap {...wrap} style={{ flexDirection: 'row', gap: SPACE.md, paddingVertical: SPACE.md, borderBottomWidth: i === items.length - 1 ? 0 : 1, borderBottomColor: c.line }}>
             <Txt s="monoM" ltr>{formatClock(at)}</Txt>
-            <Tile icon={PUNCH[kind][1]} tone="neutral" size={32} iconSize={18} />
+            <Glyph icon={PUNCH[kind][1]} />
             <View style={{ flex: 1, gap: 4 }}>
               <Txt s="bodyM">{t(PUNCH[kind][0])}</Txt>
               {meta ? <Txt s="bodyS" c="ink3">{meta}</Txt> : null}
-              <Status label={status.label} tone={status.tone} />
+              {status.quiet ? null : <Status label={status.label} tone={status.tone} />}
             </View>
           </Wrap>
         </Appear>

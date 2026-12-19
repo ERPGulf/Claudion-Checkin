@@ -48,7 +48,7 @@ export default function CompanyView({ value, onChange, error, busy, onContinue, 
           <OrLine />
         </>
       ) : null}
-      <Button kind={onContinue ? 'secondary' : 'primary'} label={t('Scan company QR code')} icon="qr-code-outline" disabled={busy} onPress={onScan} />
+      <Button kind={onContinue ? 'secondary' : 'primary'} label={t('Scan company QR code')} icon={onContinue ? undefined : 'qr-code-outline'} disabled={busy} onPress={onScan} />
       <Txt s="bodyS" c="ink3">{t('No code? Ask your HR or IT team for your company code or QR.')}</Txt>
     </Screen>
   );

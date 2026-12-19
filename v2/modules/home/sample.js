@@ -14,7 +14,7 @@ export default function sample(t) {
       subtitle: t('3 due today · 1 overdue'),
       short: t('3 due today · 1 overdue'),
       tasks: [
-        { level: 'high', title: t('Send the revised BOQ'), meta: t('Desert Rose Trading · due 13:00'), soon: true },
+        { level: 'high', title: t('Send the revised BOQ'), meta: t('Desert Rose Trading · due 13:00') },
         { level: 'medium', title: t('Approve the UAT sign-off'), meta: t('Gulf Star Foods · due 17:00') },
       ],
       overdue: { id: 'TASK-2026-00418', title: t('Overdue · Confirm HVAC supplier quote'), meta: t('Al Malqa Clinic · was due 14 Dec') },

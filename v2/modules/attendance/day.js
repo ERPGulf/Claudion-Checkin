@@ -97,7 +97,7 @@ export function weekDates(now) {
 
 /** A punch still on this phone is never described as sent. */
 export function punchStatus(syncStatus, t) {
-  if (!syncStatus || syncStatus === SYNC_STATUS.SYNCED || syncStatus === SYNC_STATUS.DUPLICATE) return { label: t('Sent'), tone: 'ok' };
+  if (!syncStatus || syncStatus === SYNC_STATUS.SYNCED || syncStatus === SYNC_STATUS.DUPLICATE) return { label: t('Sent'), tone: 'ok', quiet: true };
   if (syncStatus === SYNC_STATUS.PENDING) return { label: t('Waiting to send'), tone: 'warn' };
   if (syncStatus === SYNC_STATUS.SYNCING) return { label: t('Sending'), tone: 'accent' };
   // The server can't take it yet. Nothing is refused, and the phone keeps trying.
@@ -148,7 +148,7 @@ export function dayStatus(day, hours, t) {
   if (day.missingOut) return { label: t('No check-out'), tone: 'warn' };
   const late = lateMinutes(day, hours);
   if (late == null) return null;
-  return late ? { label: t('Late {{time}}', { time: formatDuration(late, t) }), tone: 'warn', late } : { label: t('On time'), tone: 'ok' };
+  return late ? { label: t('Late {{time}}', { time: formatDuration(late, t) }), tone: 'warn', late } : { label: t('On time'), tone: 'ok', quiet: true };
 }
 
 /** "07:58 – 17:04", "07:58 – now", or the one time there is. */

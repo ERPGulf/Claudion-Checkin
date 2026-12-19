@@ -4,7 +4,7 @@ import { Animated, ScrollView, View } from 'react-native';
 import { formatClock, formatDay } from '../../format';
 import { useT } from '../../strings';
 import { RADIUS, SPACE, useTheme } from '../../theme';
-import { Appear, Card, Icon, IconButton, ListRow, SectionHead, Tile, Txt, usePulse } from '../../ui';
+import { Appear, Card, Glyph, Icon, IconButton, ListRow, SectionHead, Txt, usePulse } from '../../ui';
 
 export function answered(date, t, language) {
   return t('Answered {{when}}', { when: `${formatDay(date, language)}${language === 'ar' ? '،' : ','} ${formatClock(date)}` });
@@ -77,10 +77,7 @@ export function Message({ message, onAsk, onUp, onDown }) {
   }
   if (message.kind === 'text') {
     return (
-      <View style={{ flexDirection: 'row', gap: SPACE.md, alignItems: 'flex-start' }}>
-        <Tile icon="sparkles-outline" size={32} iconSize={18} />
-        <Txt style={{ flex: 1 }}>{message.text}</Txt>
-      </View>
+      <Txt>{message.text}</Txt>
     );
   }
   if (message.kind === 'thinking') {
@@ -98,7 +95,7 @@ export function Message({ message, onAsk, onUp, onDown }) {
     return (
       <View style={{ gap: SPACE.lg }}>
         <Card style={{ flexDirection: 'row', gap: SPACE.md }}>
-          <Tile icon="help-circle-outline" tone="warn" size={36} />
+          <Glyph icon="help-circle-outline" tone="warn" size={22} />
           <View style={{ flex: 1, gap: 4 }}>
             <Txt s="headline">{t('I couldn’t answer that')}</Txt>
             <Txt s="bodyS" c="ink2">{t('Try naming what you mean, for example a customer, an item or a month.')}</Txt>

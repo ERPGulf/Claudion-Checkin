@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import PressableScale from '../../../components/common/PressableScale';
 import { useT } from '../../strings';
 import { SPACE, useTheme } from '../../theme';
-import { Banner, Button, Card, Header, Icon, LoadError, Result, Screen, SectionHead, Sheet, SkeletonList, Status, Tile, Txt, Reveal } from '../../ui';
+import { Banner, Button, Card, Header, Icon, LoadError, Result, Screen, SectionHead, Sheet, SkeletonList, Status, Glyph, Txt, Reveal } from '../../ui';
 
 const PAGE = 40;
 
@@ -14,7 +14,7 @@ function NotificationRow({ item, last, onPress }) {
   return (
     <>
       <PressableScale onPress={() => onPress(item.source)} scaleTo={0.99} accessibilityLabel={[item.unread && t('New'), item.title, item.meta].filter(Boolean).join(', ')} style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md, minHeight: 60, paddingHorizontal: SPACE.lg, paddingVertical: SPACE.md }}>
-        <Tile icon={item.icon} tone={item.tone} />
+        <Glyph icon={item.icon} tone={item.tone} />
         <View style={{ flex: 1, gap: 2 }}>
           <Txt s="bodyM">{item.title}</Txt>
           {item.meta ? <Txt s="bodyS" c="ink3" numberOfLines={3}>{item.meta}</Txt> : null}

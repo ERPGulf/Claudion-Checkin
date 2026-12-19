@@ -56,8 +56,8 @@ export function TaskDetailView({ task, project, people, now, sheet, noteDraft, o
         header={<Header title={t('Task')} subtitle={`${task.id} · ${project?.customer || ''}`} onBack={onBack} end={<IconButton icon="ellipsis-horizontal" label={t('Change this task')} onPress={() => onSheet('change')} />} />}
         footer={(
           <Row>
-            <Button kind="secondary" label={t('Add note')} icon="chatbubble-ellipses-outline" onPress={() => onSheet('note')} style={{ flex: 1 }} />
-            {done ? <Button kind="secondary" label={t('Reopen')} icon="refresh" onPress={() => setStatus('open')} style={{ flex: 1 }} />
+            <Button kind="secondary" label={t('Add note')} onPress={() => onSheet('note')} style={{ flex: 1 }} />
+            {done ? <Button kind="secondary" label={t('Reopen')} onPress={() => setStatus('open')} style={{ flex: 1 }} />
               : <Button label={t('Complete')} icon="checkmark" onPress={() => setStatus('completed')} style={{ flex: 1 }} />}
           </Row>
         )}
@@ -151,7 +151,7 @@ export function ProjectDetailView({ project, tasks, people, now, sheet, mileston
         <SectionHead title={t('Milestones')} count={project.milestones.length} action={t('Add')} onAction={() => onSheet('milestone')} />
         <Card flush>
           {project.milestones.length ? project.milestones.map((m, i) => (
-            <ListRow key={m.id} last={i === project.milestones.length - 1} icon="flag-outline" tone={m.done ? 'ok' : 'brand'} title={m.title} meta={milestoneMeta(m)} end={<Status label={m.done ? t('Done') : t('Open')} tone={m.done ? 'ok' : 'neutral'} />} />
+            <ListRow key={m.id} last={i === project.milestones.length - 1} icon={m.done ? 'checkmark-circle-outline' : 'flag-outline'} tone={m.done ? 'ok' : 'neutral'} title={m.title} meta={milestoneMeta(m)} />
           )) : <View style={{ padding: SPACE.lg }}><Txt c="ink2">{t('No milestones yet.')}</Txt></View>}
         </Card>
         <SectionHead title={t('Next tasks')} action={t('All tasks')} onAction={onAllTasks} />

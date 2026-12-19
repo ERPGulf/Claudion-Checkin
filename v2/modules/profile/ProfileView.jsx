@@ -3,7 +3,7 @@ import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { useT } from '../../strings';
 import { SPACE } from '../../theme';
-import { Appear, Avatar, Banner, Button, Card, DetailCard, Dialog, Header, ListRow, Screen, SectionHead, Sheet, Status, Txt, useShell } from '../../ui';
+import { Appear, Avatar, Banner, Button, Card, DetailCard, Dialog, Header, Icon, ListRow, Screen, SectionHead, Sheet, Status, Txt, useShell } from '../../ui';
 
 const LIST = { paddingVertical: SPACE.xs };
 /** A card on a sheet has no shadow. */
@@ -20,7 +20,7 @@ export function syncRow({ loading, error, waiting, attention, updated }, t) {
   if (error) return { icon: 'cloud-offline-outline', tone: 'warn', title: t('Could not read saved punches'), meta: t('Open to try again') };
   if (attention) return { icon: 'alert-circle-outline', tone: 'warn', title: t('{{count}} punches need attention', { count: attention }), meta: t('They stay on this phone. Open to see why.'), status: { label: t('Needs attention'), tone: 'warn' } };
   if (waiting) return { icon: 'cloud-upload-outline', tone: 'warn', title: t('{{count}} punches', { count: waiting }), meta: t('They stay on this phone until they are sent'), status: { label: t('Waiting to send'), tone: 'warn' } };
-  return { icon: 'cloud-done-outline', tone: 'ok', title: t('Nothing waiting to send'), meta: t('All punches sent · updated {{time}}', { time: updated }), status: { label: t('Up to date'), tone: 'ok' } };
+  return { icon: 'cloud-done-outline', tone: 'ok', title: t('Nothing waiting to send'), meta: t('All punches sent · updated {{time}}', { time: updated }) };
 }
 
 /** `apps`: [{ key, icon, name, meta, onPress }]. A missing value hides its line or row. */
@@ -92,7 +92,7 @@ export function ChoiceSheet({ visible, onClose, title, options, value, onChoose,
         <Card flush style={[LIST, FLAT]}>
           {options.map((option, i) => {
             const on = option.value === value;
-            return <ListRow key={option.value} icon={option.icon} tone={on ? 'brand' : 'neutral'} title={option.title} meta={option.meta} selected={on} chevron={false} end={on ? <Status tone="accent" label={t('Selected')} style={{ alignSelf: 'center' }} /> : null} onPress={() => onChoose(option.value)} last={i === options.length - 1} />;
+            return <ListRow key={option.value} icon={option.icon} tone={on ? 'brand' : 'neutral'} title={option.title} meta={option.meta} selected={on} chevron={false} end={on ? <Icon name="checkmark" size={20} c="accent" /> : null} onPress={() => onChoose(option.value)} last={i === options.length - 1} />;
           })}
         </Card>
       </ScrollView>

@@ -9,7 +9,7 @@ import { selectEmployeeCode } from '../../../redux/Slices/UserSlice';
 import { SAMPLE_DATA } from '../../flags';
 import { useT } from '../../strings';
 import { RADIUS, SPACE, useTheme } from '../../theme';
-import { Icon, Sheet, Tile, Txt } from '../../ui';
+import { Glyph, Icon, Sheet, Txt } from '../../ui';
 import sampleCards from './sample';
 import { attendanceCard, openRequests, useAttendanceState } from './summary';
 
@@ -32,7 +32,7 @@ export function SwitcherView({ visible, onClose, modules, onPick, current, meta 
               accessibilityState={{ selected: on }}
               style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingVertical: SPACE.sm, paddingHorizontal: on ? SPACE.md : 0, borderRadius: RADIUS.control, backgroundColor: on ? c.accentSurface : 'transparent' }}
             >
-              <Tile icon={icon} bg={on ? 'surface' : undefined} />
+              <Glyph icon={icon} tone="brand" size={22} />
               <View style={{ flex: 1, gap: 2 }}>
                 <Txt s={on ? 'headline' : 'bodyM'}>{t(name)}</Txt>
                 {meta[key] ? <Txt s="bodyS" c={key === 'twofactor' ? 'warn' : 'ink3'}>{meta[key]}</Txt> : null}

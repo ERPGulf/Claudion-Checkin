@@ -19,7 +19,7 @@ function ProjectRow({ project, tasks, now, last, onPress }) {
         <View style={{ gap: SPACE.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.sm }}>
             <Txt s="bodyM" style={{ flex: 1 }}>{project.customer}</Txt>
-            <Status label={tag.label} tone={tag.tone} />
+            {tag.quiet ? null : <Status label={tag.label} tone={tag.tone} />}
           </View>
           <Txt s="bodyS" c="ink2">{projectSub(project)}</Txt>
           <ProjectProgress project={project} />
@@ -80,7 +80,8 @@ export function ProjectsView({ projects, tasks, now, tabbed, stage = 'active', o
               <View style={{ gap: SPACE.sm }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.sm }}>
                   <Txt s="headline" style={{ flex: 1 }}>{project.customer}</Txt>
-                  <Status label={late ? tag.label : names[project.stage]} tone={late ? 'alert' : 'ok'} />
+                  {/* The list shows one stage, so only a late project gets a tag. */}
+                  {late ? <Status label={tag.label} tone="alert" /> : null}
                 </View>
                 <Txt s="bodyS" c="ink2">{projectSub(project)}</Txt>
                 <ProjectProgress project={project} stacked />
@@ -178,7 +179,7 @@ export function TasksView({ tasks, projects, people, now, tabbed, filters, onFil
   const empty = (
     <View style={{ alignItems: 'center', gap: SPACE.xl, paddingTop: 48 }}>
       <Empty card={false} icon="funnel-outline" title={t('No tasks match')} body={t('Try fewer filters. There are {{count}} open tasks in your projects.', { count: open })} />
-      <Button kind="secondary" label={t('Clear filters')} icon="close" onPress={() => { onFilters(DEFAULT_FILTERS); onSearch(''); }} />
+      <Button kind="secondary" label={t('Clear filters')} onPress={() => { onFilters(DEFAULT_FILTERS); onSearch(''); }} />
     </View>
   );
   return (

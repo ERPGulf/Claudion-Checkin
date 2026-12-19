@@ -143,15 +143,15 @@ export function ModuleHeader({ title, subtitle }) {
   );
 }
 
-/** Header of Home: avatar, greeting and name, bell. */
-export function HomeHeader({ greeting, subtitle }) {
+/** Header of Home: avatar, today's date (and shift) above the name, bell. */
+export function HomeHeader({ today, subtitle }) {
   const { t } = useT();
   const { name, initials, unread, openNotifications, openProfile } = useShell();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.gutter, paddingTop: SPACE.sm, paddingBottom: SPACE.lg }}>
       <PressableScale onPress={openProfile} accessibilityLabel={t('Profile')}><Avatar initials={initials} /></PressableScale>
       <View style={{ flex: 1, gap: 2 }}>
-        <Txt s="bodyS" c="ink3">{greeting}</Txt>
+        <Txt s="bodyS" c="ink3">{today}</Txt>
         <Txt s="title" accessibilityRole="header" numberOfLines={1}>{name}</Txt>
         {subtitle ? <Txt s="bodyS" c="ink3">{subtitle}</Txt> : null}
       </View>

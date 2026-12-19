@@ -29,7 +29,7 @@ export function RequestsView({ items, tab, onTab, loading, failed, onRetry, onNe
           <SectionHead title={group.title} />
           <Card flush>
             {group.items.map((item, i) => (
-              <ListRow key={item.id} icon={item.icon} tone={item.state.tone} title={item.title} meta={item.meta} end={<Status label={item.state.label} tone={item.state.tone} style={{ alignSelf: 'center' }} />} last={i === group.items.length - 1} onPress={() => onOpen(item)} />
+              <ListRow key={item.id} icon={item.icon} title={item.title} meta={item.meta} end={<Status label={item.state.label} tone={item.state.tone} style={{ alignSelf: 'center' }} />} last={i === group.items.length - 1} onPress={() => onOpen(item)} />
             ))}
           </Card>
         </React.Fragment>

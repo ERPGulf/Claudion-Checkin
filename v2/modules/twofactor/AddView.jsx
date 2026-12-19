@@ -27,7 +27,7 @@ export function ScanView({ onBack, onSample }) {
   const { t } = useT();
   const { c } = useTheme();
   return (
-    <Screen header={<Header title={t('Add an account')} subtitle={t('Step 1 of 3 · Scan')} onBack={onBack} />} footer={<Button kind="secondary" label={t('Choose from photos')} icon="images-outline" onPress={onSample} />}>
+    <Screen header={<Header title={t('Add an account')} subtitle={t('Step 1 of 3 · Scan')} onBack={onBack} />} footer={<Button kind="secondary" label={t('Choose from photos')} onPress={onSample} />}>
       <PressableScale onPress={onSample} accessibilityLabel={t('Scan the setup QR')} scaleTo={0.99} style={{ height: 392, borderRadius: RADIUS.hero, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 220, height: 220, alignItems: 'center', justifyContent: 'center' }}>
           <Corner top start /><Corner top /><Corner start /><Corner />

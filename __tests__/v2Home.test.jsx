@@ -28,9 +28,9 @@ import { getExpenseClaims } from '../services/api/expense.service';
 import { readAttendanceConfig } from '../services/offline/attendanceConfigCache';
 import { buildSettingsScope, normalizeFeatureSettings } from '../utils/featureSettings';
 import { translate } from '../v2/strings';
-import Home, { greetingKey } from '../v2/modules/home/Home';
+import Home from '../v2/modules/home/Home';
 import Switcher from '../v2/modules/home/Switcher';
-import { attendanceCard, hrLine, openRequests } from '../v2/modules/home/summary';
+import { attendanceCard, hrLine, openRequests, todayLine } from '../v2/modules/home/summary';
 /* eslint-enable import/first */
 
 const t = (key, options) => translate(key, options, 'en');
@@ -102,7 +102,12 @@ test('summary text', () => {
   }, t, 'en');
   expect(requests.map(({ title, meta }) => [title, meta])).toEqual([['Expense · Taxi', '86 · 12 Dec']]);
   expect(hrLine([], t)).toBe('No requests in progress');
-  expect([9, 12, 17].map(greetingKey)).toEqual(['Good morning', 'Good afternoon', 'Good evening']);
+  // Above the name: the day, and the shift when the server sends one. Never a greeting.
+  const day = new Date(2026, 11, 15, 10, 41).getTime();
+  const withShift = todayLine(day, { from: '08:00', to: '17:00' }, t, 'en');
+  expect(withShift.replace(/\u00A0/g, ' ')).toBe('Tue 15 Dec · shift 08:00 – 17:00');
+  expect(withShift.split(' · ')[1]).not.toMatch(/ /); // wraps at the dot, never inside the shift
+  expect(todayLine(day, null, t, 'en')).toBe('Tue 15 Dec');
 });
 
 test('Home buttons open the exact screen', () => {
@@ -114,7 +119,7 @@ test('Home buttons open the exact screen', () => {
   const go = jest.fn();
   const screen = render(
     <SafeAreaProvider initialMetrics={METRICS}>
-      <HomeView greeting="Hi" modules={PEOPLE.khalid.modules} go={go} cards={{ ...sampleCards(t), attendance: attendanceCard({}, t, 'en'), hr: { rows: [] } }} />
+      <HomeView today="Tue 15 Dec" modules={PEOPLE.khalid.modules} go={go} cards={{ ...sampleCards(t), attendance: attendanceCard({}, t, 'en'), hr: { rows: [] } }} />
     </SafeAreaProvider>,
   );
   // Approving needs a hold (v2TwoFactor tests the timing): a tap does nothing; a screen reader's activate approves.

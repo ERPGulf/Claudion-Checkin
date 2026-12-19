@@ -40,7 +40,7 @@ const days = (item, t) => (Number(item.total_leave_days) > 0 ? t('{{count}} days
 
 const KINDS = {
   leave: {
-    icon: 'airplane-outline',
+    icon: 'calendar-clear-outline',
     sent: (item) => item.posting_date,
     title: (item, t) => leaveTypeLabel(item.leave_type, t) || t('Leave'),
     meta: (item, t, language) => line(item.from_date === item.to_date ? formatDay(item.from_date, language, { weekday: true }) : formatRange(item.from_date, item.to_date, language), days(item, t)),
@@ -124,7 +124,7 @@ export function describeDetail(row, t, language, baseUrl) {
 
 /** What a person can ask HR for (E2). `route` carries the server switch. */
 export const NEW_REQUESTS = [
-  { route: 'Leave request', title: 'Leave', hint: 'Annual, sick, remote and more', icon: 'airplane-outline' },
+  { route: 'Leave request', title: 'Leave', hint: 'Annual, sick, remote and more', icon: 'calendar-clear-outline' },
   { route: 'Expense claim', title: 'Expense claim', hint: 'Get money back for work costs', icon: 'receipt-outline' },
   { route: 'Loan application', title: 'Loan', hint: 'Ask for a company loan', icon: 'cash-outline' },
   { route: 'Complaints', title: 'Complaint', hint: 'Tell HR about a problem', icon: 'chatbubble-ellipses-outline' },

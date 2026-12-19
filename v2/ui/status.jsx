@@ -27,28 +27,24 @@ export function Status({ label, tone = 'neutral', onTeal, style }) {
   );
 }
 
-const LEVELS = { urgent: ['P1', 'Urgent', 'alert', 'onAccent', 'alert'], high: ['P2', 'High', 'warn', 'onAccent', 'warn'], medium: ['P3', 'Medium', 'accent', 'onAccent', 'ink2'], low: ['P4', 'Low', 'sunken', 'ink2', 'ink2'] };
+// The P-code carries the colour; the word beside it stays grey, so a row says its priority once.
+const LEVELS = { urgent: ['P1', 'Urgent', 'alert', 'onAccent'], high: ['P2', 'High', 'warn', 'onAccent'], medium: ['P3', 'Medium', 'accent', 'onAccent'], low: ['P4', 'Low', 'sunken', 'ink2'] };
 
 export function Priority({ level = 'medium' }) {
   const { c } = useTheme();
   const { t } = useT();
-  const [code, label, bg, fg, ink] = LEVELS[level] || LEVELS.medium;
+  const [code, label, bg, fg] = LEVELS[level] || LEVELS.medium;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessible accessibilityLabel={t(label)}>
       <View style={{ paddingHorizontal: 4, paddingVertical: 2, borderRadius: 4, backgroundColor: c[bg] }}><Txt s="mono" c={fg} ltr>{code}</Txt></View>
-      <Txt s="label" c={ink}>{t(label)}</Txt>
+      <Txt s="label" c="ink2">{t(label)}</Txt>
     </View>
   );
 }
 
-/** Small number beside a heading. */
+/** Small number beside a heading: quiet text, not a pill. */
 export function Count({ value, tone }) {
-  const { c } = useTheme();
-  return (
-    <View style={{ paddingHorizontal: SPACE.sm, paddingVertical: 2, borderRadius: RADIUS.badge, backgroundColor: c[tone === 'accent' ? 'accentTint' : 'sunken'] }}>
-      <Txt s="caption" c={tone === 'accent' ? 'accent' : 'ink2'}>{value}</Txt>
-    </View>
-  );
+  return <Txt s="caption" c={tone === 'accent' ? 'accent' : 'ink3'}>{value}</Txt>;
 }
 
 const BANNERS = { offline: ['sunken', 'ink2', 'cloud-offline-outline'], info: ['accentSurface', 'accent', 'information-circle-outline'], warn: ['warnTint', 'warn', 'warning-outline'], alert: ['alertTint', 'alert', 'alert-circle-outline'] };

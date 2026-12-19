@@ -97,14 +97,14 @@ export default function TodayView(props) {
           </View>
           <View style={{ gap: 14 }}>
             <Punch onTeal state={PUNCH_STATE[state]} title={title} subtitle={subtitle} icon={state === 'checkIn' ? 'finger-print-outline' : undefined} onPress={finished ? undefined : onPunch} />
-            {breakButton && state === 'onShift' ? <Appear initial={painted}><Button kind="hero" size="M" icon="cafe-outline" label={breakButton.allowed ? t('Start break') : t('Break not allowed')} disabled={!breakButton.allowed} loading={breakButton.loading} onPress={onBreakPress} /></Appear> : null}
+            {breakButton && state === 'onShift' ? <Appear initial={painted}><Button kind="hero" size="M" label={breakButton.allowed ? t('Start break') : t('Break not allowed')} disabled={!breakButton.allowed} loading={breakButton.loading} onPress={onBreakPress} /></Appear> : null}
           </View>
         </View>
       </Card>
 
       {notice ? <Banner tone="alert" body={notice} /> : null}
-      {finished ? <Appear initial={painted}><Button kind="secondary" icon="log-in-outline" label={t('Check in again')} onPress={onAgain} /></Appear> : null}
-      {state === 'offline' && !queued && !autoOffline ? <Button kind="secondary" icon="refresh-outline" label={t('Try again')} onPress={onRecheck} /> : null}
+      {finished ? <Appear initial={painted}><Button kind="secondary" label={t('Check in again')} onPress={onAgain} /></Appear> : null}
+      {state === 'offline' && !queued && !autoOffline ? <Button kind="secondary" label={t('Try again')} onPress={onRecheck} /> : null}
 
       {state === 'locationOff' ? (
         <>

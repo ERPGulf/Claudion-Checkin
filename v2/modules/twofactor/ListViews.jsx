@@ -5,7 +5,7 @@ import { formatClock, formatDay } from '../../format';
 import { useT } from '../../strings';
 import { SPACE, useTheme } from '../../theme';
 import { Banner, Button, Card, DetailCard, Header, LinkButton, ListRow, Screen, SectionHead, Sheet, Status, Txt } from '../../ui';
-import { DeviceTile, dayAndTime, deviceStatus, lastUsed } from './parts';
+import { dayAndTime, deviceIcon, deviceStatus, lastUsed } from './parts';
 import { TODAY } from './sample';
 
 /** F10. `open` is the device whose sheet is showing. */
@@ -16,7 +16,7 @@ export function DevicesView({ devices, open, onOpen, onClose, onRemove, onBack }
       <Screen header={<Header title={t('Trusted devices')} subtitle={t('{{count}} devices can skip the sign-in question', { count: devices.length })} onBack={onBack} />}>
         <Card flush>
           {devices.map((d, i) => (
-            <ListRow key={d.id} leading={<DeviceTile device={d} />} title={d.name} meta={d.usage ? t(d.usage) : lastUsed(d.lastUsed, t, language)} end={deviceStatus(d, t)} chevron={d.status !== 'this'} onPress={d.status === 'this' ? undefined : () => onOpen(d.id)} last={i === devices.length - 1} />
+            <ListRow key={d.id} {...deviceIcon(d)} title={d.name} meta={d.usage ? t(d.usage) : lastUsed(d.lastUsed, t, language)} end={deviceStatus(d, t)} chevron={d.status !== 'this'} onPress={d.status === 'this' ? undefined : () => onOpen(d.id)} last={i === devices.length - 1} />
           ))}
         </Card>
       </Screen>
@@ -51,7 +51,7 @@ export function HistoryView({ items, onBack }) {
     return item.time ? dayAndTime(item.at, language) : formatDay(item.at, language);
   };
   const row = (item, last) => (
-    <ListRow key={item.id} icon={item.icon} tone={RESULTS[item.result][1]} title={item.device} meta={`${item.place} · ${when(item)}`} end={<Status label={t(RESULTS[item.result][0])} tone={RESULTS[item.result][1]} />} chevron={false} last={last} />
+    <ListRow key={item.id} icon={item.icon} title={item.device} meta={`${item.place} · ${when(item)}`} end={<Status label={t(RESULTS[item.result][0])} tone={RESULTS[item.result][1]} />} chevron={false} last={last} />
   );
   const today = items.filter((i) => i.at.slice(0, 10) === TODAY);
   const earlier = items.filter((i) => i.at.slice(0, 10) !== TODAY);

@@ -34,7 +34,16 @@ const TONES = {
   action: ['action', 'onAction'],
 };
 
-/** The rounded square that carries a leading icon. */
+/**
+ * Leading icon of a row or card head: no box, the tone's colour, one 24 pt column so
+ * every label starts on the same line. Brand and accent tones draw in the accent.
+ */
+export function Glyph({ icon, tone = 'neutral', size = 20 }) {
+  const ink = tone === 'action' ? 'accent' : (TONES[tone] || TONES.neutral)[1];
+  return <View style={{ width: 24, alignItems: 'center' }}><Icon name={icon} size={size} c={ink} /></View>;
+}
+
+/** The rounded square that carries a picture-sized icon: intros, results, empty states, approval steps. */
 export function Tile({ icon, tone = 'brand', size = 36, iconSize, bg, fg }) {
   const { c } = useTheme();
   const [fill, ink] = TONES[tone] || TONES.brand;

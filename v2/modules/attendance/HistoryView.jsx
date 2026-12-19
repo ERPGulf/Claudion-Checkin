@@ -93,7 +93,7 @@ function DayRow({ day, now, hours, range, today, last, onPress }) {
         </View>
         <View style={{ alignItems: 'flex-end', gap: 6, flexShrink: 1 }}>
           {worked ? <Txt s="label">{worked}</Txt> : null}
-          {status ? <Status label={status.label} tone={status.tone} style={{ alignSelf: 'flex-end' }} /> : null}
+          {status && !status.quiet ? <Status label={status.label} tone={status.tone} style={{ alignSelf: 'flex-end' }} /> : null}
         </View>
       </PressableScale>
       {last ? null : <View style={{ height: 1, marginStart: 64, backgroundColor: c.line }} />}
@@ -155,7 +155,7 @@ export default function HistoryView({
     return (
       <Screen {...page}>
         <Result tone="warn" icon="warning-outline" title={t('Couldn’t load your history')} body={t('Check your connection, then try again. Punches saved on this phone are safe.')} />
-        <Button kind="secondary" icon="refresh-outline" label={t('Try again')} onPress={onRetry} />
+        <Button kind="secondary" label={t('Try again')} onPress={onRetry} />
       </Screen>
     );
   }

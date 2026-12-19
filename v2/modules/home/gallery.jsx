@@ -4,11 +4,12 @@ import { useT } from '../../strings';
 import { Card, ModuleHeader, Screen, Status } from '../../ui';
 import HomeView from './HomeView';
 import sampleCards from './sample';
-import { attendanceCard, hrLine, openRequests } from './summary';
+import { attendanceCard, hrLine, openRequests, todayLine } from './summary';
 import { SwitcherView } from './Switcher';
 
 const noop = () => {};
 const NOW = new Date(2026, 11, 15, 10, 41).getTime();
+const SHIFT = { from: '08:00', to: '17:00' };
 const ON_SHIFT = { checkin: true, checkinTime: new Date(2026, 11, 15, 8, 14).getTime(), now: NOW };
 
 const useRequests = () => {
@@ -24,11 +25,11 @@ function Office() {
   const requests = useRequests();
   return (
     <HomeView
-      greeting={t('Good morning')}
+      today={todayLine(NOW, SHIFT, t, language)}
       modules={PEOPLE.sara.modules}
       go={noop}
       cards={{
-        attendance: attendanceCard({ place: t('Head office'), photo: true, shift: { from: '08:00', to: '17:00' }, now: NOW }, t, language),
+        attendance: attendanceCard({ place: t('Head office'), photo: true, now: NOW }, t, language),
         hr: { subtitle: hrLine(requests, t), rows: requests, notice: sampleCards(t).notice, canLeave: true, canExpense: true },
       }}
     />
@@ -39,7 +40,7 @@ function Manager() {
   const { t, language } = useT();
   return (
     <HomeView
-      greeting={t('Good morning')}
+      today={todayLine(NOW, SHIFT, t, language)}
       modules={PEOPLE.khalid.modules}
       go={noop}
       cards={{

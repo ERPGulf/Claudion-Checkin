@@ -14,7 +14,7 @@ export function RequestCard({ rows, onOpen }) {
   return (
     <Card flush>
       {rows.map((row, i) => (
-        <ListRow key={row.id} icon={row.icon} tone={row.state.tone} title={row.title} meta={row.meta} end={<Status label={row.state.label} tone={row.state.tone} style={{ alignSelf: 'center' }} />} last={i === rows.length - 1} onPress={() => onOpen(row)} />
+        <ListRow key={row.id} icon={row.icon} title={row.title} meta={row.meta} end={<Status label={row.state.label} tone={row.state.tone} style={{ alignSelf: 'center' }} />} last={i === rows.length - 1} onPress={() => onOpen(row)} />
       ))}
     </Card>
   );

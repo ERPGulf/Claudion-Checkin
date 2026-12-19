@@ -35,7 +35,7 @@ function stateOf(countdown, untilExpiry, t) {
   const days = countdown ?? untilExpiry;
   if (days == null) return null;
   if (countdown != null ? days <= 0 : days < 0) return { tone: 'alert', label: t('Expired') };
-  return days <= EXPIRY_WARNING_DAYS ? { tone: 'warn', label: t('Renew soon'), days } : { tone: 'ok', label: t('Valid') };
+  return days <= EXPIRY_WARNING_DAYS ? { tone: 'warn', label: t('Renew soon'), days } : { tone: 'ok', label: t('Valid'), quiet: true };
 }
 
 /**

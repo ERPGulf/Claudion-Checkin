@@ -4,7 +4,7 @@ import { formatClock, formatDay, toDate } from '../../format';
 /** What the server's `type` means here: area name, picture, and the screen that lists such records. */
 const TYPES = {
   attendance: { area: 'Attendance', icon: 'time-outline', tone: 'brand', route: 'Attendance history', action: 'See attendance history' },
-  leave: { area: 'HR', icon: 'airplane-outline', tone: 'brand', route: 'Leave request', action: 'See your leave requests' },
+  leave: { area: 'HR', icon: 'calendar-clear-outline', tone: 'brand', route: 'Leave request', action: 'See your leave requests' },
   expense: { area: 'HR', icon: 'receipt-outline', tone: 'brand', route: 'Expense claim', action: 'See your expenses' },
   salary: { area: 'HR', icon: 'cash-outline', tone: 'neutral' },
   meeting: { icon: 'people-outline', tone: 'neutral' },

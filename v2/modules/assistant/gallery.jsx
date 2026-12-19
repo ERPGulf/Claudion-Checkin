@@ -7,8 +7,8 @@ import { SUGGESTIONS, useAssistant } from './data';
 
 const noop = () => {};
 const TABS = [
-  { name: 'Ask', label: 'Ask', icon: 'sparkles-outline' },
-  { name: 'Conversations', label: 'Conversations', icon: 'chatbubble-ellipses-outline' },
+  { name: 'Ask', label: 'Ask', icon: 'chatbubble-outline' },
+  { name: 'Conversations', label: 'Conversations', icon: 'time-outline' },
 ];
 const at = new Date(new Date().setHours(14, 31, 0, 0));
 const user = (text) => ({ id: 'u', role: 'user', text });

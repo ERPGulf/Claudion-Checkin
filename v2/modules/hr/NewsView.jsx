@@ -84,7 +84,7 @@ function Amounts({ rows }) {
 export function PayslipView({ title, paid, net, earnings, deductions, onDownload, onBack }) {
   const { t } = useT();
   return (
-    <Screen header={<Header title={title} subtitle={paid} onBack={onBack} />} footer={<Button kind="secondary" label={t('Download PDF')} icon="download-outline" onPress={onDownload} />}>
+    <Screen header={<Header title={title} subtitle={paid} onBack={onBack} />} footer={<Button kind="secondary" label={t('Download PDF')} onPress={onDownload} />}>
       <Net label={t('Net pay')} amount={net} />
       <SectionHead title={t('Earnings')} />
       <Amounts rows={earnings} />

@@ -9,7 +9,7 @@ import { EASE_OUT } from './motion';
 import Txt from './Txt';
 
 const KINDS = {
-  primary: { bg: 'action', fg: 'onAction', glow: true },
+  primary: { bg: 'action', fg: 'onAction', raised: true },
   dark: { bg: 'brand', fg: 'onDark' },
   secondary: { bg: 'surface', fg: 'ink', line: 'lineStrong' },
   tertiary: { fg: 'accent' },
@@ -49,7 +49,7 @@ function frame(c, kind, size, off, spread) {
     justifyContent: spread ? 'space-between' : 'center', gap: 10,
     backgroundColor: off && k.bg && kind !== 'secondary' ? c.sunken : k.bg ? c[k.bg] : 'transparent',
     borderWidth: k.line ? 1 : 0, borderColor: k.line ? c[k.line] : 'transparent',
-  }, k.glow && !off ? shadow(c, 'glow') : null];
+  }, k.raised && !off ? shadow(c, 'raised') : null];
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);

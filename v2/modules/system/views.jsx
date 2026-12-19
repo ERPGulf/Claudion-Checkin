@@ -15,8 +15,8 @@ const INSET = SPACE.gutter + SPACE.lg;
 export const OFFLINE_RULE = 'Checking in yourself needs a connection. Automatic punches are saved and sent later.';
 
 /** X1. Home before its first data. */
-export function LoadingView({ greeting }) {
-  return <Screen header={<HomeHeader greeting={greeting} />}><SkeletonList rows={3} /><SkeletonList rows={3} /></Screen>;
+export function LoadingView({ today }) {
+  return <Screen header={<HomeHeader today={today} />}><SkeletonList rows={3} /><SkeletonList rows={3} /></Screen>;
 }
 
 /** X2, inside a page: `updated` is when the data on the page was loaded. */
@@ -63,7 +63,7 @@ export function UpdateNeededView({ company, onUpdate }) {
 export function ModuleOffView({ name, onBack, onHome }) {
   const { t } = useT();
   return (
-    <Screen header={<Header title={t(name)} onBack={onBack} />} footer={<Button kind="secondary" label={t('Back to Home')} icon="home-outline" onPress={onHome} />} contentStyle={{ paddingHorizontal: INSET }}>
+    <Screen header={<Header title={t(name)} onBack={onBack} />} footer={<Button kind="secondary" label={t('Back to Home')} onPress={onHome} />} contentStyle={{ paddingHorizontal: INSET }}>
       <Result icon="lock-closed-outline" tone="neutral" title={t('{{name}} isn’t turned on for you', { name: t(name) })} body={t('Your company chooses which apps you can use. Ask your HR or IT team if you need it.')} />
     </Screen>
   );

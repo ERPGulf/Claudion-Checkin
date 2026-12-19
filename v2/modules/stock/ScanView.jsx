@@ -30,7 +30,7 @@ export function Viewfinder({ camera, children }) {
 /** K1, K3, K5 and K12. `camera` is the live view; the gallery passes none. */
 export default function ScanView({ title, subtitle, camera, denied, saved, notFound, shelfMode, onBack, onType, onSettings, onScanAgain, onEdit, onCloseSheet }) {
   const { t } = useT();
-  const type = <Button kind="secondary" icon={shelfMode ? 'file-tray-outline' : 'create-outline'} label={shelfMode ? t('Pick a shelf') : t('Type the barcode')} onPress={onType} />;
+  const type = <Button kind="secondary" label={shelfMode ? t('Pick a shelf') : t('Type the barcode')} onPress={onType} />;
   return (
     <>
       <Screen

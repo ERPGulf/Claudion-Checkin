@@ -1,5 +1,5 @@
 export { default as Txt } from './Txt';
-export { default as Icon, Tile } from './Icon';
+export { default as Icon, Glyph, Tile } from './Icon';
 export { default as Punch } from './Punch';
 export * from './buttons';
 export * from './status';

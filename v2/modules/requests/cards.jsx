@@ -5,7 +5,7 @@ import PressableScale from '../../../components/common/PressableScale';
 import { formatClock } from '../../format';
 import { useT } from '../../strings';
 import { SPACE } from '../../theme';
-import { Banner, Button, Card, Status, Tile, Txt } from '../../ui';
+import { Banner, Button, Card, Glyph, Status, Txt } from '../../ui';
 import { describePunch, isCheckOut, punchClock } from './punches';
 
 /**
@@ -53,7 +53,8 @@ export function AutoView({ state = 'active', body, onPress, onAllow, busy }) {
         {...(onPress ? { onPress, scaleTo: 0.99, accessibilityLabel: [t('Automatic attendance'), t(look.label), text].join(', ') } : null)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md, paddingHorizontal: SPACE.lg, paddingVertical: 14 }}
       >
-        <Tile size={40} icon={look.tone === 'warn' ? 'location-outline' : 'navigate-outline'} tone={look.tone} />
+        {/* With a pill at the end the pill says the state; the icon stays neutral. */}
+        <Glyph size={22} icon={look.tone === 'warn' ? 'location-outline' : 'navigate-outline'} tone={onAllow ? look.tone : 'neutral'} />
         <View style={{ flex: 1, gap: 2 }}>
           <Txt s="label">{t('Automatic attendance')}</Txt>
           <Txt s="bodyS" c="ink2">{text}</Txt>

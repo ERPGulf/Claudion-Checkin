@@ -8,8 +8,8 @@ import { Appear, Banner, Button, CheckRow, SelectField, Sheet, TextField, Txt } 
 import { ChoiceSheet, FileSlot, FormScreen, Pair } from './parts';
 import { calendarDays, fieldDay, longDay, leaveTypeLabel } from './words';
 
-// leaveTypeIcon knows English names only, and the design shows a plane for annual leave.
-const ICONS = [[/annual|سنوي/i, 'airplane-outline'], [/عارض/, 'cafe-outline'], [/مرض/, 'medkit-outline'], [/بدون راتب/, 'wallet-outline']];
+// leaveTypeIcon knows English names only, and annual leave shows a calendar, as in HR's request list.
+const ICONS = [[/annual|سنوي/i, 'calendar-clear-outline'], [/عارض/, 'cafe-outline'], [/مرض/, 'medkit-outline'], [/بدون راتب/, 'wallet-outline']];
 const typeIcon = (type) => ICONS.find(([pattern]) => pattern.test(type))?.[1] || leaveTypeIcon(type);
 
 /** E5, E6, E7. `from` and `to` stay empty until the person picks a date. */

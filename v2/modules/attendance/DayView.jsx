@@ -29,7 +29,7 @@ export default function DayView({ date, day, loading, status, place, punches = [
               <Txt s="caption" c="ink2">{t('Worked')}</Txt>
               <Txt s="numL">{day.minutes ? formatDuration(day.minutes, t) : '—'}</Txt>
             </View>
-            {status ? <Status label={status.label} tone={status.tone} style={{ alignSelf: 'center' }} /> : null}
+            {status && !status.quiet ? <Status label={status.label} tone={status.tone} style={{ alignSelf: 'center' }} /> : null}
           </View>
           <View style={{ height: 1, backgroundColor: c.line }} />
           <Row gap={SPACE.md} style={{ alignItems: 'flex-start' }}>
@@ -41,7 +41,7 @@ export default function DayView({ date, day, loading, status, place, punches = [
         <SectionHead title={t('Punches')} count={punches.length} />
         <PunchList items={punches} onOpen={onOpenPunch} />
         {verified ? <PlaceCard state="verified" title={t('All punches inside {{place}}', { place })} meta={t('{{done}} of {{all}} verified', { done: verified, all: punches.length })} /> : null}
-        {onCorrect ? <Button kind="secondary" icon="create-outline" label={t('Request a correction')} onPress={onCorrect} /> : null}
+        {onCorrect ? <Button kind="secondary" label={t('Request a correction')} onPress={onCorrect} /> : null}
       </Appear>
     </Screen>
   );

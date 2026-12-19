@@ -4,7 +4,7 @@ import { Animated, TextInput, View } from 'react-native';
 import PressableScale from '../../components/common/PressableScale';
 import { RADIUS, SIZE, SPACE, shadow, textStyle, useTheme } from '../theme';
 import { useT } from '../strings';
-import Icon, { Tile } from './Icon';
+import Icon, { Glyph } from './Icon';
 import { IconButton } from './buttons';
 import { Appear, EASE_IN_OUT, EASE_OUT, tick } from './motion';
 import Txt from './Txt';
@@ -256,7 +256,7 @@ export function AttachField({ label, title, hint, file, onPress, onRemove, error
   return (
     <Field label={label} error={error}>
       <PressableScale onPress={onPress} scaleTo={0.99} accessibilityLabel={file ? file.name : title || t('Add a photo or file')} style={{ flexDirection: 'row', alignItems: 'center', gap: SPACE.md, padding: SPACE.md, minHeight: 64, borderRadius: RADIUS.control, borderWidth: 1, borderStyle: file ? 'solid' : 'dashed', borderColor: error ? c.alert : c.lineStrong, backgroundColor: file ? c.surface : 'transparent' }}>
-        <Tile icon={file ? 'document-text-outline' : 'attach-outline'} tone={file ? 'neutral' : 'brand'} size={40} iconSize={22} />
+        <Glyph icon={file ? 'document-text-outline' : 'attach-outline'} tone={file ? 'neutral' : 'brand'} size={22} />
         <View style={{ flex: 1, gap: 2 }}>
           <Txt s="bodyM" numberOfLines={1}>{file ? file.name : title || t('Add a photo or file')}</Txt>
           <Txt s="bodyS" c="ink3">{file ? file.meta : hint || t('Optional · JPG, PNG or PDF')}</Txt>

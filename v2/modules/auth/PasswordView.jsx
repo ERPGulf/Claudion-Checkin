@@ -44,7 +44,7 @@ export default function PasswordView({ company, name, code, number, value, onCha
         onSubmitEditing={onSubmit}
       />
       <Button label={submitLabel || t('Sign in')} icon="arrow-forward" loading={busy} disabled={!canSubmit} onPress={onSubmit} />
-      {onCode ? <Button kind="secondary" label={t('Get a one-time code instead')} icon="chatbubble-ellipses-outline" disabled={busy} onPress={onCode} /> : null}
+      {onCode ? <Button kind="secondary" label={t('Get a one-time code instead')} disabled={busy} onPress={onCode} /> : null}
       {onForgot ? <Button kind="tertiary" size="M" label={t('Forgot password?')} disabled={busy} onPress={onForgot} /> : null}
       {onCreate ? <Button kind="tertiary" size="M" label={t('Create a password')} disabled={busy} onPress={onCreate} /> : null}
       {onOther ? <Button kind="tertiary" size="M" label={first ? t('Not {{name}}? Use another account', { name: first }) : t('Use another account')} disabled={busy} onPress={onOther} /> : null}

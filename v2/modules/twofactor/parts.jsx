@@ -7,7 +7,7 @@ import useReducedMotion from '../../../hooks/useReducedMotion';
 import { formatClock, formatDay, toDate } from '../../format';
 import { useT } from '../../strings';
 import { RADIUS, SPACE, useTheme } from '../../theme';
-import { Button, Card, HoldButton, Icon, Row, Status, Tile, Txt, useEnter } from '../../ui';
+import { Button, Card, Glyph, HoldButton, Icon, Row, Status, Txt, useEnter } from '../../ui';
 import { TODAY } from './sample';
 
 const DOTS = 24;
@@ -140,13 +140,15 @@ export function whenText(at, t, language) {
   return differenceInCalendarDays(toDate(TODAY), toDate(at)) === 0 ? t('Today, {{time}}', { time: formatClock(at) }) : dayAndTime(at, language);
 }
 
+/** A trusted device needs no pill; this phone is named in quiet text; an unused one is flagged. */
 export function deviceStatus(device, t, long) {
-  if (device.status === 'this') return <Status label={t('This device')} tone="accent" />;
-  if (device.status === 'verified') return <Status label={t('Verified')} tone="ok" />;
+  if (device.status === 'this') return <Txt s="caption" c="accent">{t('This device')}</Txt>;
+  if (device.status === 'verified') return null;
   return <Status label={long ? t('Not used for {{count}} days', { count: device.days }) : t('{{count}} days ago', { count: device.days })} tone="warn" />;
 }
 
-export const DeviceTile = ({ device }) => <Tile icon={device.kind === 'phone' ? 'phone-portrait-outline' : 'desktop-outline'} tone={device.status === 'this' ? 'brand' : 'neutral'} />;
+/** Row icon and tone of a device: this phone in the accent. */
+export const deviceIcon = (device) => ({ icon: device.kind === 'phone' ? 'phone-portrait-outline' : 'desktop-outline', tone: device.status === 'this' ? 'brand' : 'neutral' });
 
 /** Facts first, then the question and the two answers. `busy` stops a second tap. */
 export function ApprovalCard({ request, onApprove, onDeny, busy, note }) {
@@ -156,7 +158,7 @@ export function ApprovalCard({ request, onApprove, onDeny, busy, note }) {
   return (
     <Card style={{ gap: SPACE.md }}>
       <Row gap={SPACE.md}>
-        <Tile icon="shield-checkmark-outline" tone="brand" size={44} />
+        <Glyph icon="shield-checkmark-outline" tone="warn" size={22} />
         <View style={{ flex: 1, gap: 2 }}>
           <Txt s="headline" accessibilityRole="header">{t('Is this you signing in?')}</Txt>
           <Txt s="bodyS" c="ink3">{request.account}</Txt>
@@ -172,7 +174,7 @@ export function ApprovalCard({ request, onApprove, onDeny, busy, note }) {
       </View>
       <Txt s="bodyS" c="ink2">{t('Only approve if you are signing in right now. Deny if not, and we will tell your admin.')}</Txt>
       <Row>
-        <Button kind="secondary" label={t('Deny')} icon="close" onPress={onDeny} disabled={busy} style={{ flex: 1 }} />
+        <Button kind="secondary" label={t('Deny')} onPress={onDeny} disabled={busy} style={{ flex: 1 }} />
         <HoldButton label={t('Hold to approve')} action={t('Approve')} onConfirm={onApprove} disabled={busy} style={{ flex: 1 }} />
       </Row>
     </Card>

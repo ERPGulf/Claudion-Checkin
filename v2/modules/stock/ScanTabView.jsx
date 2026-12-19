@@ -16,7 +16,7 @@ export default function ScanTabView({ stock, entries, offline, updated, onScan, 
       {offline ? (
         <>
           <Banner tone="offline" title={t('You’re offline')} body={t('Counting needs a connection, so two people don’t overwrite each other.')} />
-          <Button kind="secondary" icon="refresh" label={t('Try again')} onPress={onRetry} />
+          <Button kind="secondary" label={t('Try again')} onPress={onRetry} />
         </>
       ) : (
         <>

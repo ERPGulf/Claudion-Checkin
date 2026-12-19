@@ -35,7 +35,7 @@ export function useWords() {
   const projectTag = (project, tasks, now) => {
     const late = overdueCount(project, tasks, now);
     if (late) return { label: t('{{count}} overdue', { count: late }), tone: 'alert' };
-    return project.health === 'at_risk' ? { label: t('At risk'), tone: 'warn' } : { label: t('On track'), tone: 'ok' };
+    return project.health === 'at_risk' ? { label: t('At risk'), tone: 'warn' } : { label: t('On track'), tone: 'ok', quiet: true };
   };
   const projectSub = (project) => (project.due
     ? t('{{title}} · {{kind}} {{day}}', { title: project.title, kind: project.dueKind === 'handover' ? t('handover') : t('go-live'), day: day(project.due) })
@@ -59,7 +59,7 @@ export function TaskCard({ task, project, people, now, onPress }) {
             <Priority level={task.priority} />
             <Txt s="mono" c="ink2" ltr style={{ flexShrink: 1 }} numberOfLines={1}>{task.id}</Txt>
             <View style={{ flex: 1 }} />
-            <Status label={status.label} tone={status.tone} />
+            {late || task.status === 'open' ? null : <Status label={status.label} tone={status.tone} />}
           </View>
           <Txt s="headline">{task.title}</Txt>
           {project ? (
