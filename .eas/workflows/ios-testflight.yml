@@ -1,0 +1,23 @@
+# Builds the iOS app from this branch and uploads it to App Store Connect,
+# where it shows up in TestFlight. Runs on every push to the branch below.
+name: iOS TestFlight build
+
+on:
+  push:
+    branches: ['testflight/claudion-2.0']
+
+jobs:
+  build_ios:
+    name: Build iOS (production profile)
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  submit_ios:
+    name: Upload to App Store Connect
+    needs: [build_ios]
+    type: submit
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: production
