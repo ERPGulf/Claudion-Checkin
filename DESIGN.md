@@ -10,6 +10,10 @@ Everything here describes code that already exists. When this file and the code
 disagree, the code wins; [constants/theme.js](constants/theme.js) and the
 docblocks in [components/common/](components/common/) are the source of truth.
 
+**Scope:** this file covers the 1.x interface. The 2.0 interface in `v2/`, which builds use while
+`V2_UI` in [v2/flags.js](v2/flags.js) is true, has its own kit (`v2/ui`, `v2/theme`) and rules:
+read [docs/claudion-2/GUIDE.md](docs/claudion-2/GUIDE.md), whose rule 14 sets its visual direction.
+
 ---
 
 ## 1. Hard rules

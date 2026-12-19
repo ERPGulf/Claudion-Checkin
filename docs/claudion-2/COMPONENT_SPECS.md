@@ -2,6 +2,8 @@
 
 Exported from Figma (file g9Ziikz2ja6xBdoqiGB5VM, page "Swiss Utility"). Read only the components you need.
 
+Since 19 Dec 2026 the code is ahead of this export on the visual polish in `GUIDE.md` rule 14. Until Figma is updated, ignore here: `e:Glow` (primary buttons and Check in use Raised), the 36–44 px tiles behind row and card-head icons (a bare 20–22 px icon now), weight 700 titles (600 now) and "Good morning" (the date and shift now).
+
 How to read a line: `Name WxH f:<fill> s:<stroke>/<width> r<radius> H|V g<gap> p<top,right,bottom,left> e:<shadow> {children}`.
 `T "text" <text style> <colour>` is text, `I` is an instance (an icon when 28 px or smaller). Names such as `ink-2` are theme tokens.
 

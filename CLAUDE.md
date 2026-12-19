@@ -48,7 +48,7 @@ npm run eas:update:production -- --message "..."
 **App structure**
 - Redux persists the entire root reducer. `selectIsLoggedIn` swaps `AuthNavigator` ↔ `AppNavigator`; sign-in never navigates into the app itself.
 - Navigation from outside React (FCM handlers, interceptors) goes through `navigateSafely` in `navigation/rootNavigation.js`. Route names contain spaces (`"Attendance action"`, `"mobile login"`); match them exactly.
-- Styling: NativeWind `className`, tokens from `constants/theme.js`, palette from `useAppTheme()`. Read [DESIGN.md](DESIGN.md) before building or restyling a screen.
+- Styling: NativeWind `className`, tokens from `constants/theme.js`, palette from `useAppTheme()`. Read [DESIGN.md](DESIGN.md) before building or restyling a screen. A 2.0 screen (`v2/`) uses the `v2/ui` kit and `v2/theme` instead, without NativeWind: read [docs/claudion-2/GUIDE.md](docs/claudion-2/GUIDE.md).
 
 **Native code and releases**
 - Native changes need a new build; an OTA ships JS only. JS that calls a new native API must tolerate older binaries: make bridge calls optional, and `require` new native packages lazily inside `try/catch`, as `services/crashlytics.service.js` and `utils/mobileAuthCrypto.js` do.

@@ -6,9 +6,9 @@ Read this, then `CLAUDE.md` and `AGENTS.md`. Their rules on attendance, sign-in,
 
 | Path | What |
 | --- | --- |
-| `docs/claudion-2/ref/en-light/<CODE>.png`, `ref/ar-dark/<CODE>.png` | The design, 393 pt wide. The source of truth for layout and wording |
+| `docs/claudion-2/ref/en-light/<CODE>.png`, `ref/ar-dark/<CODE>.png` | The design, 393 pt wide. The source of truth for layout and wording, except where rule 14 differs (the pictures predate it) |
 | `docs/claudion-2/ar-reference.json` | English → Arabic for the design's text. Use this wording |
-| `docs/claudion-2/COMPONENT_SPECS.md` | Sizes of parts the kit does not have. `grep` the part you need |
+| `docs/claudion-2/COMPONENT_SPECS.md` | Sizes of parts the kit does not have. `grep` the part you need. Exported from Figma before rule 14: ignore its Glow effect, boxed row icons, Bold titles and greeting |
 | `docs/claudion-2/FLOWS.md` | What each button opens |
 | `v2/ui` | Shared components. Read the source once; it is short |
 | `v2/theme` | `useTheme()` gives `c` (colours), plus `SPACE`, `RADIUS`, `SIZE`, `shadow` |
@@ -53,6 +53,7 @@ Several design codes are usually one View in different states. Do not write a fi
     - A `Status` pill marks a state that needs attention or differs from normal (Pending, Overdue, Waiting to send, At risk). The normal answer (Sent, Verified, On time, Valid, On track, Open) carries `quiet: true` and shows no pill; its words stay in the screen-reader label. A row with a pill keeps a neutral icon, so the state is said once.
     - Counts beside headings are plain text. Secondary buttons are text only; a primary button keeps its + or →. No coloured glow under anything.
     - Titles and headings are SemiBold (600); size makes the hierarchy. Home's top line is the date and shift, never a greeting.
+    - On Home, attendance leads: its card is the one teal card (`Card teal`, `CardHead onTeal`, `Punch onTeal`) with the same 16 pt inner edge as the white cards. "Needs you" is a group of its own, 24 pt above the module cards.
 
 ## Check your work
 
@@ -65,7 +66,7 @@ npx eslint v2/modules/attendance --ext .js,.jsx
 
 The first command prints the path of one picture; open it with Read. Put three or four codes in one picture, and look again only after a change. The preview runs in a browser, so small differences in text width are normal. Compare spacing, order, size, colour and wording.
 
-A screen is `checked` when both pictures match the design. Update `progress/<module>.json` (`ui`: `built`/`checked`, `data`: `live`/`none`/`partial`/`sample`, a short `note`) as soon as each screen is finished, not at the end: if the session stops, that file is what survives.
+A screen is `checked` when both pictures match the design, allowing for rule 14. Update `progress/<module>.json` (`ui`: `built`/`checked`, `data`: `live`/`none`/`partial`/`sample`, a short `note`) as soon as each screen is finished, not at the end: if the session stops, that file is what survives.
 
 ## Data in the pictures
 
