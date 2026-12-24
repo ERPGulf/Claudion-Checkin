@@ -18,7 +18,6 @@ export default function Home() {
   const navigation = useNavigation();
   const focused = useIsFocused();
   const modules = useModules();
-  const state = useAttendanceState();
   const rules = useSavedRules();
 
   // Home never unmounts: the date and the time on shift follow the clock.
@@ -29,6 +28,8 @@ export default function Home() {
     const timer = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(timer);
   }, [focused]);
+  const state = useAttendanceState(now);
+  const clock = now + state.offset;
 
   // Same cache entries as the Leave and Expense screens. A switched-off feature
   // is never asked for: its request would be refused.
@@ -52,12 +53,12 @@ export default function Home() {
 
   return (
     <HomeView
-      today={todayLine(now, modules.some(({ key }) => key === 'attendance') && rules.shift, t, language)}
+      today={todayLine(clock, modules.some(({ key }) => key === 'attendance') && rules.shift, t, language)}
       modules={modules}
       go={navigation.navigate}
       cards={{
         ...sample,
-        attendance: attendanceCard({ ...rules, ...state, place: state.place || rules.place, now }, t, language),
+        attendance: attendanceCard({ ...rules, ...state, place: state.place || rules.place, now: clock }, t, language),
         hr: { subtitle: hrLine(requests, t, { compact }), rows: compact ? [] : (requests || []).slice(0, 2), notice: compact ? undefined : sample.notice, canLeave, canExpense },
       }}
     />

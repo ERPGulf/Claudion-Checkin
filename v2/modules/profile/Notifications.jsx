@@ -9,8 +9,12 @@ import { useT } from '../../strings';
 import { describeNotification, groupNotifications } from './notifications';
 import NotificationsView from './NotificationsView';
 
+/** A message about a request leads to what became of it, not to the form for a new one. */
+const REQUESTS = ['HR', { screen: 'HR requests' }];
+const PLACES = { 'Leave request': REQUESTS, 'Expense claim': REQUESTS };
+
 /** Push notifications open this route by name. `view` and `places` (route → where its button leads) are for the simple design. */
-export default function Notifications({ view: View = NotificationsView, places = {} }) {
+export default function Notifications({ view: View = NotificationsView, places = PLACES }) {
   const { t, language } = useT();
   const navigation = useNavigation();
   const settings = useSelector(selectFeatureSettings);

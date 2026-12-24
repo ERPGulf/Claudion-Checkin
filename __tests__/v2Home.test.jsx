@@ -1,5 +1,6 @@
 import React from 'react';
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -27,6 +28,7 @@ import { getLeaveApplications } from '../services/api/leave.service';
 import { getExpenseClaims } from '../services/api/expense.service';
 import { readAttendanceConfig } from '../services/offline/attendanceConfigCache';
 import { buildSettingsScope, normalizeFeatureSettings } from '../utils/featureSettings';
+import { rememberServerOffset, resetServerClockCache } from '../utils/serverClock';
 import { translate } from '../v2/strings';
 import Home from '../v2/modules/home/Home';
 import HomeView from '../v2/modules/home/HomeView';
@@ -87,6 +89,28 @@ test('a failed load makes no claim about requests', async () => {
   const screen = await show();
   await waitFor(() => screen.getByText('Leave, expenses and other requests'));
   expect(screen.queryByText(/SYNTHETIC|No requests/)).toBeNull();
+});
+
+test('Home tells the time by the company’s clock, as the Attendance screen does', async () => {
+  // The phone is two and a half hours ahead: India time, a company in the Gulf.
+  const phone = jest.spyOn(Date, 'now').mockReturnValue(new Date(2026, 11, 24, 19, 42, 40).getTime());
+  try {
+    await rememberServerOffset('2026-12-24 17:12:40');
+    mockState.attendance = { checkin: true, checkinTime: new Date(2026, 11, 24, 17, 57).getTime(), location: null };
+    let screen = await show();
+    screen.getByText('Checked in 15:27 · Test site');
+    screen.getByText('On shift since 15:27 · 1 h 45 m');
+    screen.unmount();
+    // Past midnight on the phone, still the day before at work.
+    phone.mockReturnValue(new Date(2026, 11, 25, 0, 30).getTime());
+    screen = await show();
+    screen.getByText('Thu 24 Dec');
+    screen.getByText('Checked in 15:27 · Test site');
+  } finally {
+    phone.mockRestore();
+    resetServerClockCache();
+    await AsyncStorage.clear();
+  }
 });
 
 test('summary text', () => {

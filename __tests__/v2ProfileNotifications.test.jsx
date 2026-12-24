@@ -66,7 +66,7 @@ test('opening a new notification marks it read and leads to its screen', async (
   expect(markNotificationAsRead).toHaveBeenCalledWith('n1');
   expect(screen.queryByText('1 new')).toBeNull();
   await act(async () => { fireEvent.press(screen.getByLabelText('See your leave requests')); });
-  expect(mockNavigate).toHaveBeenCalledWith('Leave request');
+  expect(mockNavigate).toHaveBeenCalledWith('HR', { screen: 'HR requests' });
 });
 
 test('simple: a message about leave is marked read and leads to the answers, not to an empty form', async () => {

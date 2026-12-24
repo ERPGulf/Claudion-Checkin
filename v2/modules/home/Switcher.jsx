@@ -49,7 +49,7 @@ export function SwitcherView({ visible, onClose, modules, onPick, current, meta 
 /** Module switcher (design H5). `onPick(key)`; `home` is the Home row. */
 export default function Switcher({ visible, onClose, modules, onPick }) {
   const { t, language } = useT();
-  const attendance = useAttendanceState();
+  const attendance = useAttendanceState(visible);
   const employee = useSelector(selectEmployeeCode);
   // Only what Home already loaded; opening the switcher sends no request.
   const leaves = useQueryClient().getQueryData(['leaveApplications', employee]);
@@ -70,7 +70,7 @@ export default function Switcher({ visible, onClose, modules, onPick }) {
       current={current.current}
       meta={{
         home: t('Today across your modules'),
-        attendance: attendanceCard({ ...attendance, now: Date.now() }, t, language).short,
+        attendance: attendanceCard({ ...attendance, now: Date.now() + attendance.offset }, t, language).short,
         assistant: sample.assistant?.short,
         implementor: sample.implementor?.short,
         stock: sample.stock?.short,

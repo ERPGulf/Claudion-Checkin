@@ -5,6 +5,7 @@ import { RADIUS, SPACE, textStyle, useTheme } from '../../theme';
 import { useT } from '../../strings';
 import { formatClock } from '../../format';
 import PressableScale from '../../../components/common/PressableScale';
+import { getServerOffset } from '../../../utils/serverClock';
 import { Appear, Card, Glyph, Icon, Status, Txt } from '../../ui';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -20,6 +21,18 @@ export function usePrevious(value) {
 export const SWAP = { rise: 0, duration: 180 };
 /** Content after a load or for another month, timed as Reveal. */
 export const LOADED = { rise: 0, duration: 220 };
+
+/**
+ * The company's clock minus the phone's: the offset every punch is stamped with. Stored check-in and check-out
+ * times are on the phone's clock, so they need it as much as "now" does. Read again when `key` changes.
+ */
+export function useServerOffset(key) {
+  const [offset, setOffset] = useState(0);
+  useEffect(() => {
+    getServerOffset().then((next) => setOffset((last) => (Math.abs(next - last) < 1000 ? last : next)));
+  }, [key]);
+  return offset;
+}
 
 /** Server-corrected time, updated on every full `step` (a second or a minute). */
 export function useNow(offset, step) {

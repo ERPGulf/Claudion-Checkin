@@ -14,7 +14,6 @@ import { selectAutoAttendanceConfigured } from '../../../redux/Slices/AutoAttend
 import { getTodayBreaks } from '../../../services/api/attendance.service';
 import { fetchShouldAttemptRequest } from '../../../services/offline/NetworkListener';
 import { ATTENDANCE_FEATURES } from '../../../utils/featureSettings';
-import { getServerOffset } from '../../../utils/serverClock';
 import { SAMPLE_DATA } from '../../flags';
 import { SPACE } from '../../theme';
 import { useT } from '../../strings';
@@ -24,7 +23,7 @@ import QueueCard from '../requests/QueueCard';
 import TodayView, { copyFor } from './TodayView';
 import LocationIntro from './LocationIntro';
 import { buildDays, dayKey, shiftOn, toBreakPunches, toPunch, unsentStatus } from './day';
-import { useNow } from './parts';
+import { useNow, useServerOffset } from './parts';
 import readPolicy from './policy';
 import { SHIFT } from './sample';
 import { resolveTodayState } from './todayState';
@@ -85,12 +84,8 @@ function TodayContent({ access, View: Page }) {
   const queued = unresolvedCount - (adminBannerSuppressed ? blockedCount : 0) > 0;
   const autoOffline = automatic && offlineSyncSupported !== false;
 
-  // The hook asks the server for its time every ten seconds; the offset it
-  // stores is the one every punch is stamped with.
-  const [offset, setOffset] = useState(0);
-  useEffect(() => {
-    getServerOffset().then((next) => setOffset((last) => (Math.abs(next - last) < 1000 ? last : next)));
-  }, [dateTime]);
+  // The hook asks the server for its time every ten seconds.
+  const offset = useServerOffset(dateTime);
   const now = useNow(offset, 60000);
 
   const [online, setOnline] = useOnline();

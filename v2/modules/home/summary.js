@@ -8,6 +8,7 @@ import { readAttendanceConfig } from '../../../services/offline/attendanceConfig
 import { ATTENDANCE_FEATURES } from '../../../utils/featureSettings';
 import { SAMPLE_DATA } from '../../flags';
 import { formatClock, formatDay, formatMinutes, formatRange, toDate } from '../../format';
+import { useServerOffset } from '../attendance/parts';
 import { money } from '../hr/requests';
 
 const line = (...parts) => parts.filter(Boolean).join(' · ');
@@ -32,7 +33,8 @@ export function attendanceCard({ checkin, checkinTime, place, photo, now }, t, l
   if (checkin) {
     const start = toDate(checkinTime);
     // A shift left open for days shows only when it began, not "1001 h".
-    const minutes = start ? (now - start.getTime()) / 60000 : NaN;
+    // Full minutes only, like the Attendance screen.
+    const minutes = start ? Math.floor((now - start.getTime()) / 60000) : NaN;
     return {
       subtitle: line(time ? t('Checked in {{time}}', { time }) : t('Checked in'), place),
       short: time ? t('On shift since {{time}}', { time }) : t('On shift'),
@@ -72,11 +74,14 @@ export function useSavedRules() {
   };
 }
 
-export function useAttendanceState() {
+/** The check-in on the company's clock, as the Attendance screen says it; "now" needs the same `offset`. Read again when `key` changes. */
+export function useAttendanceState(key) {
   const checkin = useSelector(selectCheckin);
   const checkinTime = useSelector(selectCheckinTime);
   const location = useSelector(selectLocation);
-  return { checkin, checkinTime, place: checkin ? location?.locationName : undefined };
+  const offset = useServerOffset(key);
+  const start = toDate(checkinTime);
+  return { checkin, checkinTime: start && start.getTime() + offset, offset, place: checkin ? location?.locationName : undefined };
 }
 
 const STATUS = {
