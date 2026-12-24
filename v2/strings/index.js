@@ -24,6 +24,8 @@ import profileAr from './profile.ar.json';
 import profileEn from './profile.en.json';
 import systemAr from './system.ar.json';
 import systemEn from './system.en.json';
+import simpleAr from './simple.ar.json';
+import simpleEn from './simple.en.json';
 
 /**
  * 2.0 copy. The key is the English text, as in the rest of the app; each module
@@ -33,9 +35,9 @@ import systemEn from './system.en.json';
  * Interpolation is `{{name}}`. Plurals: give `count` and add `key_one`,
  * `key_two`, `key_few`, `key_many`, `key_other` in Arabic; `key_one` and `key_other` in English.
  */
-const AR = Object.assign({}, authAr, homeAr, attendanceAr, requestsAr, hrAr, assistantAr, implementorAr, stockAr, twofactorAr, profileAr, systemAr, commonAr);
+const AR = Object.assign({}, authAr, homeAr, attendanceAr, requestsAr, hrAr, assistantAr, implementorAr, stockAr, twofactorAr, profileAr, systemAr, simpleAr, commonAr);
 // English needs entries only for plurals.
-const EN = Object.assign({}, authEn, homeEn, attendanceEn, requestsEn, hrEn, assistantEn, implementorEn, stockEn, twofactorEn, profileEn, systemEn, commonEn);
+const EN = Object.assign({}, authEn, homeEn, attendanceEn, requestsEn, hrEn, assistantEn, implementorEn, stockEn, twofactorEn, profileEn, systemEn, simpleEn, commonEn);
 
 /** Arabic plural category. Written out: Hermes has no Intl.PluralRules. */
 export function arabicPlural(n) {

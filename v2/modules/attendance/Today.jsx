@@ -45,8 +45,9 @@ function zoneLabel(offset) {
 /**
  * Explains location before the phone asks for it. The asking itself stays in
  * useAttendanceAction, which does it when it looks for the nearest office.
+ * `view` draws the page: TodayView, or the Home of the simple design.
  */
-export default function Today() {
+export default function Today({ view = TodayView }) {
   const navigation = useNavigation();
   const access = useLocationAccess();
   const [policy, setPolicy] = useState(null);
@@ -59,10 +60,10 @@ export default function Today() {
     const leave = Platform.OS !== 'ios' && navigation.canGoBack() ? navigation.goBack : undefined;
     return <LocationIntro tabbed onContinue={() => setExplained(true)} onNotNow={leave} />;
   }
-  return <TodayContent access={access} />;
+  return <TodayContent access={access} View={view} />;
 }
 
-function TodayContent({ access }) {
+function TodayContent({ access, View: Page }) {
   const { t } = useT();
   const navigation = useNavigation();
   const { modules } = useShell();
@@ -186,6 +187,12 @@ function TodayContent({ access }) {
     punch();
   };
 
+  const startBreak = (why = '') => {
+    setBreakOpen(false);
+    setTapped('break');
+    handleBreak(why);
+  };
+
   const place = distanceInfo?.locationName || checkinLocation?.locationName || (policy.places.length === 1 ? policy.places[0]?.location : '') || '';
   const restricted = restrictLocation === 1;
   let location = null;
@@ -221,7 +228,7 @@ function TodayContent({ access }) {
 
   return (
     <>
-      <TodayView
+      <Page
         {...props}
         refreshing={pulling}
         onRefresh={() => {
@@ -242,13 +249,14 @@ function TodayContent({ access }) {
         onMaps={distanceInfo?.latitude != null ? () => Linking.openURL(`https://maps.google.com/?q=${distanceInfo.latitude},${distanceInfo.longitude}`).catch(() => {}) : undefined}
         onConfirm={punch}
         onCancel={() => setConfirmEarly(false)}
+        onStartBreak={startBreak}
       />
       <Sheet
         visible={breakOpen}
         onClose={() => setBreakOpen(false)}
         title={t('Take a break')}
         subtitle={t('You can add a reason.')}
-        footer={<Button icon="cafe-outline" label={t('Start break')} onPress={() => { setBreakOpen(false); setTapped('break'); handleBreak(reason.trim()); }} />}
+        footer={<Button icon="cafe-outline" label={t('Start break')} onPress={() => startBreak(reason.trim())} />}
       >
         <View style={{ padding: SPACE.gutter }}>
           <TextField label={t('Reason (optional)')} placeholder={t('What’s the break for?')} value={reason} onChangeText={setReason} multiline />

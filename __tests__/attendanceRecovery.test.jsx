@@ -27,7 +27,7 @@ import apiClient, { clearTokens, saveTokens } from "../services/api/apiClient";
 import AttendanceRecoverySetting from "../components/settings/AttendanceRecoverySetting";
 import { resetDatabaseHandle, getDatabase } from "../services/offline/AttendanceDatabase";
 import * as repository from "../services/offline/AttendanceQueueRepository";
-import { resetSyncService, syncPendingAttendance } from "../services/offline/AttendanceSyncService";
+import { isSyncing, resetSyncService, syncPendingAttendance } from "../services/offline/AttendanceSyncService";
 import { startBackgroundSync, stopBackgroundSync, syncNow } from "../services/offline/BackgroundSyncManager";
 import { submitManualAttendance, submitAutoAttendance } from "../services/offline/AttendanceQueueService";
 import { setOfflineQueueingAllowed } from "../services/offline/offlineCapability";
@@ -283,6 +283,15 @@ it("keeps an unresolved review visible in the banner even when ordinary sync ale
   expect(result.current.visible).toBe(true);
   expect(result.current.actionable).toBe(true);
   expect(result.current.phase).toBe("needs-admin");
+});
+
+it("stops saying syncing when a check that found nothing to send ends", async () => {
+  const run = syncPendingAttendance({ employeeId: EMPLOYEE });
+  for (let tick = 0; tick < 1000 && !isSyncing(); tick += 1) await null;
+  const { result } = renderHook(() => useOfflineStatus());
+  expect(result.current.syncing).toBe(true);
+  await act(async () => { await run; });
+  expect(result.current.syncing).toBe(false);
 });
 
 it.each([false, true])("renders historical review and verification controls in dark=%s theme", async dark => {

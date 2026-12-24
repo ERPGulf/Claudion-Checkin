@@ -20,6 +20,7 @@ export const MODULES = [
  * only in sample-data builds. Replace this with the server answer when it ships.
  */
 export function availableModules(settings, sample = SAMPLE_DATA) {
+  if (settings?.testModules) return MODULES.filter(({ key }) => settings.testModules.includes(key));
   const hr = Object.values(FEATURES).some((feature) => isFeatureEnabled(settings, feature));
   return MODULES.filter(({ key }) => key === 'attendance' || (key === 'hr' ? hr : sample));
 }
@@ -28,3 +29,6 @@ export function useModules() {
   const settings = useSelector(selectFeatureSettings);
   return useMemo(() => availableModules(settings), [settings]);
 }
+
+/** Whether made-up cards may show: in a sample-data build, or under a test role (settings/testRole.js, development only). */
+export const useSample = () => Boolean(useSelector(selectFeatureSettings)?.testModules) || SAMPLE_DATA;

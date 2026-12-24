@@ -11,9 +11,9 @@ import { sampleNotices, samplePayslips } from './sample';
 
 const noFile = (t) => () => Toast.show({ type: 'info', text1: t('Sample data has no files') });
 
-export function Notices({ navigation }) {
+export function Notices({ navigation, tabbed }) {
   const { t, language } = useT();
-  return <NoticesView groups={sampleNotices(language, t)} onOpen={({ id }) => navigation.navigate('HR notice', { id })} />;
+  return <NoticesView groups={sampleNotices(language, t)} onBack={tabbed ? undefined : navigation.goBack} onOpen={({ id }) => navigation.navigate('HR notice', { id })} />;
 }
 
 /** Opened with { id }. */

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { getRole } from '../../../settings/testRole';
 import { SAMPLE_DATA } from '../../flags';
 
 /**
@@ -9,7 +10,7 @@ import { SAMPLE_DATA } from '../../flags';
  */
 export async function authenticateForCodes() {
   // Fails closed: a release never unlocks codes without the real check.
-  return SAMPLE_DATA;
+  return SAMPLE_DATA || Boolean(getRole());
 }
 
 /** Whole seconds since `active` turned on. One timer, stopped when inactive or unfocused. */

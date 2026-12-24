@@ -13,6 +13,7 @@ They decide how the whole app works.
    - A person with one module opens straight into it. A person with two or more gets a Home screen.
    - The server must also refuse requests for modules the person does not have. Hiding a module in the app is not security.
 3. **Error answers.** Please send a short, stable error code with every refusal (for example `OUTSIDE_WORK_AREA`), not only a message. The app shows its own wording in English and Arabic.
+4. **Which design does a company want?** The app has two: `standard`, and `simple` with big buttons and few words. Please add `app_design` with one of these two words to the answer of `employee_app.gauth.employee_checkin_setting`, per company or per employee. Without it people get `standard`. A person can always change it in Profile. The app already reads the field; send the word in small letters. An empty field means `standard`.
 
 ## 2. Screens that wait for a method
 

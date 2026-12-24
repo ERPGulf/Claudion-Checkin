@@ -481,6 +481,17 @@ describe('FeatureSettingsSlice', () => {
     ).toBe(false);
   });
 
+  it('keeps the design the company chose, through an outage, until a fresh answer says otherwise', () => {
+    const answer = app_design => normalizeFeatureSettings({ message: { ...FULL_RESPONSE, app_design } });
+    const chosen = stateWith(answer(' simple '), scopeA);
+    expect(chosen.settings.app_design).toBe('simple');
+    expect(reducer(chosen, settingsFailed({ error: 'Network Error' })).settings.app_design).toBe('simple');
+    for (const emptied of ['', null, undefined, { a: 1 }]) {
+      const fresh = reducer(chosen, settingsReceived({ settings: answer(emptied), scope: scopeA }));
+      expect(fresh.settings.app_design).toBeNull();
+    }
+  });
+
   it('does not leak one tenant\'s settings into another', () => {
     const state = stateWith(settingsWith({ loan_application: false }), scopeA);
 

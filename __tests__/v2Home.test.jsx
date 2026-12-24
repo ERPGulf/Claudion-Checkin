@@ -29,6 +29,7 @@ import { readAttendanceConfig } from '../services/offline/attendanceConfigCache'
 import { buildSettingsScope, normalizeFeatureSettings } from '../utils/featureSettings';
 import { translate } from '../v2/strings';
 import Home from '../v2/modules/home/Home';
+import HomeView from '../v2/modules/home/HomeView';
 import Switcher from '../v2/modules/home/Switcher';
 import { attendanceCard, hrLine, openRequests, todayLine } from '../v2/modules/home/summary';
 /* eslint-enable import/first */
@@ -152,4 +153,11 @@ test('picking a module moves the tick only when the switcher next opens, not und
   expect([selected(screen, 'Attendance'), selected(screen, 'HR')]).toEqual([true, false]);
   screen.rerender(sheet(true));
   expect([selected(screen, 'Attendance'), selected(screen, 'HR')]).toEqual([false, true]);
+});
+
+test('"Needs you" is only about modules the person has', () => {
+  const cards = { twofactor: { request: { id: 'r', title: 'A sign-in request', meta: '' } }, implementor: { overdue: { id: 't', title: 'A late task', meta: '' } } };
+  const screen = render(<SafeAreaProvider initialMetrics={METRICS}><HomeView today="" go={() => {}} cards={cards} modules={[{ key: 'twofactor', name: 'Two-factor', icon: 'shield-checkmark-outline', route: 'Two-factor' }]} /></SafeAreaProvider>);
+  screen.getByText('A sign-in request');
+  expect(screen.queryByText('A late task')).toBeNull();
 });

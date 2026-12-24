@@ -28,8 +28,8 @@ function describeUpdate(at, language) {
   return days === 1 ? { when: 'yesterday', time } : { when: 'on {{date}}', date: formatDay(at, language), time };
 }
 
-/** Route `Attendance history` and the History tab. Punches still on the phone are part of the list. */
-export default function History({ tabbed }) {
+/** Route `Attendance history` and the History tab. Punches still on the phone are part of the list. `view` draws the page. */
+export default function History({ tabbed, view: Page = HistoryView }) {
   const { t, language } = useT();
   const navigation = useNavigation();
   const focused = useIsFocused();
@@ -70,7 +70,7 @@ export default function History({ tabbed }) {
   else if (!online) state = 'offline';
 
   return (
-    <HistoryView
+    <Page
       state={state}
       tabbed={tabbed}
       place={place}

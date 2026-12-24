@@ -14,19 +14,24 @@ import useSignOut from '../../../hooks/useSignOut';
 import useUpdateCheck from '../../../hooks/useUpdateCheck';
 import { isolateBidi } from '../../../localization';
 import { selectBaseUrl, selectEmployeeCode } from '../../../redux/Slices/UserSlice';
+import useAppDesign, { setDesign } from '../../../settings/appDesign';
+import { ROLES, setRole, useTestRole } from '../../../settings/testRole';
 import { ensureNotificationSetup } from '../../../services/notifications/localNotifications';
 import { SAMPLE_DATA } from '../../flags';
 import { formatClock } from '../../format';
-import { useModules } from '../../navigation/modules';
+import { useModules, useSample } from '../../navigation/modules';
 import { useT } from '../../strings';
 import { useTheme } from '../../theme';
 import { Appear, Button, Txt } from '../../ui';
 import homeSample from '../home/sample';
 import { useSavedRules } from '../home/summary';
 import useLanguageChoice from './language';
-import ProfileView, { appearanceOptions, ChoiceSheet, InfoSheet, languageOptions, SignOutDialog } from './ProfileView';
+import ProfileView, { appearanceOptions, ChoiceSheet, designOptions, InfoSheet, languageOptions, SignOutDialog } from './ProfileView';
 import profileSample from './sample';
 import SyncSheet from './SyncSheet';
+
+/** The names of the roles are for developers, so in English only. */
+const OWN_ACCOUNT = { value: 'own', title: 'My own account', meta: 'What the server gives this person', icon: 'person-outline' };
 
 /** null until known; read again when the person comes back from the phone's settings. */
 function useNotificationsAllowed() {
@@ -41,9 +46,12 @@ function useNotificationsAllowed() {
   return allowed;
 }
 
-export default function Profile() {
+/** `view`: the simple design's page. `onDesign`: a design was chosen, on the page behind that one. */
+export default function Profile({ view: View = ProfileView, onDesign }) {
   const { t } = useT();
   const { mode, setMode } = useTheme();
+  const design = useAppDesign();
+  const role = useTestRole();
   const navigation = useNavigation();
   const modules = useModules();
   const rules = useSavedRules();
@@ -63,7 +71,7 @@ export default function Profile() {
   useEffect(() => { AsyncStorage.getItem('company').then(setSavedCompany, () => {}); }, []);
 
   const sample = SAMPLE_DATA ? profileSample(t) : {};
-  const cards = SAMPLE_DATA ? homeSample(t) : {};
+  const cards = useSample() ? homeSample(t) : {};
   const company = savedCompany || sample.company || server;
   const { counts, automaticEvents = [] } = recovery;
   const review = automaticEvents.filter((event) => event.status === 'needs_review').length;
@@ -73,8 +81,10 @@ export default function Profile() {
   const updated = useMemo(() => formatClock(Date.now()), [counts]);
 
   const version = isolateBidi(`${Constants.nativeAppVersion ?? Constants.expoConfig?.version ?? ''} (${Constants.nativeBuildVersion ?? '–'})`);
+  const leaving = { visible: open === 'signOut', waiting, busy: isSigningOut, onStay: close, onSignOut: async () => { await handleLogout(); close(); } };
   const languages = languageOptions(t);
   const looks = appearanceOptions(t);
+  const designs = designOptions(t);
   const metas = {
     attendance: [rules.shift && t('Shift {{from}} – {{to}}', rules.shift), rules.place].filter(Boolean).join(' · '),
     hr: sample.leaveBalance,
@@ -82,7 +92,7 @@ export default function Profile() {
 
   return (
     <>
-      <ProfileView
+      <View
         company={company}
         job={sample.job}
         place={rules.place}
@@ -90,6 +100,8 @@ export default function Profile() {
         apps={modules.map((module) => ({ ...module, meta: metas[module.key] || cards[module.key]?.short, onPress: () => navigation.popTo(module.route) }))}
         language={languages.find(({ value }) => value === language.value)?.title}
         appearance={looks.find(({ value }) => value === mode)?.title}
+        design={designs.find(({ value }) => value === design)?.title}
+        role={__DEV__ ? (ROLES[role]?.title || OWN_ACCOUNT.title) : undefined}
         notifications={allowed == null ? undefined : allowed ? t('On') : t('Off')}
         sync={{ loading: recovery.loading, error: recovery.error, waiting, attention, updated }}
         version={version}
@@ -97,12 +109,18 @@ export default function Profile() {
         onRetrySettings={features.isLoading ? undefined : features.refresh}
         onBack={navigation.goBack}
         onLanguage={() => setOpen('language')}
+        onPickLanguage={language.choose}
+        languageFailed={language.failed}
         onAppearance={() => setOpen('appearance')}
+        onDesign={() => setOpen('design')}
+        onRole={() => setOpen('role')}
         onNotifications={() => (allowed === false ? Linking.openSettings() : navigation.navigate('Notifications'))}
         onCompany={() => setOpen('company')}
         onSync={recovery.open}
         onVersion={() => setOpen('version')}
         onSignOut={() => setOpen('signOut')}
+        onMore={() => navigation.push('Profile', { all: true })}
+        leaving={leaving}
       >
         {__DEV__ ? (
           <>
@@ -111,9 +129,25 @@ export default function Profile() {
             <CrashlyticsTestSetting />
           </>
         ) : null}
-      </ProfileView>
+      </View>
       <ChoiceSheet visible={open === 'language'} onClose={close} title={t('Language')} options={languages} value={language.value} error={language.failed ? t('Could not save your language. Please try again.') : null} onChoose={async (value) => { if (await language.choose(value)) close(); }} />
       <ChoiceSheet visible={open === 'appearance'} onClose={close} title={t('Appearance')} options={looks} value={mode} onChoose={(value) => { setMode(value); close(); }} />
+      <ChoiceSheet visible={open === 'design'} onClose={close} title={t('App design')} options={designs} value={design} onChoose={(value) => { setDesign(value); close(); onDesign?.(); }} />
+      {__DEV__ ? (
+        <ChoiceSheet
+          visible={open === 'role'}
+          onClose={close}
+          title={t('Test role')}
+          options={[OWN_ACCOUNT, ...Object.entries(ROLES).map(([value, option]) => ({ value, ...option }))]}
+          value={role || OWN_ACCOUNT.value}
+          onChoose={(value) => {
+            close();
+            setRole(value);
+            if (ROLES[value]) setDesign(ROLES[value].design);
+            navigation.popTo('homeTab');
+          }}
+        />
+      ) : null}
       <InfoSheet visible={open === 'company'} onClose={close} title={t('Company')} rows={[[t('Name'), company], server ? [t('Server address'), server] : null]} />
       <InfoSheet
         visible={open === 'version'}
@@ -130,7 +164,7 @@ export default function Profile() {
         footer={<Button kind="secondary" label={t('Check for updates')} loading={update.isCheckingUpdate} onPress={update.handleCheckForUpdates} />}
       />
       <SyncSheet recovery={recovery} />
-      <SignOutDialog visible={open === 'signOut'} waiting={waiting} busy={isSigningOut} onStay={close} onSignOut={async () => { await handleLogout(); close(); }} />
+      {View === ProfileView ? <SignOutDialog {...leaving} /> : null}
     </>
   );
 }

@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 import PressableScale from '../../../components/common/PressableScale';
 import { navigationRef } from '../../../navigation/rootNavigation';
 import { selectEmployeeCode } from '../../../redux/Slices/UserSlice';
-import { SAMPLE_DATA } from '../../flags';
+import { useSample } from '../../navigation/modules';
 import { useT } from '../../strings';
 import { RADIUS, SPACE, useTheme } from '../../theme';
 import { Glyph, Icon, Sheet, Txt } from '../../ui';
@@ -54,7 +54,7 @@ export default function Switcher({ visible, onClose, modules, onPick }) {
   // Only what Home already loaded; opening the switcher sends no request.
   const leaves = useQueryClient().getQueryData(['leaveApplications', employee]);
   const leave = leaves ? openRequests({ leaves }, t, language)[0]?.leave : null;
-  const sample = SAMPLE_DATA ? sampleCards(t) : {};
+  const sample = useSample() ? sampleCards(t) : {};
   const root = navigationRef.isReady() ? navigationRef.getRootState() : null;
   const route = root?.routes[root.index]?.name;
   // A pick navigates at once while the sheet is still sliding away; the tick stays on

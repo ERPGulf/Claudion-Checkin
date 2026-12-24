@@ -138,9 +138,10 @@ const BODY = {
  */
 export default function HomeView({ today, modules, cards, go }) {
   const { t } = useT();
+  const mine = (key) => (modules.some((module) => module.key === key) ? cards[key] : undefined);
   return (
     <Screen header={<HomeHeader today={today} />}>
-      <NeedsYou request={cards.twofactor?.request} overdue={cards.implementor?.overdue} go={go} />
+      <NeedsYou request={mine('twofactor')?.request} overdue={mine('implementor')?.overdue} go={go} />
       {modules.map((module) => {
         const card = cards[module.key] || {};
         const Body = BODY[module.key];

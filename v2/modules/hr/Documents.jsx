@@ -19,7 +19,7 @@ function useDocument(slot) {
   return { slot, loading, failed: error, retry, title, doc: error ? null : describeDocument(data, title, t, language) };
 }
 
-export default function Documents({ navigation }) {
+export default function Documents({ navigation, tabbed }) {
   const slots = [useDocument(1), useDocument(2), useDocument(3)];
   const failed = slots.filter((slot) => slot.failed);
   return (
@@ -29,6 +29,7 @@ export default function Documents({ navigation }) {
       failed={failed.length > 0}
       onRetry={() => failed.forEach((slot) => slot.retry())}
       onRefresh={() => slots.forEach((slot) => slot.retry())}
+      onBack={tabbed ? undefined : navigation.goBack}
       onOpen={({ slot, title }) => navigation.navigate('HR document', { slot, title })}
     />
   );

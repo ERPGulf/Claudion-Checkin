@@ -40,12 +40,15 @@ export default function Requests({ navigation, tabbed, asking }) {
 /** The sheet on its own route, for other screens. The list is behind it. */
 export const NewRequest = (props) => <Requests {...props} asking />;
 
-/** Opened with { id }: a row id, or "leave:", "expense:" or "loan:" and the record name. */
-export function RequestDetail({ navigation, route }) {
+/** Opened with { id }: a row id, or "leave:", "expense:" or "loan:" and the record name. `view`: the simple design's page. */
+export function RequestDetail({ navigation, route, view: View }) {
   const { t, language } = useT();
   const { rows, loading, failed, retry } = useHrRequests();
   const baseUrl = useBaseUrl();
   const row = findRequest(rows, route.params?.id);
+  const detail = row && describeDetail(row, t, language, baseUrl);
+  const onOpenFile = () => Linking.openURL(detail.file.url).catch(() => {});
+  if (View) return <View row={row} detail={detail} loading={loading} failed={failed} onRetry={retry} onOpenFile={onOpenFile} onBack={navigation.goBack} />;
   if (!row) {
     return (
       <Screen header={<Header title={t('Request')} onBack={navigation.goBack} />}>
@@ -53,6 +56,5 @@ export function RequestDetail({ navigation, route }) {
       </Screen>
     );
   }
-  const detail = describeDetail(row, t, language, baseUrl);
-  return <RequestDetailView {...detail} onBack={navigation.goBack} onOpenFile={() => Linking.openURL(detail.file.url).catch(() => {})} steps={SAMPLE_DATA ? sampleSteps(t) : undefined} />;
+  return <RequestDetailView {...detail} onBack={navigation.goBack} onOpenFile={onOpenFile} steps={SAMPLE_DATA ? sampleSteps(t) : undefined} />;
 }

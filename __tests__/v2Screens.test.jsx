@@ -17,8 +17,10 @@ import { availableModules } from '../v2/navigation/modules';
 jest.mock('../v2/flags', () => ({ V2_UI: true, SAMPLE_DATA: true }));
 const mockBadIcons = new Set();
 jest.mock('@expo/vector-icons', () => {
-  const glyphs = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json');
-  return { Ionicons: ({ name }) => { if (!(name in glyphs)) mockBadIcons.add(String(name)); return null; } };
+  const Ionicons = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json');
+  const MaterialCommunityIcons = require('@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/MaterialCommunityIcons.json');
+  const only = (glyphs) => ({ name }) => { if (!(name in glyphs)) mockBadIcons.add(String(name)); return null; };
+  return { Ionicons: only(Ionicons), MaterialCommunityIcons: only(MaterialCommunityIcons) };
 });
 jest.mock('@react-navigation/native', () => {
   const nav = { navigate: jest.fn(), goBack: jest.fn(), push: jest.fn(), replace: jest.fn(), popTo: jest.fn(), setOptions: jest.fn(), canGoBack: () => true, addListener: () => () => {}, getParent: () => null, isFocused: () => true, dispatch: jest.fn() };

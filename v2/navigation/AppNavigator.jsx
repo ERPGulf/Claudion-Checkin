@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AttendanceCamera, AttendanceHistory, AttendanceRequest, AutoAttendanceScreen, Complaints, ExpenseClaim, LeaveRequest, LoanApplication, MyQrCode, Notifications, Profile, Resignation, SelectQuickAccess, Shortcut1, Shortcut2, Shortcut3 } from '../../screens';
+import useAppDesign from '../../settings/appDesign';
 import { fetchTopicsFromServer } from '../../services/notifications/fcm.service';
 import { describeHttpFailure } from '../../utils/httpDiagnostics';
 import { useT } from '../strings';
@@ -19,9 +20,12 @@ import * as stock from '../modules/stock';
 import * as twofactor from '../modules/twofactor';
 import * as profile from '../modules/profile';
 import * as system from '../modules/system';
+import * as simple from '../modules/simple';
+import { StatusIcons } from '../modules/simple/kit';
 import createSpace from './createSpace';
 import gate from './gate';
 import ShellProvider from './ShellProvider';
+import TestRole from './TestRole';
 import { useModules } from './modules';
 
 const Stack = createNativeStackNavigator();
@@ -35,16 +39,28 @@ const SPACES = {
   twofactor: twofactor.Space || createSpace(twofactor.tabs),
 };
 
-/** Home for people with two or more modules; otherwise their one module. */
+/** Home for people with two or more modules; otherwise their one module. The simple design has one Home for everybody. */
 function Entry() {
   const modules = useModules();
+  const design = useAppDesign();
+  const { isDark } = useTheme();
   // Push topics follow the server, for people without a Home screen too.
   useFocusEffect(useCallback(() => {
     fetchTopicsFromServer().catch((error) => console.log('[Home] fetchTopicsFromServer error:', describeHttpFailure(error)));
   }, []));
-  if (modules.length > 1) return <Home />;
-  const Space = SPACES[modules[0]?.key || 'attendance'];
-  return <Space />;
+  if (design === 'simple') return <simple.Home />;
+  const Space = modules.length > 1 ? Home : SPACES[modules[0]?.key || 'attendance'];
+  // Takes the status bar back after the simple Home, which sets its own.
+  return <><StatusIcons light={isDark} /><Space /></>;
+}
+
+/** A route that both designs have. The gate stays outside, so both obey the same switch. */
+function either({ name, component: Standard }) {
+  const Simple = simple.PAGES[name];
+  if (!Simple) return Standard;
+  return function Either(props) {
+    return useAppDesign() === 'simple' ? <Simple {...props} /> : <Standard {...props} />;
+  };
 }
 
 // 1.x screens still answer for their routes until a 2.0 screen takes the name.
@@ -63,7 +79,7 @@ const ROUTES = [...new Map([
   ...OLD,
   ...home.routes, ...profile.routes, ...system.routes,
   ...attendance.routes, ...requests.routes,
-  ...inModule('hr', hr), ...inModule('assistant', assistant), ...inModule('implementor', implementor),
+  ...inModule('hr', hr), ...inModule('hr', simple), ...inModule('assistant', assistant), ...inModule('implementor', implementor),
   ...inModule('stock', stock), ...inModule('twofactor', twofactor),
   { name: 'Attendance action', component: SPACES.attendance },
   { name: 'HR', component: SPACES.hr, module: 'hr' },
@@ -71,11 +87,11 @@ const ROUTES = [...new Map([
   { name: 'Implementor', component: SPACES.implementor, module: 'implementor' },
   { name: 'Stock', component: SPACES.stock, module: 'stock' },
   { name: 'Two-factor', component: SPACES.twofactor, module: 'twofactor' },
-].map((route) => [route.name, { ...route, component: gate(route) }])).values()];
+].map((route) => [route.name, { ...route, component: gate({ ...route, component: either(route) }) }])).values()];
 
 export { ROUTES };
 
-export default function AppNavigator() {
+function AppNavigator() {
   const { t, direction } = useT();
   const { c, isDark } = useTheme();
   return (
@@ -99,3 +115,6 @@ export default function AppNavigator() {
     </RootFade>
   );
 }
+
+/** In development a test role can stand between the store and the screens (Profile → Test role). */
+export default __DEV__ ? () => <TestRole><AppNavigator /></TestRole> : AppNavigator;

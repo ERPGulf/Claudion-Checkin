@@ -24,12 +24,14 @@ function Account({ children }) {
         apps={PEOPLE.sara.modules.map((module) => ({ ...module, meta: meta[module.key], onPress: noop }))}
         language={language === 'ar' ? 'العربية' : 'English'}
         appearance={t('Match phone')}
+        design={t('Standard')}
         notifications={t('On')}
         sync={{ waiting: 0, attention: 0, updated: '10:41' }}
         version={isolateBidi('2.0.0 (214)')}
         onBack={noop}
         onLanguage={noop}
         onAppearance={noop}
+        onDesign={noop}
         onNotifications={noop}
         onCompany={noop}
         onSync={noop}

@@ -4,11 +4,20 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 jest.mock('../v2/flags', () => ({ V2_UI: true, SAMPLE_DATA: false }));
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
+// PAGES loads every simple page; only the ones tested here are real.
+jest.mock('../v2/modules/attendance/Camera', () => () => null);
+jest.mock('../v2/modules/simple/Home', () => () => null);
+jest.mock('../v2/modules/simple/Leave', () => () => null);
+jest.mock('../v2/modules/profile/Profile', () => () => null);
+jest.mock('../v2/modules/hr/Requests', () => ({ RequestDetail: () => null }));
+jest.mock('../v2/modules/hr/Documents', () => () => null);
+jest.mock('../v2/modules/hr/News', () => ({ Notices: () => null }));
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
   useNavigation: () => ({ navigate: mockNavigate, goBack: jest.fn(), canGoBack: () => true }),
+  useIsFocused: () => true,
 }));
 jest.mock('react-redux', () => ({
   useDispatch: () => jest.fn(),
@@ -21,11 +30,12 @@ import { setLanguage } from '../localization';
 import { getNotifications, markNotificationAsRead } from '../services/api/notification.service';
 import { groupNotifications } from '../v2/modules/profile/notifications';
 import Notifications from '../v2/modules/profile/Notifications';
+import { PAGES } from '../v2/modules/simple';
 /* eslint-enable import/first */
 
 const METRICS = { insets: { top: 0, bottom: 0, left: 0, right: 0 }, frame: { x: 0, y: 0, width: 393, height: 852 } };
-const show = async () => {
-  const screen = render(<SafeAreaProvider initialMetrics={METRICS}><Notifications /></SafeAreaProvider>);
+const show = async (Page = Notifications) => {
+  const screen = render(<SafeAreaProvider initialMetrics={METRICS}><Page /></SafeAreaProvider>);
   await act(async () => {});
   return screen;
 };
@@ -59,9 +69,21 @@ test('opening a new notification marks it read and leads to its screen', async (
   expect(mockNavigate).toHaveBeenCalledWith('Leave request');
 });
 
-test('a failed load is not shown as an empty inbox', async () => {
+test('simple: a message about leave is marked read and leads to the answers, not to an empty form', async () => {
+  getNotifications.mockResolvedValue([row('n1', new Date().toISOString(), { read: 0, type: 'Leave', title: 'Leave answered' }), row('n2', null, { title: 'Plain news' })]);
+  const screen = await show(PAGES.Notifications);
+  await act(async () => { fireEvent.press(screen.getByLabelText(/^New, Leave answered/)); });
+  expect(markNotificationAsRead).toHaveBeenCalledWith('n1');
+  expect(screen.queryByLabelText(/^New/)).toBeNull();
+  await act(async () => { fireEvent.press(screen.getByLabelText('My requests')); });
+  expect(mockNavigate).toHaveBeenCalledWith('HR', { asked: true });
+  await act(async () => { fireEvent.press(screen.getByLabelText(/^Plain news/)); });
+  expect(screen.queryByLabelText('My requests')).toBeNull();
+});
+
+test.each([['standard', () => Notifications], ['simple', () => PAGES.Notifications]])('%s: a failed load is not shown as an empty inbox', async (name, page) => {
   getNotifications.mockRejectedValueOnce(new Error('secret server text'));
-  const screen = await show();
+  const screen = await show(page());
   expect(screen.queryByText('No notifications yet')).toBeNull();
   expect(screen.queryByText(/secret/)).toBeNull();
   getNotifications.mockResolvedValue([]);

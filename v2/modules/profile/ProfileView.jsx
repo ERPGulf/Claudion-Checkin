@@ -24,7 +24,7 @@ export function syncRow({ loading, error, waiting, attention, updated }, t) {
 }
 
 /** `apps`: [{ key, icon, name, meta, onPress }]. A missing value hides its line or row. */
-export default function ProfileView({ company, job, place, employee, apps = [], language, appearance, notifications, sync, version, settingsError, onRetrySettings, onBack, onLanguage, onAppearance, onNotifications, onCompany, onSync, onHelp, onVersion, onSignOut, children }) {
+export default function ProfileView({ company, job, place, employee, apps = [], language, appearance, design, role, notifications, sync, version, settingsError, onRetrySettings, onBack, onLanguage, onAppearance, onDesign, onRole, onNotifications, onCompany, onSync, onHelp, onVersion, onSignOut, children }) {
   const { t } = useT();
   const { name, initials } = useShell();
   const state = syncRow(sync, t);
@@ -38,6 +38,8 @@ export default function ProfileView({ company, job, place, employee, apps = [], 
           {place || employee ? <Txt s="bodyS" c="ink3">{[place, employee].filter(Boolean).join(' · ')}</Txt> : null}
         </View>
       </Card>
+
+      {role ? <Card flush style={LIST}><ListRow icon="flask-outline" title={t('Test role')} value={role} onPress={onRole} last /></Card> : null}
 
       {apps.length > 1 ? (
         <>
@@ -58,6 +60,7 @@ export default function ProfileView({ company, job, place, employee, apps = [], 
       <Card flush style={LIST}>
         <ListRow icon="language-outline" title={t('Language')} value={language} onPress={onLanguage} />
         <ListRow icon="moon-outline" title={t('Appearance')} value={appearance} onPress={onAppearance} />
+        <ListRow icon="color-palette-outline" title={t('App design')} value={design} onPress={onDesign} />
         <ListRow icon="notifications-outline" title={t('Notifications')} end={<RowValue label={notifications} />} onPress={onNotifications} last={!company} />
         {company ? <ListRow icon="business-outline" title={t('Company')} meta={company} onPress={onCompany} last /> : null}
       </Card>
@@ -110,6 +113,11 @@ export const appearanceOptions = (t) => [
   { value: 'light', icon: 'sunny-outline', title: t('Light') },
   { value: 'dark', icon: 'moon-outline', title: t('Dark') },
   { value: 'system', icon: 'phone-portrait-outline', title: t('Match phone'), meta: t('Follows your phone’s setting') },
+];
+
+export const designOptions = (t) => [
+  { value: 'standard', icon: 'list-outline', title: t('Standard'), meta: t('Lists and details') },
+  { value: 'simple', icon: 'grid-outline', title: t('Simple'), meta: t('Big buttons, few words') },
 ];
 
 /** Label and value lines in a sheet: company details, app version. */

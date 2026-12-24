@@ -13,6 +13,7 @@ Branch `feat/claudion-2.0`. Each line says where it can be signed off:
 | --- | --- |
 | Release (no `EXPO_PUBLIC_V2_SAMPLE_DATA`) | Attendance, plus HR self-service when the tenant's HR switch is on. Home appears only with two or more modules. Two-factor, Implementor, Stock and the AI assistant are hidden, so "Needs you" never shows yet. |
 | Sample (`EXPO_PUBLIC_V2_SAMPLE_DATA=1`) | All six modules. The four without a server method run on invented data and can only be checked for UI. |
+| Development (`npm start`) | As a release, plus **Profile → Test role**: Worker, Warehouse worker, Office worker, Remote worker, Manager. A role changes only what the 2.0 screens show; attendance rules and requests keep the server's real answer. Modules without a server method show invented data under a role. Roles are in `settings/testRole.js`. |
 
 ## Before release (decisions, not tests)
 

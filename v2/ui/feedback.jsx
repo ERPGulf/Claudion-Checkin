@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Modal, Pressable, View } from 'react-native';
 import BottomSheet from '../../components/common/BottomSheet';
 import PressableScale from '../../components/common/PressableScale';
@@ -141,10 +141,17 @@ const TOASTS = {
   announcementToast: ['action', 'megaphone-outline', 'onAction'],
 };
 
+/** True while the simple design's full-page tick is up: it already says what a success toast would say. Other toasts always show. */
+export const tickShowing = { current: false };
+
 /** Toast body. Screens call `Toast.show({ type, text1, text2, props: { action } })`. */
-export function ToastBody({ type = 'info', text1, text2, onPress, hide, props }) {
+export function ToastBody({ type = 'info', text1, text2, onPress, hide, props, isVisible = true }) {
   const { c } = useTheme();
   const { direction } = useT();
+  // Decided while it shows, so it doesn't flash up on its way out after the tick has gone.
+  const covered = useRef(false);
+  if (isVisible) covered.current = type === 'success' && tickShowing.current;
+  if (covered.current) return null;
   const [bg, icon, fg] = TOASTS[type] || TOASTS.info;
   return (
     <View style={{ direction, alignSelf: 'stretch', paddingHorizontal: SPACE.gutter }}>

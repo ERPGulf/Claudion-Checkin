@@ -11,6 +11,7 @@ import { useState, useEffect, useRef } from "react";
 import * as Font from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./services/queryClient";
 import { useDispatch, useSelector } from "react-redux";
@@ -38,6 +39,7 @@ import {
 import { registerSessionCleanupHandler } from "./services/api/apiClient";
 import { clearOfflineAttendance } from "./services/offline/AttendanceQueueService";
 import { hydrate as hydrateAppearance } from "./settings/appearance";
+import { hydrate as hydrateDesign } from "./settings/appDesign";
 // TEMPORARY: New Home Experience experiment — remove with the feature.
 import { hydrate as hydrateHomeExperience } from "./settings/homeExperience";
 import { hydrate as hydrateOfflineSyncAlerts } from "./settings/offlineSyncAlerts";
@@ -147,14 +149,14 @@ export default function App() {
         SplashScreen.preventAutoHideAsync().catch(() => {});
 
         // Load fonts
-        const IconAssets = cacheFonts([Ionicons.font, V2_FONTS]);
+        const IconAssets = cacheFonts([Ionicons.font, MaterialCommunityIcons.font, V2_FONTS]);
         await Promise.all([...IconAssets]);
 
-        // Both must resolve before the navigator mounts. Appearance decides the
-        // palette of the first paint; the Home variant decides which screen
+        // All must resolve before the navigator mounts. Appearance decides the
+        // palette of the first paint; the design and the Home variant decide which screen
         // component mounts, and getting it wrong remounts Home and fires its
         // focus effects (and their network calls) twice.
-        await Promise.all([hydrateAppearance(), hydrateHomeExperience(), hydrateLocale()]);
+        await Promise.all([hydrateAppearance(), hydrateDesign(), hydrateHomeExperience(), hydrateLocale()]);
 
         // Not awaited with the two above: the banner is an overlay, so the worst
         // case is one frame before the preference lands. Blocking the splash on

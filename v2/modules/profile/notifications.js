@@ -46,7 +46,8 @@ export function groupNotifications(list, t, language, now = new Date()) {
     const unread = Number(item.read) === 0;
     if (unread) group.unread += 1;
     const text = String(item.notification || '').replace(/\s+/g, ' ').trim();
-    group.items.push({ key: item.name || `n-${index}`, source: item, icon, tone, unread, title: item.title || t('Notification'), meta: [area && t(area), when(date, now, language), text].filter(Boolean).join(' · ') });
+    const time = when(date, now, language);
+    group.items.push({ key: item.name || `n-${index}`, source: item, kind: normalizeType(item.type), icon, tone, unread, title: item.title || t('Notification'), when: time, text, meta: [area && t(area), time, text].filter(Boolean).join(' · ') });
   });
   return [...groups.values()].filter((group) => group.items.length);
 }
@@ -58,5 +59,5 @@ export function describeNotification(item, t, language, now = new Date()) {
   const days = date ? daysAgo(date, now) : null;
   const time = formatClock(date);
   const stamp = !date ? '' : days === 0 ? t('today, {{time}}', { time }) : days === 1 ? t('yesterday, {{time}}', { time }) : `${formatDay(date, language, { weekday: true })} · ${time}`;
-  return { title: item.title || t('Notification'), body: item.notification || '', foot: [area && t(area), stamp].filter(Boolean).join(' · '), route, action: action && t(action) };
+  return { kind: normalizeType(item.type), title: item.title || t('Notification'), body: item.notification || '', foot: [area && t(area), stamp].filter(Boolean).join(' · '), route, action: action && t(action) };
 }

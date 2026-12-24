@@ -17,7 +17,8 @@
  *             employee_records, complaints, expense_claim,
  *             employee_resignation
  *
- *   strings   offline_attendance_version ("1")
+ *   strings   offline_attendance_version ("1"),
+ *             app_design ("standard" | "simple", read by settings/appDesign.js)
  *
  * `geo_tagging` is the tenant's automatic-attendance switch
  * (`ATTENDANCE_FEATURES.AUTO_ATTENDANCE`) and the one exception to the rules
@@ -141,6 +142,7 @@ export function emptyFeatureSettings() {
     complaints: null,
     expense_claim: null,
     employee_resignation: null,
+    app_design: null,
     attendance_action: {
       offline_attendance: null,
       offline_attendance_version: null,
@@ -183,6 +185,7 @@ export function normalizeFeatureSettings(raw) {
   for (const key of Object.values(FEATURES)) {
     settings[key] = normalizeBoolean(body[key]);
   }
+  settings.app_design = normalizeString(body.app_design);
 
   const attendance =
     body.attendance_action &&
@@ -232,7 +235,8 @@ export function hasRecognizedFeatureSettings(raw) {
 /**
  * Missing fields in a refresh cannot retract a previously explicit answer —
  * except `geo_tagging`, which is never carried over: a cached `true` must not
- * keep background location on once a fresh answer stops saying so.
+ * keep background location on once a fresh answer stops saying so. Nor is
+ * `app_design`: a company that empties the field gets the default back.
  */
 export function mergeFeatureSettings(previous, next) {
   if (!previous) return next;
@@ -254,6 +258,7 @@ export function mergeFeatureSettings(previous, next) {
     delete merged._explicitNullFields;
   }
   merged.attendance_action.geo_tagging = next?.attendance_action?.geo_tagging ?? null;
+  merged.app_design = next?.app_design ?? null;
   return merged;
 }
 

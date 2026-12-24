@@ -5,8 +5,7 @@ import useRequestHistory from '../../../hooks/useRequestHistory';
 import { getExpenseClaims } from '../../../services/api/expense.service';
 import { getLeaveApplications } from '../../../services/api/leave.service';
 import { FEATURES } from '../../../utils/featureSettings';
-import { SAMPLE_DATA } from '../../flags';
-import { useModules } from '../../navigation/modules';
+import { useModules, useSample } from '../../navigation/modules';
 import { useT } from '../../strings';
 import HomeView from './HomeView';
 import sampleCards from './sample';
@@ -49,7 +48,7 @@ export default function Home() {
   const loaded = !leaves.isLoading && !expenses.isLoading && !leaves.isError && !expenses.isError;
   const requests = loaded ? openRequests({ leaves: leaves.items, expenses: expenses.items }, t, language) : null;
   const compact = modules.length > 2;
-  const sample = SAMPLE_DATA ? sampleCards(t) : {};
+  const sample = useSample() ? sampleCards(t) : {};
 
   return (
     <HomeView

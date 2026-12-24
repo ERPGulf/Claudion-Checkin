@@ -10,4 +10,7 @@ export const V2_FONTS = {
   NotoSansArabic_400Regular: require('../../assets/fonts/NotoSansArabic_400Regular.ttf'),
   NotoSansArabic_500Medium: require('../../assets/fonts/NotoSansArabic_500Medium.ttf'),
   NotoSansArabic_600SemiBold: require('../../assets/fonts/NotoSansArabic_600SemiBold.ttf'),
+  // The simple design (v2/modules/simple). One design for both scripts.
+  ReadexPro_500Medium: require('../../assets/fonts/ReadexPro_500Medium.ttf'),
+  ReadexPro_700Bold: require('../../assets/fonts/ReadexPro_700Bold.ttf'),
 };

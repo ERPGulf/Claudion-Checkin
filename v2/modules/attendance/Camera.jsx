@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import React, { useEffect } from 'react';
 import { AccessibilityInfo, Linking, Platform } from 'react-native';
 import { Image } from 'expo-image';
@@ -11,8 +12,8 @@ import { COMPANY } from './sample';
 
 const FILL = { flex: 1 };
 
-/** Route `Attendance camera`. The punch and the upload live in the shared hook. */
-export default function Camera() {
+/** Route `Attendance camera`. The punch and the upload live in the shared hook. `view` draws the page. */
+export default function Camera({ view: Page = CameraView }) {
   const { t } = useT();
   const navigation = useNavigation();
   const { permission, requestPermission, cameraRef, facing, toggleCameraFacing, takePicture, photo, retake, checkin, isLoading, handleChecking } = useAttendanceCamera({ onDone: navigation.goBack });
@@ -30,7 +31,7 @@ export default function Camera() {
   else if (granted) feed = <DeviceCamera ref={cameraRef} facing={facing} style={FILL} />;
 
   return (
-    <CameraView
+    <Page
       step={photo ? 'photo' : permission && !granted ? 'permission' : 'camera'}
       out={out}
       company={SAMPLE_DATA ? COMPANY : undefined}

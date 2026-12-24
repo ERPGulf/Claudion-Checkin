@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import React from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
@@ -8,8 +9,8 @@ import { useT } from '../../strings';
 import { describeNotification, groupNotifications } from './notifications';
 import NotificationsView from './NotificationsView';
 
-/** Push notifications open this route by name. */
-export default function Notifications() {
+/** Push notifications open this route by name. `view` and `places` (route → where its button leads) are for the simple design. */
+export default function Notifications({ view: View = NotificationsView, places = {} }) {
   const { t, language } = useT();
   const navigation = useNavigation();
   const settings = useSelector(selectFeatureSettings);
@@ -17,7 +18,7 @@ export default function Notifications() {
   const opened = inbox.selected ? describeNotification(inbox.selected, t, language) : null;
   if (opened?.route && !isRouteEnabled(settings, opened.route)) opened.action = undefined;
   return (
-    <NotificationsView
+    <View
       groups={groupNotifications(inbox.list, t, language)}
       unread={inbox.unreadCount}
       loading={inbox.loading}
@@ -28,7 +29,7 @@ export default function Notifications() {
       onOpen={inbox.openNotification}
       opened={opened}
       onClose={inbox.closeNotification}
-      onAction={() => { inbox.closeNotification(); navigation.navigate(opened.route); }}
+      onAction={() => { inbox.closeNotification(); navigation.navigate(...(places[opened.route] || [opened.route])); }}
     />
   );
 }

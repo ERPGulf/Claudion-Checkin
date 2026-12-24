@@ -5,12 +5,12 @@ import { useT } from '../../strings';
 import { SPACE, useTheme } from '../../theme';
 import { Button, Card, Empty, Header, ListRow, ModuleHeader, Screen, SectionHead, Status, Txt } from '../../ui';
 
-/** E17. `groups`: [{ title, items: [{ id, icon, title, meta, fresh }] }]. */
-export function NoticesView({ groups, onOpen }) {
+/** E17. `groups`: [{ title, items: [{ id, icon, title, meta, fresh }] }]. `onBack` only where it is not a tab. */
+export function NoticesView({ groups, onOpen, onBack }) {
   const { t } = useT();
   const fresh = groups.flatMap((group) => group.items).filter((item) => item.fresh).length;
   return (
-    <Screen tabbed header={<ModuleHeader title={t('HR self-service')} subtitle={fresh ? t('{{count}} new notices', { count: fresh }) : t('Notices')} />}>
+    <Screen tabbed header={onBack ? <Header title={t('Notices')} onBack={onBack} /> : <ModuleHeader title={t('HR self-service')} subtitle={fresh ? t('{{count}} new notices', { count: fresh }) : t('Notices')} />}>
       {groups.map(({ title, items }) => (
         <React.Fragment key={title}>
           <SectionHead title={title} />

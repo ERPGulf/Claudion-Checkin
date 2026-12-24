@@ -24,6 +24,7 @@ jest.mock('expo-splash-screen', () => ({
   hideAsync: jest.fn().mockResolvedValue(),
 }));
 jest.mock('@expo/vector-icons/Ionicons', () => ({ font: {} }));
+jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => ({ font: {} }));
 jest.mock('expo-updates', () => ({
   isEnabled: true,
   checkForUpdateAsync: jest.fn(),

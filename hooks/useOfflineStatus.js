@@ -196,10 +196,15 @@ export default function useOfflineStatus() {
     [refreshCounts],
   );
 
-  // Queue depth.
+  // Queue depth. Also where "syncing" ends for a run that found nothing to send:
+  // it announces no FINISH, only this change.
   useEffect(() => {
-    refreshCounts();
-    return addQueueChangeListener(refreshCounts);
+    const read = () => {
+      setSyncing((was) => was && readIsSyncing());
+      refreshCounts();
+    };
+    read();
+    return addQueueChangeListener(read);
   }, [refreshCounts]);
 
   /**

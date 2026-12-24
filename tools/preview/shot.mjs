@@ -22,7 +22,7 @@ if (!codes.length) { console.error('Give at least one screen code, e.g. B1'); pr
 const lang = flag('--ar') ? 'ar' : 'en';
 const dark = flag('--dark') || (lang === 'ar' && !flag('--light'));
 
-const MODULE = { S: ['auth'], H: ['home'], A: ['attendance'], B: ['attendance'], C: ['requests'], D: ['requests'], E: ['hr'], G: ['assistant'], T: ['implementor'], K: ['stock'], F: ['twofactor'], P: ['profile'], N: ['profile'], X: ['system'] };
+const MODULE = { S: ['auth'], H: ['home'], A: ['attendance'], B: ['attendance'], C: ['requests'], D: ['requests'], E: ['hr'], G: ['assistant'], T: ['implementor'], K: ['stock'], F: ['twofactor'], P: ['profile'], N: ['profile'], X: ['system'], Y: ['simple'] };
 const modules = [...new Set(codes.flatMap((code) => MODULE[code[0]]))];
 const out = join(here, 'out', `${codes[0]}-${codes.at(-1)}-${lang}${dark ? '-dark' : ''}`);
 mkdirSync(out, { recursive: true });
@@ -81,7 +81,7 @@ await build({
 
 const fontDir = join(root, 'assets/fonts');
 const faces = readdirSync(fontDir).filter((f) => f.endsWith('.ttf')).map((f) => [f.replace('.ttf', ''), join(fontDir, f)]);
-faces.push(['Ionicons', join(root, 'node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Ionicons.ttf')]);
+for (const set of ['Ionicons', 'MaterialCommunityIcons']) faces.push([set, join(root, `node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/${set}.ttf`)]);
 const css = faces.map(([n, f]) => `@font-face{font-family:'${n}';src:url('${pathToFileURL(f)}')}`).join('');
 writeFileSync(join(out, 'screen.html'), `<!doctype html><meta charset=utf-8><style>${css}html,body,#root{margin:0;height:100%;display:flex;flex:1;flex-direction:column;overflow:hidden}*{scrollbar-width:none}</style>${faces.map(([n]) => `<i style="font-family:'${n}';position:absolute;opacity:0">a</i>`).join('')}<div id=root></div><script src=app.js></script>`);
 

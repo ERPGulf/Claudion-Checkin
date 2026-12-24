@@ -4,7 +4,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 jest.mock('../v2/flags', () => ({ V2_UI: true, SAMPLE_DATA: false }));
-jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
+jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null, MaterialCommunityIcons: () => null }));
+// PAGES loads every simple page; only the ones tested here are real.
+jest.mock('../v2/modules/attendance/Camera', () => () => null);
+jest.mock('../v2/modules/simple/Home', () => () => null);
+jest.mock('../v2/modules/simple/Leave', () => () => null);
+jest.mock('../v2/modules/profile/Profile', () => () => null);
+jest.mock('@react-navigation/native', () => ({ ...jest.requireActual('@react-navigation/native'), useNavigation: () => ({ setOptions: jest.fn() }), useIsFocused: () => true }));
 jest.mock('../hooks/useAttachmentPicker', () => jest.fn());
 jest.mock('@react-native-community/datetimepicker', () => 'DateTimePicker');
 jest.mock('react-native-toast-message', () => ({ __esModule: true, default: { show: jest.fn() } }));
@@ -20,6 +26,7 @@ import { getLoanApplications } from '../services/api/loanApplication.service';
 import { getShortcut1, getShortcut2, getShortcut3 } from '../services/api/records.service';
 import { buildSettingsScope, normalizeFeatureSettings } from '../utils/featureSettings';
 import { translate } from '../v2/strings';
+import { PAGES } from '../v2/modules/simple';
 import { routes, tabs } from '../v2/modules/hr';
 import Documents from '../v2/modules/hr/Documents';
 import { describeDocument } from '../v2/modules/hr/documents';
@@ -153,5 +160,29 @@ describe('documents', () => {
     expect(screen.queryByText('Passport')).toBeNull();
     fireEvent.press(await screen.findByText('Health card'));
     expect(navigation.navigate).toHaveBeenCalledWith('HR document', { slot: 2, title: 'Health card' });
+  });
+});
+
+describe('simple: what became of a request', () => {
+  const leave = (status, more) => ({ name: 'LAP-1', leave_type: 'Annual leave', from_date: '2026-12-21', to_date: '2026-12-24', total_leave_days: 4, posting_date: '2026-12-13', status, ...more });
+  const Detail = PAGES['HR request detail'];
+  const Asked = (props) => <Detail {...props} route={{ params: { id: 'leave:LAP-1' } }} />;
+
+  it.each([['Open', 'Pending'], ['Approved', 'Approved'], ['Rejected', 'Rejected']])('%s: the answer first, then what was asked', async (status, word) => {
+    getLeaveApplications.mockResolvedValue({ message: [leave(status)] });
+    const screen = await show(Asked);
+    await screen.findByText(word);
+    ['Sent 13 Dec', 'Annual leave', '4 days', '21–24 Dec'].forEach((text) => screen.getByText(text));
+    expect(Boolean(screen.queryByText('Ask HR why.'))).toBe(status === 'Rejected');
+    // Nothing was written and nothing was added, so there is nothing to say about it.
+    expect(screen.queryByText('None')).toBeNull();
+    expect(screen.queryByText('Open the file')).toBeNull();
+  });
+
+  it('a failed load is not "not in your list"', async () => {
+    getLeaveApplications.mockRejectedValue(new Error('secret'));
+    const screen = await show(Asked);
+    fireEvent.press(await screen.findByLabelText('Try again'));
+    expect(screen.queryByText('This request isn’t in your list')).toBeNull();
   });
 });

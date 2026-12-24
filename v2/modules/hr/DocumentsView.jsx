@@ -5,13 +5,13 @@ import { useT } from '../../strings';
 import { RADIUS, SPACE } from '../../theme';
 import { Banner, Bone, Card, DetailCard, Empty, Header, ListRow, LoadError, ModuleHeader, Reveal, Screen, SkeletonList, Status, Txt, useEnter } from '../../ui';
 
-/** E14. `documents`: describeDocument() results with a `slot`. */
-export function DocumentsView({ documents, loading, failed, onRetry, onRefresh, onOpen }) {
+/** E14. `documents`: describeDocument() results with a `slot`. `onBack` only where it is not a tab. */
+export function DocumentsView({ documents, loading, failed, onRetry, onRefresh, onOpen, onBack }) {
   const { t } = useT();
   const soon = documents.filter((doc) => doc.state?.days != null).sort((a, b) => a.state.days - b.state.days)[0];
   const ready = !loading && !failed;
   return (
-    <Screen tabbed header={<ModuleHeader title={t('HR self-service')} subtitle={ready && documents.length ? t('{{count}} documents', { count: documents.length }) : t('Documents')} />} onRefresh={onRefresh}>
+    <Screen tabbed header={onBack ? <Header title={t('Documents')} onBack={onBack} /> : <ModuleHeader title={t('HR self-service')} subtitle={ready && documents.length ? t('{{count}} documents', { count: documents.length }) : t('Documents')} />} onRefresh={onRefresh}>
       {soon ? <Banner tone="warn" title={soon.state.days ? t('{{name}} expires in {{count}} days', { name: soon.title, count: soon.state.days }) : t('{{name}} expires today', { name: soon.title })} body={t('Ask HR how to renew it.')} /> : null}
       {loading ? <SkeletonList rows={3} /> : null}
       {!loading && documents.length ? (
