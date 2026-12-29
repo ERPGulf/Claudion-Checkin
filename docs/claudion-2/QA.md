@@ -17,7 +17,7 @@ Branch `feat/claudion-2.0`. Each line says where it can be signed off:
 
 ## Before release (decisions, not tests)
 
-- [ ] **Version and runtime.** This branch still has version 1.2.1 and runtime `1.2.1-sdk57-background-sync-v1`, the same as the 1.2.1 builds in the stores, and no native changes from `main`. An OTA from this branch to `production` would replace the 1.x interface on every installed 1.2.1. Decide between a new binary (bump `app.json`, `Info.plist`, `Expo.plist`; see `docs/architecture/releases-and-versioning.md`) and a deliberate OTA.
+- [ ] **Version and runtime.** This branch still has version 1.2.1 and runtime `1.2.1-sdk57-background-sync-v1`, the same as the 1.2.1 builds in the stores, but newer Expo native packages than those builds (57.0.27 to 57.0.34, updated 2026-12-29; list in `ios/Podfile.lock`). An OTA would run the newer JS on the older native code. An OTA from this branch to `production` would replace the 1.x interface on every installed 1.2.1. Decide between a new binary (bump `app.json`, `Info.plist`, `Expo.plist`; see `docs/architecture/releases-and-versioning.md`) and a deliberate OTA.
 - [ ] **No switch back.** `V2_UI` in `v2/flags.js` is a constant, so a build from this branch has no way back to 1.x except rollback to the previous OTA or binary. Note the rollback group before publishing.
 - [ ] **Upgrade path** (Server, Phone). Install 1.2.1, sign in, queue an automatic punch offline, then update. Expect: still signed in, the saved punch is sent, nothing in the persisted Redux state breaks the new screens.
 
