@@ -274,7 +274,7 @@ it('keeps rejected sign-in OTP on the OTP step, clears its value, and never auto
   client.complete.mockRejectedValueOnce(new AuthError('INVALID_OR_EXPIRED_OTP', 'untrusted backend text', { httpStatus: 417 }));
   await enterOtp(view);
   expect(view.result.current).toMatchObject({ step: 'OTP', otp: '' });
-  expect(view.result.current.otpError).toContain('invalid or expired');
+  expect(view.result.current.otpError).toContain('wrong or has expired');
   expect(client.sendOtp).toHaveBeenCalledTimes(1);
   expect(JSON.stringify(console.log.mock.calls)).not.toContain('untrusted backend text');
   view.unmount();
@@ -288,7 +288,7 @@ it('returns signup OTP rejection to the OTP step while retaining the chosen pass
   client.complete.mockRejectedValueOnce(new AuthError('INVALID_OR_EXPIRED_OTP', 'untrusted', { httpStatus: 417 }));
   await act(async () => { await view.result.current.submitNewPassword(); });
   expect(view.result.current).toMatchObject({ step: 'OTP', otp: '', newPassword: PASSWORD, confirmPassword: PASSWORD });
-  expect(view.result.current.otpError).toContain('invalid or expired');
+  expect(view.result.current.otpError).toContain('wrong or has expired');
   await enterOtp(view, '271828');
   expect(view.result.current.step).toBe('PASSWORD_OPTION');
   await act(async () => { await view.result.current.submitNewPassword(); });
@@ -485,7 +485,7 @@ it('returns a refused recovery OTP to verification with its password draft and n
   client.setPasswordWithOtp.mockRejectedValueOnce(new AuthError('INVALID_OR_EXPIRED_OTP', 'untrusted', { httpStatus: 417 }));
   await act(async () => { await view.result.current.submitNewPassword(); });
   expect(view.result.current).toMatchObject({ step: 'OTP', otp: '', newPassword: PASSWORD, confirmPassword: PASSWORD });
-  expect(view.result.current.otpError).toContain('invalid or expired');
+  expect(view.result.current.otpError).toContain('wrong or has expired');
   expect(client.begin).toHaveBeenCalledTimes(1);
   expect(client.sendOtp).toHaveBeenCalledTimes(1);
   expect(completeMobileSignIn).not.toHaveBeenCalled();

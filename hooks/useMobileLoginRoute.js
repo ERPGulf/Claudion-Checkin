@@ -10,11 +10,11 @@ import { selectIsLoggedIn } from '../redux/Slices/AuthSlice';
  * hardware button do to it. Moved unchanged out of screens/MobileLogin.jsx so
  * the 1.x and 2.0 screens share it.
  */
-export default function useMobileLoginRoute() {
+export default function useMobileLoginRoute(options) {
   const navigation = useNavigation();
   // One hook owns the whole flow. Native screens receive it through context;
   // credentials never become route params or navigator state.
-  const login = useMobileLogin();
+  const login = useMobileLogin(options);
   const store = useStore();
   const cancelFlowRef = useRef(login.cancelFlow);
   cancelFlowRef.current = login.cancelFlow;

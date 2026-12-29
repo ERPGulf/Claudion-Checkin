@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Linking, Platform } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import useMobileLoginRoute from '../../../hooks/useMobileLoginRoute';
@@ -13,28 +14,25 @@ import NumberView from './NumberView';
 import PasswordView from './PasswordView';
 import SetupView from './SetupView';
 import { switchLanguage } from './WelcomeScreen';
-import { chooseCompany, companyError } from './company';
+import { chooseCompany, companyError, typedCompany } from './company';
+
+// WhatsApp's own links. Android has no "just open" link, so it opens the chat picker.
+const WHATSAPP = Platform.OS === 'ios' ? 'whatsapp://app' : 'whatsapp://send';
 
 /**
  * S4, S5, S7, S8 and the mobile side of S6: one view per step of
- * hooks/useMobileLogin. The company comes from the welcome screen as a route
- * param, or from the last successful sign-in; without either it is asked here.
+ * hooks/useMobileLogin. The company comes checked from the welcome screen as route
+ * params, or from the last successful sign-in; without either it is asked here.
  */
 export default function MobileLoginScreen() {
   const { t, language } = useT();
-  const { login, step, busy, onBack, showBack, navigation } = useMobileLoginRoute();
-  const given = useRoute().params?.company || '';
+  const { company: given = '', companyUrl = '' } = useRoute().params || {};
+  const { login, step, busy, onBack, showBack, navigation } = useMobileLoginRoute({ checkedUrl: companyUrl });
   const [company, setCompany] = useState(given);
   const [provisioned, setProvisioned] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [noWhatsApp, setNoWhatsApp] = useState(false);
   const name = useSelector((state) => state.user?.fullname);
-
-  const applied = useRef(false);
-  useEffect(() => {
-    if (applied.current || login.isHydrating) return;
-    applied.current = true;
-    if (given) chooseCompany(login, given);
-  }, [given, login]);
 
   useEffect(() => {
     let mounted = true;
@@ -48,15 +46,13 @@ export default function MobileLoginScreen() {
   useEffect(() => { if (leaving && step === 'MOBILE') navigation.popTo('login'); }, [leaving, step, navigation]);
   const onPassword = provisioned ? () => { login.cancelFlow(); setLeaving(true); } : undefined;
 
-  const wrongCompany = companyError(login, t);
-  useEffect(() => { if (wrongCompany) setCompany(''); }, [wrongCompany]);
-
   // The first step arrives with the screen's own push; every later one settles in.
   const show = (key, view) => <Appear when={key} initial={false} rise={4} style={{ flex: 1 }}>{view}</Appear>;
 
   if (login.isHydrating) return <Screen />;
 
-  const label = company || login.backendUrl.replace(/^https?:\/\//i, '');
+  const typed = typedCompany(login);
+  const label = company || typed.trim() || login.backendUrl.replace(/^https?:\/\//i, '');
   const common = { company: label, busy, onBack: showBack ? onBack : undefined };
   const message = (...shown) => (shown.includes(login.error) ? '' : login.error);
 
@@ -76,6 +72,9 @@ export default function MobileLoginScreen() {
         fieldError={login.otpError}
         error={message(login.otpError)}
         note={passwordFollows ? t('We check the code when you save your password.') : undefined}
+        noWhatsApp={noWhatsApp}
+        onWhatsApp={() => { Linking.openURL(WHATSAPP).catch(() => setNoWhatsApp(true)); }}
+        onChangeNumber={login.passwordMode ? undefined : login.changeNumber}
         seconds={login.resendSeconds}
         onResend={login.resendOtp}
         onSubmit={login.submitOtp}
@@ -127,17 +126,20 @@ export default function MobileLoginScreen() {
     );
   }
 
-  if (!login.backendUrl && (!company || wrongCompany)) {
-    const typed = login.discovery === 'server' ? login.serverAddress : login.companyCode;
+  if (!login.backendUrl && !login.companyUrl) {
+    const check = async () => {
+      const found = await login.checkCompany();
+      if (found) setCompany(found.name || typed.trim());
+    };
     return show('COMPANY',
       <CompanyView
         value={typed}
         onChange={(text) => chooseCompany(login, text)}
-        error={wrongCompany}
+        error={companyError(login, t)}
         busy={busy}
-        onContinue={() => { chooseCompany(login, typed); setCompany(typed.trim()); }}
+        onContinue={check}
         onScan={() => { login.cancelFlow(); navigation.navigate('Qrscan'); }}
-        onBack={given ? undefined : common.onBack}
+        onBack={common.onBack}
         onLanguage={() => switchLanguage(language)}
       />
     );

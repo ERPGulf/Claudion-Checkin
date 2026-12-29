@@ -5,26 +5,20 @@ import { t as appT } from '../../../localization';
 /** The design's sentence for a code that does not exist. */
 export const NOT_FOUND_COPY = 'We can’t find that company. Check the code or ask your HR team.';
 
-// hooks/useMobileLogin reports these two in its general `error`. Both are about
-// the company field, so the screen goes back to it. If that copy ever changes,
-// the message still shows, on the mobile number step.
+// The same thing in hooks/useMobileLogin, whose wording the 1.x screen also uses.
 const NOT_FOUND = "We couldn't find that company code. Check the code and try again.";
-const UNREACHABLE = "We couldn't connect to that server. Check the address and try again.";
 
 /** One field takes both: a code has no dot, colon or slash, an address does. */
 export const isServerAddress = (text) => /[.:/]/.test(text);
 
-export const companyError = (login, t) => {
-  if (login.backendUrl) return '';
-  if (login.companyCodeError || login.serverAddressError) return login.companyCodeError || login.serverAddressError;
-  if (!login.error) return '';
-  if (login.error === appT(NOT_FOUND)) return t(NOT_FOUND_COPY);
-  return login.error === appT(UNREACHABLE) ? login.error : '';
-};
+/** On the company step every problem belongs to the company field. */
+export const companyError = (login, t) =>
+  login.companyCodeError || login.serverAddressError || (login.error === appT(NOT_FOUND) ? t(NOT_FOUND_COPY) : login.error);
 
-/** Hands what was typed to the sign-in hook, which looks it up with the number. */
+export const typedCompany = (login) => (login.discovery === 'server' ? login.serverAddress : login.companyCode);
+
+/** Hands what was typed to the sign-in hook; `checkCompany()` then looks it up. */
 export const chooseCompany = (login, text) => {
-  if (login.backendUrl) login.changeCompany();
   const server = isServerAddress(text);
   login.setDiscovery(server ? 'server' : 'company');
   (server ? login.setServerAddress : login.setCompanyCode)(text);

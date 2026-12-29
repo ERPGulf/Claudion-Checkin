@@ -346,7 +346,7 @@ it('keeps an invalid sign-in OTP on verification and allows correction without a
   await enterOtp(screen);
   expectStep('OTP');
   expect(screen.getByLabelText('Verification code').props.value).toBe('');
-  expect(screen.getAllByText(/invalid or expired/)).toHaveLength(2);
+  expect(screen.getAllByText(/wrong or has expired/)).toHaveLength(2);
   expect(screen.getByLabelText('Verify code').props.accessibilityState.disabled).toBe(true);
   signinError = '';
   await enterOtp(screen, '271828');

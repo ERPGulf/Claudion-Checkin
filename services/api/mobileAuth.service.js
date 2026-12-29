@@ -129,6 +129,33 @@ export const getMobileAuthClient = (baseUrl) => {
 };
 
 /**
+ * Checks a company's server before the mobile number is asked, and gives the
+ * company's name where the server sends one (older servers do not). The SDK has
+ * no such call, so this uses the same service token and transport; the token
+ * lives only inside this function.
+ */
+export const checkMobileCompany = async (baseUrl) => {
+  getMobileAuthClient(baseUrl); // Throws for anything but an HTTPS origin, before a request.
+  const get = (method, options) => authTransport.request({
+    method: "GET", url: `${baseUrl}/api/method/employee_app.${method}`, ...options,
+  });
+  const { status, body } = await get("authentication.master_token");
+  const token = body?.data?.access_token;
+  if (status !== 200 || !nonblank(token)) {
+    throw new AuthError("MASTER_TOKEN_FAILED", "Company check failed.", { httpStatus: status });
+  }
+  try {
+    // The name is a nicety: a server without it, or a slow one, never blocks sign-in.
+    const answer = await get("modules.api.get_app_requirements", {
+      headers: { Authorization: `Bearer ${token}` }, timeoutMs: 5000,
+    });
+    return normalizeIdentifier(answer.body?.message?.company_name) || "";
+  } catch {
+    return "";
+  }
+};
+
+/**
  * SDK `id` is the canonical identity; SDK `name` is only a display name.
  * Keep explicit attendance codes when supplied. A verified canonical docname
  * supplies the app's employee identifier when the profile omits those codes.

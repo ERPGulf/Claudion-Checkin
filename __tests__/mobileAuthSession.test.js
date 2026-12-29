@@ -9,7 +9,7 @@ import { createAuthClient } from "@erpgulf/auth-sdk";
 import * as apiClient from "../services/api/apiClient";
 import { getNotifications } from "../services/api/notification.service";
 import { Toast } from "react-native-toast-message/lib/src/Toast";
-import { completeMobileSignIn, getMobileAuthClient, resolveMobileEmployeeIdentity } from "../services/api/mobileAuth.service";
+import { checkMobileCompany, completeMobileSignIn, getMobileAuthClient, resolveMobileEmployeeIdentity } from "../services/api/mobileAuth.service";
 import { invalidateAuthSession, getAuthSessionGeneration } from "../utils/authSessionGuard";
 import { CONFIG_KEY } from "../services/offline/attendanceConfigCache";
 import { SESSION_STATE_KEY } from "../utils/attendanceSessionState";
@@ -412,6 +412,30 @@ describe("SDK transport", () => {
     expect(error).toMatchObject({ code: "NETWORK_ERROR" });
     expect(error.cause).toBeUndefined();
     expect(error.message).not.toContain("fake-master-token");
+  });
+
+  it("checks a company with the service token and returns the name its server sends", async () => {
+    replies((url) => [200, url.endsWith("master_token") ? masterBody : { message: { minimum_version: "", company_name: " Fake Company " } }]);
+    await expect(checkMobileCompany("https://check-1.example.test")).resolves.toBe("Fake Company");
+    const [url, init] = expoFetch.mock.calls[1];
+    expect(url).toBe("https://check-1.example.test/api/method/employee_app.modules.api.get_app_requirements");
+    expect(init).toMatchObject({ method: "GET", redirect: "error", credentials: "omit" });
+    expect(init.headers.Authorization).toBe("Bearer fake-master-token");
+    const logged = JSON.stringify(console.log.mock.calls);
+    expect(logged).not.toContain("fake-master-token");
+  });
+
+  it("accepts a company whose server has no name to give", async () => {
+    replies((url) => (url.endsWith("master_token") ? [200, masterBody] : [403, { exc_type: "PermissionError" }]));
+    await expect(checkMobileCompany("https://check-2.example.test")).resolves.toBe("");
+  });
+
+  it("refuses a server without this sign-in, and one that is not HTTPS before any request", async () => {
+    replies(() => [404, "<html>not here</html>"]);
+    await expect(checkMobileCompany("https://check-3.example.test")).rejects.toMatchObject({ code: "MASTER_TOKEN_FAILED", httpStatus: 404 });
+    expoFetch.mockClear();
+    await expect(checkMobileCompany("http://check-4.example.test")).rejects.toMatchObject({ code: "INVALID_BASE_URL" });
+    expect(expoFetch).not.toHaveBeenCalled();
   });
 
   it("logs SDK URLs, statuses and timing without credentials in development", async () => {

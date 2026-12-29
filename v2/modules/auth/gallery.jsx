@@ -44,10 +44,10 @@ function Settings() {
 export default {
   S1: <CompanyView value="RIMAL" onChange={noop} onContinue={noop} onScan={noop} onLanguage={noop} />,
   S2: Missing,
-  S3: <ScanView onPhotos={noop} onCompany={noop} onBack={noop} />,
+  S3: <ScanView onTorch={noop} onPhotos={noop} onCompany={noop} onBack={noop} />,
   S4: <NumberView company={COMPANY} value={NUMBER} onChange={noop} onSubmit={noop} onPassword={noop} onBack={noop} canFixCompany />,
-  S5: <CodeView company={COMPANY} number={NUMBER} sent value="482" onChange={noop} seconds={42} onResend={noop} onSubmit={noop} onPassword={noop} onBack={noop} />,
-  S6: <PasswordView company={COMPANY} name="Sara Al-Amri" code="HR-EMP-00214" value="synthetic1" onChange={noop} onSubmit={noop} onCode={noop} onForgot={noop} onOther={noop} onBack={noop} />,
+  S5: <CodeView company={COMPANY} number={NUMBER} sent value="482" onChange={noop} onWhatsApp={noop} onChangeNumber={noop} seconds={42} onResend={noop} onSubmit={noop} onPassword={noop} onBack={noop} />,
+  S6: <PasswordView company={COMPANY} name="Sara Al-Amri" returning code="HR-EMP-00214" value="synthetic1" onChange={noop} onSubmit={noop} onCode={noop} onForgot={noop} onOther={noop} onBack={noop} />,
   S7: NewPassword,
   S8: Setup,
   S9: Why,

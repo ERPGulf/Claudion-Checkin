@@ -24,18 +24,20 @@ const KINDS = {
 export function Button({ label, onPress, kind = 'primary', size = 'L', icon, disabled, loading, style, ...rest }) {
   const { c } = useTheme();
   const k = KINDS[kind];
-  const off = disabled || loading;
+  // A button that is working keeps its colour; grey means it cannot be used.
+  const off = disabled && !loading;
+  const inactive = !!(disabled || loading);
   return (
     <PressableScale
       onPress={onPress}
-      disabled={off}
+      disabled={inactive}
       accessibilityLabel={label}
-      accessibilityState={{ disabled: !!off, busy: !!loading }}
+      accessibilityState={{ disabled: inactive, busy: !!loading }}
       style={[frame(c, kind, size, off, size === 'L' && !!icon), style]}
       {...rest}
     >
       <Txt s="button" c={off ? 'ink3' : k.fg} style={{ flexShrink: 1 }}>{label}</Txt>
-      {loading ? <ActivityIndicator size="small" color={c.ink3} /> : icon ? <Icon name={icon} size={20} c={off ? 'ink3' : k.fg} /> : null}
+      {loading ? <ActivityIndicator size="small" color={c[k.fg]} /> : icon ? <Icon name={icon} size={20} c={off ? 'ink3' : k.fg} /> : null}
     </PressableScale>
   );
 }

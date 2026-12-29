@@ -12,14 +12,17 @@ export default function ScanScreen() {
   const { requestPermission, initializing, denied, scanned, handleBarCodeScanned, scanAgain, pickImage } = useQrScanner();
   const live = useScannerPreview({ initializing, denied });
   const [ready, setReady] = useState(false);
+  const [torch, setTorch] = useState(false);
 
-  // The camera stops while another screen is on top; cover it again until then.
-  useEffect(() => { if (!live) setReady(false); }, [live]);
+  // The camera stops while another screen is on top; cover it again until then, with the light off.
+  useEffect(() => { if (!live) { setReady(false); setTorch(false); } }, [live]);
 
   return (
     <ScanView
-      camera={live ? <CameraView barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={handleBarCodeScanned} onCameraReady={() => setReady(true)} style={StyleSheet.absoluteFill} type="back" /> : null}
+      camera={live ? <CameraView barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={handleBarCodeScanned} onCameraReady={() => setReady(true)} enableTorch={torch} style={StyleSheet.absoluteFill} type="back" /> : null}
       warming={!ready}
+      torch={torch}
+      onTorch={ready ? () => setTorch(!torch) : undefined}
       denied={denied}
       rejected={scanned}
       onAllow={requestPermission}

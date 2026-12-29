@@ -3,9 +3,9 @@ import React, { useEffect, useRef } from 'react';
 import { ActivityIndicator, Animated, View } from 'react-native';
 import { useT } from '../../strings';
 import { RADIUS, SPACE, useTheme } from '../../theme';
-import { Button, EASE_OUT, Empty, Header, Icon, Screen, Txt } from '../../ui';
+import { Button, EASE_OUT, Empty, Header, Icon, IconButton, Screen, Txt } from '../../ui';
 
-const FRAME = 220;
+const FRAME = 260;
 
 function Corner({ style }) {
   const { c } = useTheme();
@@ -13,8 +13,9 @@ function Corner({ style }) {
 }
 
 /**
- * The camera cannot be clipped to a rounded box safely on Android, so a frame in
- * the page colour is drawn over its corners instead.
+ * Fills whatever the header and the buttons leave. The camera cannot be clipped to
+ * a rounded box safely on Android, so a frame in the page colour is drawn over its
+ * corners instead.
  */
 function Viewfinder({ camera, warming }) {
   const { c } = useTheme();
@@ -27,7 +28,7 @@ function Viewfinder({ camera, warming }) {
     else Animated.timing(cover, { toValue: 0, duration: 200, easing: EASE_OUT, useNativeDriver: true }).start();
   }, [warming, cover]);
   return (
-    <View style={{ height: 392 + edge * 2, marginHorizontal: -edge, marginTop: 4 - edge }}>
+    <View style={{ flexGrow: 1, minHeight: 300 + edge * 2, marginHorizontal: -edge, marginTop: 4 - edge, marginBottom: -edge }}>
       <View style={{ position: 'absolute', top: edge, bottom: edge, start: edge, end: edge, backgroundColor: c.brand }}>{camera}</View>
       <Animated.View pointerEvents="none" accessibilityElementsHidden={!warming} importantForAccessibility={warming ? 'auto' : 'no-hide-descendants'} style={{ position: 'absolute', top: edge, bottom: edge, start: edge, end: edge, backgroundColor: c.brand, alignItems: 'center', justifyContent: 'center', opacity: cover }}>
         <Icon name="qr-code-outline" size={96} c="onDark2" style={{ opacity: 0.6 }} />
@@ -45,12 +46,13 @@ function Viewfinder({ camera, warming }) {
   );
 }
 
-/** S3. `camera` is the live preview; `warming` covers it until the first picture. */
-export default function ScanView({ camera, warming = true, denied, rejected, onAllow, onAgain, onPhotos, onCompany, onBack }) {
+/** S3. `camera` is the live preview; `warming` covers it until the first picture. `onTorch` only once the camera runs. */
+export default function ScanView({ camera, warming = true, torch, onTorch, denied, rejected, onAllow, onAgain, onPhotos, onCompany, onBack }) {
   const { t } = useT();
+  const light = onTorch ? <IconButton kind={torch ? 'accent' : 'outline'} icon={torch ? 'flashlight' : 'flashlight-outline'} label={torch ? t('Turn off the light') : t('Turn on the light')} onPress={onTorch} /> : null;
   return (
     <Screen
-      header={<Header title={t('Scan company QR')} subtitle={t('Point the camera at the QR code your company gave you')} onBack={onBack} />}
+      header={<Header end={light} title={t('Scan company QR')} subtitle={t('Point the camera at the QR code your company gave you')} onBack={onBack} />}
       footer={(
         <>
           {rejected && !denied ? <Button label={t('Scan again')} icon="scan-outline" onPress={onAgain} /> : null}

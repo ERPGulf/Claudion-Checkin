@@ -2,9 +2,9 @@
 
 ## Company name (S4 to S8)
 
-**Purpose.** The design shows the company above the mobile number, code and password. Today the name is known only after a QR scan. Mobile sign-in shows the rest of the screen without it.
+**Purpose.** The design shows the company above the mobile number, code and password.
 
-**Where.** The answer to the company code lookup that the app already calls.
+**Where.** `employee_app.modules.api.get_app_requirements`, which is on the `v2-modules` branch. The app calls it with the service token when the company is checked, before the mobile number. A server without it shows the typed code or address instead.
 
 | Out | Meaning |
 | --- | --- |

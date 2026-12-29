@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { Formik } from 'formik';
 import useLogin from '../../../hooks/useLogin';
 import { isMobileAuthAvailable } from '../../../utils/mobileAuthCrypto';
+import { Screen } from '../../ui';
 import PasswordView from './PasswordView';
 import { useCompanyName } from './company';
 
@@ -12,12 +14,24 @@ export default function LoginScreen() {
   const { loginSchema, initialValues, isLoading, handleLogin, fullname, employeeCode } = useLogin();
   const company = useCompanyName();
 
+  // The first sign-in writes `employee_id` and signing out keeps it; the scan writes `employee_code`.
+  const [returning, setReturning] = useState();
+  useEffect(() => {
+    let mounted = true;
+    AsyncStorage.multiGet(['employee_id', 'employee_code'])
+      .then(([[, signedIn], [, scanned]]) => !!signedIn && signedIn === scanned, () => false)
+      .then((value) => { if (mounted) setReturning(value); });
+    return () => { mounted = false; };
+  }, []);
+  if (returning === undefined) return <Screen />;
+
   return (
     <Formik initialValues={initialValues} validationSchema={loginSchema} onSubmit={({ password }) => handleLogin(password)}>
       {({ values, errors, touched, handleChange, handleSubmit, setFieldTouched, isValid }) => (
         <PasswordView
           company={company}
           name={fullname}
+          returning={returning}
           code={employeeCode}
           value={values.password}
           onChange={handleChange('password')}

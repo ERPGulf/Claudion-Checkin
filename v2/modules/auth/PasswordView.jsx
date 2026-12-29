@@ -10,9 +10,9 @@ import { AuthTop, Heading } from './parts';
 
 /**
  * S6. `name` is known after a QR scan; a mobile sign-in knows only the number
- * until the server answers.
+ * until the server answers. `returning`: this person has signed in on this phone.
  */
-export default function PasswordView({ company, name, code, number, value, onChange, onBlur, fieldError, error, busy, canSubmit = true, submitLabel, autoFocus, onSubmit, onCode, onForgot, onCreate, onOther, onBack }) {
+export default function PasswordView({ company, name, returning, code, number, value, onChange, onBlur, fieldError, error, busy, canSubmit = true, submitLabel, autoFocus, onSubmit, onCode, onForgot, onCreate, onOther, onBack }) {
   const { t } = useT();
   const first = name?.trim().split(/\s+/)[0];
   return (
@@ -21,7 +21,7 @@ export default function PasswordView({ company, name, code, number, value, onCha
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Avatar size={64} initials={getInitials(name)} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Txt s="title" accessibilityRole="header">{t('Welcome back, {{name}}', { name: first })}</Txt>
+            <Txt s="title" accessibilityRole="header">{t(returning ? 'Welcome back, {{name}}' : 'Hello, {{name}}', { name: first })}</Txt>
             <Txt s="bodyS" c="ink3">{[name, code].filter(Boolean).map(isolateBidi).join(' · ')}</Txt>
           </View>
         </View>

@@ -47,6 +47,15 @@ is persisted exactly like a looked-up URL. Connection and backend-shape
 failures on this path say the server could not be reached at that address,
 rather than blaming the setup service.
 
+The 2.0 welcome screen checks the company when **Continue** is pressed, before
+the mobile number is asked. `checkCompany()` in the hook runs the lookup once
+(or takes the typed address), and `checkMobileCompany()` confirms that the
+server answers with a service token. It then reads the company's name from
+`employee_app.modules.api.get_app_requirements`; servers without that method
+show the typed code instead. The token is used for that one call and dropped.
+The checked URL is held in memory, so `begin()` does not look it up again.
+The 1.x screen still looks the company up together with the number.
+
 `backendUrl` is the mobile company preference. It is saved only after a successful
 SDK `begin()`, and skips future lookup. “Change company” clears this preference
 and the active form. Existing QR provisioning and canonical `baseUrl` remain

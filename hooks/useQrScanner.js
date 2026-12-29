@@ -34,9 +34,10 @@ import {
  *   company/employee_code/baseUrl validity gate, the same nine-entry
  *   `AsyncStorage.multiSet`, the same four dispatches, the same
  *   `navigate("login")`, and the same two `alert()` failure paths,
- * - the same `pickImage`: identical `launchImageLibraryAsync` options, the same
- *   `Camera.scanFromURLAsync` decode of the first result, the same
- *   "No QR-CODE Found" alert,
+ * - the same `pickImage`: the same `Camera.scanFromURLAsync` decode of the first
+ *   result and the same "No QR-CODE Found" alert. The whole photo is read: the
+ *   crop step is gone, so only QR codes are looked for (a page can also carry a
+ *   barcode),
  * - the same `scanned` flag, set by `handleBarCodeScanned` and cleared by the
  *   scan-again action.
  *
@@ -230,14 +231,13 @@ export default function useQrScanner() {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
-        allowsEditing: true,
-        aspect: [1, 1],
         quality: 1,
       });
       if (result?.canceled) return;
       if (result.assets[0]?.uri) {
         const scannedResults = await Camera.scanFromURLAsync(
           result.assets[0].uri,
+          ['qr'],
         );
         const { data } = scannedResults[0];
         await handleQRCodeData(data);

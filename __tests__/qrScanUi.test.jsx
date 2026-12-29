@@ -322,14 +322,12 @@ describe('useQrScanner', () => {
       await result.current.pickImage();
     });
 
-    // Same picker options as the classic screen.
+    // No crop step: the whole photo is read, for QR codes only.
     expect(mockLaunchLibrary).toHaveBeenCalledWith({
       mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
       quality: 1,
     });
-    expect(mockScanFromURL).toHaveBeenCalledWith('file:///tmp/qr.png');
+    expect(mockScanFromURL).toHaveBeenCalledWith('file:///tmp/qr.png', ['qr']);
     expect(mockNavigate).toHaveBeenCalledWith('login');
   });
 

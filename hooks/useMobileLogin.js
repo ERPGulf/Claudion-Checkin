@@ -14,6 +14,7 @@ import {
   ServerLookupConfigurationError,
 } from '@erpgulf/server-lookup';
 import {
+  checkMobileCompany,
   getMobileAuthClient,
   completeMobileSignIn,
 } from '../services/api/mobileAuth.service';
@@ -71,6 +72,14 @@ function serverAddressIssueCopy(issue) {
 }
 
 function authErrorCopy(error, phase) {
+  // The login policy answers 404 for a number no employee has. A wrong address
+  // fails earlier, at the service token.
+  if ((phase === 'begin' || phase === 'manual') && error.code === 'SERVER_ERROR' && error.httpStatus === 404) {
+    return "We can't find that mobile number. Check it, or ask your HR team to register it.";
+  }
+  if (phase === 'manual' && MANUAL_SERVER_FAILURES.has(error.code)) {
+    return "We couldn't connect to that server. Check the address and try again.";
+  }
   if (phase === 'password' && error.code === 'INVALID_PASSWORD') {
     return "That password can't be used. Try a different one.";
   }
@@ -81,7 +90,7 @@ function authErrorCopy(error, phase) {
     case 'INVALID_BASE_URL':
       return "The setup service returned an invalid response. Please try again or contact support.";
     case 'INVALID_OR_EXPIRED_OTP':
-      return "The OTP is invalid or expired. Check it or request a new code.";
+      return "That code is wrong or has expired. Check it or ask for a new one.";
     case 'INVALID_PASSWORD':
       return "The password is incorrect. Please try again.";
     case 'INVALID_MOBILE':
@@ -102,7 +111,7 @@ function authErrorCopy(error, phase) {
     case 'TIMEOUT':
       return error.retryable
         ? "The server could not be reached. Check your connection and try again."
-        : "The request could not be confirmed. Check before submitting again; an OTP may already have been used.";
+        : "The request could not be confirmed. Check before submitting again; the code may already have been used.";
     // The SDK's own service credential failed; nothing the employee entered.
     case 'MASTER_TOKEN_FAILED':
     case 'MASTER_TOKEN_REJECTED':
@@ -112,11 +121,18 @@ function authErrorCopy(error, phase) {
   }
 }
 
-/** Company discovery and SDK forms remain separate from the established QR login. */
-export default function useMobileLogin() {
+/**
+ * Company discovery and SDK forms remain separate from the established QR login.
+ * `checkedUrl` is a company another screen already checked; it is used instead of
+ * the remembered one, which stays stored until this one signs in.
+ */
+export default function useMobileLogin({ checkedUrl = '' } = {}) {
   useTranslation();
   const dispatch = useDispatch();
   const [backendUrl, setBackendUrl] = useState('');
+  // Where the company field leads, once checked. Only begin() makes it `backendUrl`.
+  const [companyUrl, setCompanyUrl] = useState(checkedUrl);
+  const startedChecked = useRef(!!checkedUrl);
   const [companyCode, setCompanyCodeState] = useState('');
   const [discovery, setDiscoveryState] = useState('company');
   const [serverAddress, setServerAddressState] = useState('');
@@ -204,7 +220,7 @@ export default function useMobileLogin() {
     mounted.current = true;
     AsyncStorage.getItem('backendUrl')
       .then(stored => {
-        if (mounted.current && stored) setBackendUrl(stored);
+        if (mounted.current && stored && !startedChecked.current) setBackendUrl(stored);
       })
       .catch(() => {})
       .finally(() => {
@@ -259,9 +275,7 @@ export default function useMobileLogin() {
           retryable: caught.retryable,
         });
         // The rejected credential is cleared so the next attempt starts clean.
-        const message = pending.phase === 'manual' && MANUAL_SERVER_FAILURES.has(caught.code)
-          ? "We couldn't connect to that server. Check the address and try again."
-          : authErrorCopy(caught, pending.phase);
+        const message = authErrorCopy(caught, pending.phase);
         if (caught.code === 'INVALID_OR_EXPIRED_OTP' ||
           (caught.code === 'AUTHENTICATION_FAILED' && (flow?.action === 'SIGN_UP' || pending.phase === 'password'))) {
           setOtp('');
@@ -335,6 +349,66 @@ export default function useMobileLogin() {
     }
   };
 
+  /** The typed company as `{ url, manual }` or `{ code }`; nothing after a field error. */
+  const readCompany = () => {
+    if (discovery === 'server') {
+      const address = normalizeBackendUrl(serverAddress);
+      // The SDK only accepts HTTPS origins; say so at the field instead of failing later.
+      const issue = validateBackendUrl(address) || (/^http:/i.test(address) ? 'insecure' : null);
+      if (issue) {
+        setServerAddressError(serverAddressIssueCopy(issue));
+        return undefined;
+      }
+      // A pasted desk link (/app/...) still names the site; Frappe serves from the origin.
+      return { url: new URL(address).origin, manual: true };
+    }
+    const code = normalizeCompanyCode(companyCode);
+    const issue = validateCompanyCode(code);
+    if (issue) {
+      setCompanyCodeError(issue === 'required'
+        ? "Enter your company code."
+        : "That company code is too long. Check it and try again.");
+      return undefined;
+    }
+    return { code };
+  };
+
+  const lookUp = async (code, pending) => {
+    pending.phase = 'lookup';
+    const resolved = await lookupServer(code, {
+      config: {
+        url: process.env.EXPO_PUBLIC_SERVER_LOOKUP_URL,
+        secret: process.env.EXPO_PUBLIC_SERVER_LOOKUP_SECRET,
+        alphabet: process.env.EXPO_PUBLIC_SERVER_LOOKUP_ALPHABET,
+      },
+      onDebug: __DEV__
+        ? (event, data) => console.log(`[lookup] ${event}`, data)
+        : undefined,
+    });
+    return resolved.backendUrl;
+  };
+
+  /**
+   * Finds the typed company before the mobile number is asked. Resolves to
+   * `{ url, name }` (`name` may be empty), or nothing after showing an error.
+   */
+  const checkCompany = async () => {
+    if (operation.current) return undefined;
+    setCompanyCodeError('');
+    setServerAddressError('');
+    const company = readCompany();
+    if (!company) return undefined;
+    return run('checkCompany', async pending => {
+      const url = company.url || await lookUp(company.code, pending);
+      if (!isCurrent(pending)) return undefined;
+      pending.phase = company.manual ? 'manual' : 'begin';
+      const name = await checkMobileCompany(url);
+      if (!isCurrent(pending)) return undefined;
+      setCompanyUrl(url);
+      return { url, name };
+    });
+  };
+
   const begin = async () => {
     if (operation.current || stepRef.current !== STEPS.MOBILE) return;
     setCompanyCodeError('');
@@ -345,28 +419,9 @@ export default function useMobileLogin() {
       setMobileNumberError("Enter your mobile number.");
       return;
     }
-    const code = normalizeCompanyCode(companyCode);
-    const manual = !backendUrl && discovery === 'server';
-    let manualUrl = '';
-    if (manual) {
-      const address = normalizeBackendUrl(serverAddress);
-      // The SDK only accepts HTTPS origins; say so at the field instead of failing later.
-      const issue = validateBackendUrl(address) || (/^http:/i.test(address) ? 'insecure' : null);
-      if (issue) {
-        setServerAddressError(serverAddressIssueCopy(issue));
-        return;
-      }
-      // A pasted desk link (/app/...) still names the site; Frappe serves from the origin.
-      manualUrl = new URL(address).origin;
-    } else if (!backendUrl) {
-      const issue = validateCompanyCode(code);
-      if (issue) {
-        setCompanyCodeError(issue === 'required'
-          ? "Enter your company code."
-          : "That company code is too long. Check it and try again.");
-        return;
-      }
-    }
+    const knownUrl = backendUrl || companyUrl;
+    const company = knownUrl ? { url: knownUrl } : readCompany();
+    if (!company) return;
     return run('begin', async pending => {
       // Returning to the unchanged account keeps the OTP transaction/cooldown.
       // Editing company/mobile discards flow, so a different account begins anew.
@@ -378,23 +433,9 @@ export default function useMobileLogin() {
         }
         return;
       }
-      let resolvedUrl = backendUrl || manualUrl;
-      if (!resolvedUrl) {
-        pending.phase = 'lookup';
-        const resolved = await lookupServer(code, {
-          config: {
-            url: process.env.EXPO_PUBLIC_SERVER_LOOKUP_URL,
-            secret: process.env.EXPO_PUBLIC_SERVER_LOOKUP_SECRET,
-            alphabet: process.env.EXPO_PUBLIC_SERVER_LOOKUP_ALPHABET,
-          },
-          onDebug: __DEV__
-            ? (event, data) => console.log(`[lookup] ${event}`, data)
-            : undefined,
-        });
-        if (!isCurrent(pending)) return;
-        resolvedUrl = resolved.backendUrl;
-      }
-      pending.phase = manual ? 'manual' : 'begin';
+      const resolvedUrl = company.url || await lookUp(company.code, pending);
+      if (!isCurrent(pending)) return;
+      pending.phase = company.manual ? 'manual' : 'begin';
       const auth = getMobileAuthClient(resolvedUrl);
       const activeFlow = await auth.begin({ mobileNumber: mobile });
       if (!isCurrent(pending)) return;
@@ -413,7 +454,7 @@ export default function useMobileLogin() {
 
   const validateOtp = () => {
     if (otp.trim()) return true;
-    const message = "Enter the OTP.";
+    const message = "Enter the code.";
     setOtpError(message);
     setError(message);
     return false;
@@ -436,7 +477,7 @@ export default function useMobileLogin() {
       if (requirement === 'required' && !value.trim()) {
         const message = name === 'password'
           ? "Enter your password."
-          : "Enter the OTP.";
+          : "Enter the code.";
         setError(message);
         if (name === 'otp') { setOtpError(message); moveTo(STEPS.OTP); }
         else setPasswordError(message);
@@ -485,7 +526,7 @@ export default function useMobileLogin() {
   const savePassword = () => {
     if (!flow || !passwordMode || operation.current) return;
     if (!otp.trim() || !newPassword.trim()) {
-      setError("Enter the OTP and your new password.");
+      setError("Enter the code and your new password.");
       return;
     }
     const issue = newPasswordError(newPassword, confirmPassword);
@@ -519,6 +560,7 @@ export default function useMobileLogin() {
     cancelCurrent();
     clearFlow();
     setBackendUrl('');
+    setCompanyUrl('');
     setCompanyCodeState('');
     setServerAddressState('');
     setMobileNumberState('');
@@ -580,6 +622,15 @@ export default function useMobileLogin() {
     return complete({ skipPassword: true });
   };
 
+  /** Back to the number, keeping the flow: the same number needs no second code. */
+  const changeNumber = () => {
+    if (operation.current || !flow) return;
+    setError('');
+    clearSecrets();
+    setPasswordMode(null);
+    moveTo(STEPS.MOBILE);
+  };
+
   const goBack = () => {
     if (operation.current || !flow) return;
     setError('');
@@ -594,9 +645,7 @@ export default function useMobileLogin() {
       setOtp('');
       moveTo(STEPS.PASSWORD_SIGN_IN);
     } else {
-      clearSecrets();
-      setPasswordMode(null);
-      moveTo(STEPS.MOBILE);
+      changeNumber();
     }
   };
 
@@ -608,10 +657,13 @@ export default function useMobileLogin() {
 
   return {
     backendUrl,
+    companyUrl,
+    checkCompany,
     companyCode,
     setCompanyCode: value => {
       cancelCurrent();
       clearFlow();
+      setCompanyUrl('');
       setCompanyCodeError('');
       setError('');
       setCompanyCodeState(value);
@@ -620,6 +672,7 @@ export default function useMobileLogin() {
     setDiscovery: mode => {
       cancelCurrent();
       clearFlow();
+      setCompanyUrl('');
       setError('');
       setCompanyCodeError('');
       setServerAddressError('');
@@ -629,6 +682,7 @@ export default function useMobileLogin() {
     setServerAddress: value => {
       cancelCurrent();
       clearFlow();
+      setCompanyUrl('');
       setServerAddressError('');
       setError('');
       setServerAddressState(value);
@@ -673,6 +727,7 @@ export default function useMobileLogin() {
     submitNewPassword,
     skipPassword,
     goBack,
+    changeNumber,
     cancelFlow,
     startCreatePassword: () => startPasswordMode('create'),
     startResetPassword: () => startPasswordMode('reset'),

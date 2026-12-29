@@ -213,6 +213,20 @@ it('blames the typed address, not the setup service, when that server cannot be 
   view.unmount();
 });
 
+it('says the number is unknown, on either path, when the login policy answers 404', async () => {
+  client.begin.mockRejectedValue(new AuthError('SERVER_ERROR', 'not-for-consumers', { httpStatus: 404 }));
+  const view = await mount();
+  await start(view);
+  expect(view.result.current.error).toContain("can't find that mobile number");
+  act(() => {
+    view.result.current.setDiscovery('server');
+    view.result.current.setServerAddress('erp.example.test');
+  });
+  await act(async () => { await view.result.current.begin(); });
+  expect(view.result.current.error).toContain("can't find that mobile number");
+  view.unmount();
+});
+
 it('does not look up blank/oversize codes or call begin for an empty mobile number', async () => {
   const view = await mount();
   await act(async () => { await view.result.current.begin(); });
@@ -299,7 +313,7 @@ it('omits an untouched optional password and validates required OTP before compl
   await start(view);
   await act(async () => { await view.result.current.submitOtp(); });
   expect(completeMobileSignIn).not.toHaveBeenCalled();
-  expect(view.result.current.error).toBe('Enter the OTP.');
+  expect(view.result.current.error).toBe('Enter the code.');
   act(() => view.result.current.setOtp('123456'));
   await act(async () => { await view.result.current.submitOtp(); });
   expect(view.result.current.step).toBe('PASSWORD_OPTION');
@@ -468,7 +482,7 @@ it('treats an unconfirmed password change as applied and begins a fresh flow', a
 
 it.each([
   ['INVALID_PASSWORD', "can't be used", { otp: '123456', newPassword: '', confirmPassword: '' }],
-  ['INVALID_OR_EXPIRED_OTP', 'invalid or expired', { otp: '', newPassword: 'new secret bytes', confirmPassword: 'new secret bytes' }],
+  ['INVALID_OR_EXPIRED_OTP', 'wrong or has expired', { otp: '', newPassword: 'new secret bytes', confirmPassword: 'new secret bytes' }],
   ['MASTER_TOKEN_REJECTED', 'sign-in service is unavailable', { otp: '123456', newPassword: 'new secret bytes', confirmPassword: 'new secret bytes' }],
 ])('keeps the flow after a refused password change (%s) and clears only the rejected field', async (code, expected, fields) => {
   const view = await openCreatePassword();
@@ -493,7 +507,7 @@ it('clears the rejected OTP or password after a failed sign-in', async () => {
   client.complete.mockRejectedValueOnce(new AuthError('INVALID_OR_EXPIRED_OTP', 'untrusted', { httpStatus: 417 }));
   await act(async () => { await view.result.current.submitOtp(); });
   expect(view.result.current).toMatchObject({ otp: '', password: 'known password' });
-  expect(view.result.current.error).toContain('invalid or expired');
+  expect(view.result.current.error).toContain('wrong or has expired');
   act(() => view.result.current.setOtp('222222'));
   client.complete.mockRejectedValueOnce(new AuthError('INVALID_PASSWORD', 'untrusted', { httpStatus: 417 }));
   await act(async () => { await view.result.current.submitOtp(); });

@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useRef } from 'react';
+import { View } from 'react-native';
 import { isolateBidi } from '../../../localization';
 import { useT } from '../../strings';
 import { Appear, Banner, Button, Icon, OtpField, Row, Screen, Txt } from '../../ui';
@@ -16,8 +17,9 @@ export const maskNumber = (number = '') => number.replace(/(\d\s*)(?:\d\s*){3}((
 /**
  * S5. The last digit submits. The button appears only with a full code that was
  * not accepted or not sent yet, so there is always a way to try again.
+ * `noWhatsApp` is set once the phone has said it cannot open WhatsApp.
  */
-export default function CodeView({ company, number, sent, value, onChange, fieldError, error, note, busy, seconds, onResend, onSubmit, onPassword, onForgot, onCreate, onBack }) {
+export default function CodeView({ company, number, sent, value, onChange, fieldError, error, note, busy, seconds, noWhatsApp, onWhatsApp, onChangeNumber, onResend, onSubmit, onPassword, onForgot, onCreate, onBack }) {
   const { t } = useT();
   const typed = useRef(false);
   const full = value.length === CODE_LENGTH;
@@ -35,10 +37,15 @@ export default function CodeView({ company, number, sent, value, onChange, field
   const shown = isolateBidi(maskNumber(number));
   return (
     <Screen header={<AuthTop onBack={onBack} company={company} />}>
-      <Heading title={t('Enter the 6-digit code')} body={sent ? t('We sent it by WhatsApp to {{number}}.', { number: shown }) : t('Enter the code for {{number}}.', { number: shown })} />
+      <View>
+        <Heading title={t('Enter the 6-digit code')} body={sent ? t('We sent it by WhatsApp to {{number}}.', { number: shown }) : t('Enter the code for {{number}}.', { number: shown })} />
+        {onChangeNumber ? <Button kind="tertiary" size="M" label={t('Change number')} disabled={busy} onPress={onChangeNumber} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} /> : null}
+      </View>
       {error ? <Banner tone="alert" body={error} /> : null}
       <OtpField value={value} onChange={(code) => { typed.current = true; onChange(code); }} length={CODE_LENGTH} error={fieldError} label={t('Enter the 6-digit code')} autoFocus />
       {note ? <Txt s="bodyS" c="ink3">{note}</Txt> : null}
+      {sent && onWhatsApp && !noWhatsApp ? <Button kind="secondary" label={t('Open WhatsApp')} disabled={busy} onPress={onWhatsApp} /> : null}
+      {noWhatsApp ? <Txt s="bodyS" c="ink2" accessibilityRole="alert">{t('WhatsApp did not open. Open it yourself and look for the message with your code.')}</Txt> : null}
       {seconds > 0 ? (
         <Row style={{ minHeight: 44 }}>
           <Icon name="time-outline" size={18} c="ink3" />
