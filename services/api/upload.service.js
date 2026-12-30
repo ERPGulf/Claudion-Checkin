@@ -31,6 +31,8 @@ export const userFileUpload = async (file, docname, { syncScope = null } = {}) =
     });
     formData.append("file_name", "qr");
     formData.append("doctype", "Employee Checkin");
+    // Without this the server saves the photo as public: anyone with the link can open it.
+    formData.append("is_private", "1");
     formData.append("docname", docname);
 
     const response = await apiClient.post(

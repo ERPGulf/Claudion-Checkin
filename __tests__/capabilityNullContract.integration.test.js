@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
+import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import RootReducer from '../redux/RootReducer';
@@ -36,7 +37,6 @@ const expenseUrl = endpoint('attendance_api.create_expense_claim');
 let mock;
 let refresh;
 let requestSequence = 0;
-let originalFetch;
 
 const makeStore = preloadedState => configureStore({ reducer: RootReducer, preloadedState });
 const receive = (wire, owner = tenant) => mockStore.dispatch(settingsReceived({
@@ -60,7 +60,7 @@ const assertNoExecution = () => {
   expect(mock.history.get).toHaveLength(0);
   expect(mock.history.post).toHaveLength(0);
   expect(mock.history.put).toHaveLength(0);
-  expect(global.fetch).not.toHaveBeenCalled();
+  expect(axios.request).not.toHaveBeenCalled();
 };
 
 beforeEach(async () => {
@@ -74,14 +74,12 @@ beforeEach(async () => {
   await saveTokens('synthetic-null-access', 'synthetic-null-refresh');
   mock = new MockAdapter(apiClient);
   refresh = new MockAdapter(plainAxios);
-  originalFetch = global.fetch;
-  global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ message: {} }) });
+  jest.spyOn(axios, 'request').mockResolvedValue({ status: 200, data: JSON.stringify({ message: {} }) });
 });
 
 afterEach(() => {
   mock.restore();
   refresh.restore();
-  global.fetch = originalFetch;
   jest.restoreAllMocks();
 });
 
@@ -227,7 +225,7 @@ it('stops a break mutation when explicit null arrives while the server clock is 
   expect(mock.history.post).toHaveLength(0);
 });
 
-it('rechecks explicit null at the last policy read before a raw fetch attachment upload', async () => {
+it('rechecks explicit null at the last policy read before an attachment upload', async () => {
   receive({ expense_claim: true });
   const read = AsyncStorage.getItem.getMockImplementation();
   let baseUrlReads = 0;
@@ -249,20 +247,20 @@ const operations = [
   ['expense list', 'expense_claim', () => expenses.getExpenseClaims()],
   ['expense types', 'expense_claim', () => expenses.getExpenseTypes()],
   ['expense mutation', 'expense_claim', () => expenses.createExpenseClaim({ amount: 20 })],
-  ['expense fetch upload', 'expense_claim', () => expenses.uploadExpenseAttachment(file, 'DOC-SYNTHETIC')],
+  ['expense attachment upload', 'expense_claim', () => expenses.uploadExpenseAttachment(file, 'DOC-SYNTHETIC')],
   ['leave list', 'leave_request', () => leaves.getLeaveApplications()],
   ['leave mutation', 'leave_request', () => leaves.createLeaveApplication({})],
-  ['leave fetch upload', 'leave_request', () => leaves.uploadLeaveAttachment(file, 'DOC-SYNTHETIC')],
+  ['leave attachment upload', 'leave_request', () => leaves.uploadLeaveAttachment(file, 'DOC-SYNTHETIC')],
   ['loan read', 'loan_application', () => loans.getLoanProducts()],
   ['loan mutation', 'loan_application', () => loans.LoanApplicationRequest({})],
   ['complaint mutation', 'complaints', () => complaints.createComplaint({ message: 'Synthetic' })],
-  ['complaint fetch upload', 'complaints', () => complaints.uploadComplaintAttachment(file, 'DOC-SYNTHETIC')],
+  ['complaint attachment upload', 'complaints', () => complaints.uploadComplaintAttachment(file, 'DOC-SYNTHETIC')],
   ['resignation mutation', 'employee_resignation', () => submitResignation({ reason: 'Synthetic' })],
   ['employee records read', 'employee_records', () => records.getShortcut1(employee)],
   ['attendance history read', 'attendance_action.attendance_history', () => attendance.getUserAttendance(employee)],
   ['attendance request read', 'attendance_action.attendance_request', () => attendance.getAttendanceRequests()],
   ['attendance request mutation', 'attendance_action.attendance_request', () => attendance.createAttendanceRequest({ employee })],
-  ['attendance request fetch upload', 'attendance_action.attendance_request', () => attendance.uploadAttendanceAttachment(file, 'DOC-SYNTHETIC')],
+  ['attendance request attachment upload', 'attendance_action.attendance_request', () => attendance.uploadAttendanceAttachment(file, 'DOC-SYNTHETIC')],
   ['break read', 'attendance_action.employee_checkin_break', () => attendance.getTodayBreaks(employee, '2026-10-21')],
   ['break mutation', 'attendance_action.employee_checkin_break', () => attendance.employeeBreak({ employeeCode: employee, type: 'IN' })],
   ['automatic attendance mutation', 'attendance_action.geo_tagging', () => attendance.autoCheckInOut({ employeeCode: employee, type: 'IN' })],

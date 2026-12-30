@@ -362,7 +362,9 @@ Each of these shipped or nearly shipped as a bug. Don't repeat them.
   (see [components/Login/GreetingCard.jsx](components/Login/GreetingCard.jsx)).
 - **Tab screens have no header.** A global overlay anchored at the top lands on Home's content.
   Anchor overlays to the bottom, above the tab bar, and check them on Home.
-- **Status bar:** `ThemedStatusBar` follows the app theme. A per-screen override needs
+- **Status bar:** `ThemedStatusBar` follows the app theme, and on Android
+  `navigation/useStackScreenOptions.jsx` sets the same default for every stack screen
+  (without one, icons stay white after any screen has set its own). A per-screen override needs
   `statusBarStyle` in `setOptions` on **Android only** (it redboxes iOS) **plus**
   `<StatusBar>` from `expo-status-bar` for iOS. [screens/QrScanModern.jsx](screens/QrScanModern.jsx) is the example.
 - **Logo:** use `components/Welcome/BrandMark.jsx`, which picks

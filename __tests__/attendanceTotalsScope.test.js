@@ -49,10 +49,10 @@ it.each(reads)("%s totals include the request scope and preserve successful resp
   expect(http.history.get[0].attendanceSyncScope).toEqual(scope);
 });
 
-it.each(reads)("%s totals preserve ordinary network-failure defaults for scoped and unscoped callers", async (_name, method, read, message) => {
+it.each(reads)("%s totals are unknown, not zero, after an ordinary network failure", async (_name, method, read) => {
   http.onGet(`${prefix}.${method}`).reply(500);
-  expect(await read(scope)).toEqual(typeof message === "string" ? "00:00" : { total_break_minutes: 0, breaks: [] });
-  expect(await read(undefined)).toEqual(typeof message === "string" ? "00:00" : { total_break_minutes: 0, breaks: [] });
+  expect(await read(scope)).toBeNull();
+  expect(await read(undefined)).toBeNull();
 });
 
 it.each(reads)("%s totals never turn an explicit scope error into a fallback", async (_name, _method, read) => {

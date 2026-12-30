@@ -308,10 +308,11 @@ function QrScanModern() {
                       and StatusBarModule refuses imperative changes ("Ignored
                       status bar change, current activity is edge-to-edge"); the
                       `statusBarStyle` route option above is what applies there.
-          Mounted unconditionally rather than behind a Platform check: it costs
-          nothing on Android and it pops its own stack entry on unmount, which is
-          what restores the previous style when the scanner closes. */}
-      <StatusBar style="light" />
+          Not behind a Platform check: it costs nothing on Android. It pops its own
+          stack entry on unmount, which is what restores the previous style. Only
+          while focused, because this screen stays mounted under `login` after a
+          scan and would keep that screen's clock white. */}
+      {isFocused && <StatusBar style="light" />}
 
       <View style={{ flex: 1 }}>
         {/* Scanner props verbatim from the classic screen — the decoder sees what

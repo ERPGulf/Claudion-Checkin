@@ -2,6 +2,7 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { act, cleanup, render, waitFor } from '@testing-library/react-native';
+import { format } from 'date-fns';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
 import useAttendanceAction from '../hooks/useAttendanceAction';
@@ -48,7 +49,7 @@ beforeEach(async () => {
   employeeBreak.mockResolvedValue({ allowed: true, message: 'Break started' });
   store = configureStore({ reducer: RootReducer, preloadedState: {
     userAuth: { isLoggedIn: true }, user: { baseUrl: TEST_TENANT, userDetails: { employeeCode } },
-    attendance: { checkin: true, checkinTime: Date.now(), breakMinutes: 25 },
+    attendance: { checkin: true, checkinTime: Date.now(), breakMinutes: 25, hoursDate: format(new Date(), 'yyyy-MM-dd') },
     featureSettings: { settings: settings({}), scope, status: 'success', lastFetchedAt: Date.now() },
   } });
   performManualAttendanceTransition.mockImplementation(async ({ type }) => {

@@ -5,14 +5,14 @@ import { useDispatch, useSelector, useStore } from "react-redux";
 import Toast from "react-native-toast-message";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { format } from "date-fns";
 import {
   setCheckin,
   setCheckout,
   resetCheckin,
   setBreakMinutes,
   setBreakStatus,
-  setTodayHours,
-  setMonthlyHours,
+  setWorkedHours,
 } from "../redux/Slices/AttendanceSlice";
 
 import { updateDateTime } from "../utils/TimeServices";
@@ -49,6 +49,8 @@ import { createManualAttendanceContext, performManualAttendanceTransition, asser
 import { resolveNearestOffice } from "../services/offline/offlineAttendanceGate";
 import { formatOfflineTimestamp, normalizeAttendanceStatusClock } from "../utils/serverClock";
 import { captureAttendanceQueueScope, assertAttendanceQueueScope } from "../services/offline/attendanceQueueProvenance";
+import { addSyncListener, SYNC_PHASE } from '../services/offline/AttendanceSyncService';
+import { addReconnectListener } from "../services/offline/NetworkListener";
 import { describeHttpFailure } from "../utils/httpDiagnostics";
 import { selectFeatureSettings } from "../redux/Slices/FeatureSettingsSlice";
 import { resolveManualAttendanceLocationPolicy } from "../services/manualAttendanceLocationPolicy";
@@ -68,9 +70,8 @@ import {
  */
 const BREAK_LIMIT_MS = 2 * 60 * 60 * 1000; // 2 hours
 
-/** Returns today's date formatted as DD-MM-YYYY */
-const getTodayString = () =>
-  new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+/** Today as YYYY-MM-DD. The server reads DD-MM-YYYY month-first on days 1-12. */
+const getTodayString = () => format(new Date(), "yyyy-MM-dd");
 
 export default function useAttendanceAction() {
   const { language, direction, isRTL } = useTranslation();
@@ -379,10 +380,12 @@ export default function useAttendanceAction() {
    * Dispatches today + monthly worked hours and break minutes to Redux.
    * Avoids duplicating three identical Promise.all blocks across handlers.
    */
+  const latestTotalsRunRef = useRef(0);
   const refreshAttendanceData = useCallback(async (scope) => {
     if (scope) await assertAttendanceQueueScope(scope);
     const todayStr = getTodayString();
     const now = new Date();
+    const run = ++latestTotalsRunRef.current;
     const options = scope ? [{ syncScope: scope }] : [];
     const [todayWorked, monthlyWorked, breakData] = await Promise.all([
       getDailyWorkedHours(employeeCode, todayStr, ...options),
@@ -396,14 +399,33 @@ export default function useAttendanceAction() {
     ]);
 
     if (scope) await assertAttendanceQueueScope(scope);
-    dispatch(setTodayHours(todayWorked ?? "00:00"));
-    dispatch(setMonthlyHours(monthlyWorked ?? "00:00"));
+    // A slow older reply must not replace what a newer request has shown.
+    if (run !== latestTotalsRunRef.current) return null;
+    dispatch(setWorkedHours({ today: todayWorked, monthly: monthlyWorked, date: todayStr }));
     if (breakData && isBreakEnabled()) {
       dispatch(setBreakMinutes(breakData.total_break_minutes ?? 0));
     }
 
     return isBreakEnabled() ? breakData : null;
   }, [dispatch, employeeCode, isBreakEnabled]);
+
+  // Totals that could not be read offline would otherwise wait for the next focus.
+  // Queued punches reach the server after the reconnect, so their delivery counts too.
+  useEffect(() => {
+    if (!employeeCode) return undefined;
+    const refresh = async () => {
+      try {
+        await refreshAttendanceData(await captureAttendanceQueueScope(employeeCode));
+      } catch (e) {
+        console.log("Reconnect totals error:", describeHttpFailure(e));
+      }
+    };
+    const stopReconnect = addReconnectListener(refresh);
+    const stopSync = addSyncListener(({ phase, summary }) => {
+      if (phase === SYNC_PHASE.FINISH && (summary?.synced || summary?.duplicates)) refresh();
+    });
+    return () => { stopReconnect(); stopSync(); };
+  }, [employeeCode, refreshAttendanceData]);
 
   /**
    * Syncs onBreak / breakStartTime state from a breakData response object.
@@ -459,7 +481,7 @@ export default function useAttendanceAction() {
         const breakData = await refreshAttendanceData(scope);
 
         if (!isMountedRef.current) return;
-        setBreakCompleted(isBreakCompleted(breakData));
+        if (breakData) setBreakCompleted(isBreakCompleted(breakData));
 
         syncBreakState(breakData);
       } catch (e) {
@@ -483,7 +505,7 @@ export default function useAttendanceAction() {
       if (!isBreakEnabled()) return;
       const breakData = await getTodayBreaks(employeeCode, getTodayString());
       if (!isMountedRef.current || !isBreakEnabled()) return;
-      setBreakCompleted(isBreakCompleted(breakData));
+      if (breakData) setBreakCompleted(isBreakCompleted(breakData));
 
       if (saved) {
         const parsedTime = parseInt(saved);
@@ -524,7 +546,7 @@ export default function useAttendanceAction() {
             getTodayString(),
           );
           if (!isMountedRef.current || !isBreakEnabled()) return;
-          dispatch(setBreakMinutes(breakData?.total_break_minutes ?? 0));
+          if (breakData) dispatch(setBreakMinutes(breakData.total_break_minutes ?? 0));
 
           Alert.alert(
             t("Break Ended"),
@@ -912,10 +934,11 @@ export default function useAttendanceAction() {
       const breakData = await getTodayBreaks(employeeCode, getTodayString());
       if (!isMountedRef.current || !isBreakEnabled()) return;
 
-      setBreakCompleted(isBreakCompleted(breakData));
-      dispatch(setBreakMinutes(breakData?.total_break_minutes ?? 0));
-
-      syncBreakState(breakData);
+      if (breakData) {
+        setBreakCompleted(isBreakCompleted(breakData));
+        dispatch(setBreakMinutes(breakData.total_break_minutes ?? 0));
+        syncBreakState(breakData);
+      }
 
       Toast.show({ type: "success", text1: translateMessage(response.message) });
     } catch (error) {

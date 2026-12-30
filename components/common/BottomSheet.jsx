@@ -7,7 +7,6 @@ import { Animated,
   KeyboardAvoidingView,
   Modal,
   PanResponder,
-  Platform,
   Pressable,
   View,
   useWindowDimensions } from 'react-native';
@@ -214,10 +213,10 @@ function BottomSheet({
 
       {/* The panel is a sibling of the backdrop, not a child: nesting it would
           make it inherit the backdrop's fading opacity as well as its own.
-          The avoiding view lifts a sheet that holds an input above the iOS
-          keyboard; it spans the screen but passes touches to the backdrop. */}
+          The avoiding view lifts a sheet that holds an input above the keyboard
+          (Android too: a Modal is its own window, which nothing pans); it spans the screen but passes touches to the backdrop. */}
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
         pointerEvents="box-none"
         style={{
           direction,

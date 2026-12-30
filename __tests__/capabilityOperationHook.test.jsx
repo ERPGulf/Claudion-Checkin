@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { Alert } from 'react-native';
 import { act, renderHook } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -54,7 +55,7 @@ beforeEach(async () => {
   create = jest.spyOn(complaints, 'createComplaint').mockResolvedValue({ message: { message: { name: 'ALPHA-COMPLAINT' } } });
   createExpenseClaim.mockResolvedValue({ id: 'ALPHA-EXPENSE' });
   uploadExpenseAttachment.mockResolvedValue({ message: ['synthetic-file'] });
-  global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ message: ['synthetic-file'] }) });
+  jest.spyOn(axios, 'request').mockResolvedValue({ status: 200, data: JSON.stringify({ message: ['synthetic-file'] }) });
 });
 afterEach(() => jest.restoreAllMocks());
 const mountForm = async () => {
@@ -69,8 +70,8 @@ it('passes the create owner through to the real upload without changing backend 
   expect(create).toHaveBeenCalledWith(expect.objectContaining({ message: 'Synthetic complaint' }), {
     capabilityScope: expect.objectContaining({ scope: buildSettingsScope(alpha, employeeCode) }),
   });
-  expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining(alpha), expect.objectContaining({ method: 'POST' }));
-  const body = global.fetch.mock.calls[0][1].body;
+  expect(axios.request).toHaveBeenCalledWith(expect.objectContaining({ url: expect.stringContaining(alpha), method: 'POST' }));
+  const body = axios.request.mock.calls[0][0].data;
   const field = key => typeof body.get === 'function' ? body.get(key) : body._parts.find(part => part[0] === key)?.[1];
   expect(field('docname')).toBe('ALPHA-COMPLAINT');
   expect(field('capabilityScope')).toBeFalsy();
@@ -90,7 +91,7 @@ it.each(['tenant', 'reauth', 'revocation'])('does not upload an accepted documen
   const hook = await mountForm();
   await act(async () => { await hook.result.current.submitComplaint(); });
   expect(create).toHaveBeenCalledTimes(1);
-  expect(global.fetch).not.toHaveBeenCalled();
+  expect(axios.request).not.toHaveBeenCalled();
   expect(hook.result.current.file).toEqual(file);
   expect(Alert.alert).not.toHaveBeenCalledWith('Success', 'Complaint submitted successfully');
 });
@@ -102,7 +103,7 @@ it('refuses a retained submit handler from a previous authentication generation 
   activateAuthSession(getAuthSessionGeneration());
   await act(async () => { await retained(); });
   expect(create).not.toHaveBeenCalled();
-  expect(global.fetch).not.toHaveBeenCalled();
+  expect(axios.request).not.toHaveBeenCalled();
 });
 
 it('retains the expense creation owner in its follow-up upload callback', async () => {

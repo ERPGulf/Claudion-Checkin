@@ -1,3 +1,4 @@
+import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { loginQueueEmployee } from '../test-utils/attendanceScope';
 import { captureAttendanceQueueScope } from '../services/offline/attendanceQueueProvenance';
@@ -62,7 +63,7 @@ beforeEach(async () => {
   apiClient.get.mockResolvedValue(reply);
   apiClient.post.mockResolvedValue(reply);
   apiClient.put.mockResolvedValue(reply);
-  global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ message: {} }) });
+  jest.spyOn(axios, 'request').mockResolvedValue({ status: 200, data: JSON.stringify({ message: {} }) });
 });
 
 afterEach(() => jest.restoreAllMocks());
@@ -76,13 +77,13 @@ it.each(operations)('refuses direct disabled %s invocation before any network ca
   expect(apiClient.get).not.toHaveBeenCalled();
   expect(apiClient.post).not.toHaveBeenCalled();
   expect(apiClient.put).not.toHaveBeenCalled();
-  expect(global.fetch).not.toHaveBeenCalled();
+  expect(axios.request).not.toHaveBeenCalled();
 });
 
 it.each(operations)('preserves network execution for enabled %s', async (_name, capability, invoke) => {
   await Promise.resolve().then(invoke).catch(() => {});
   expect(assertCapability).toHaveBeenCalledWith(capability, expect.objectContaining({ baseUrl: 'https://tenant.example' }));
-  const calls = apiClient.get.mock.calls.length + apiClient.post.mock.calls.length + apiClient.put.mock.calls.length + global.fetch.mock.calls.length;
+  const calls = apiClient.get.mock.calls.length + apiClient.post.mock.calls.length + apiClient.put.mock.calls.length + axios.request.mock.calls.length;
   expect(calls).toBeGreaterThan(0);
 });
 
@@ -111,7 +112,7 @@ it.each([
   assertCapability.mockResolvedValueOnce(snapshot).mockRejectedValueOnce(Object.assign(new Error('Account changed.'), { code: 'CAPABILITY_SCOPE_CHANGED' }));
   await Promise.resolve().then(invoke).catch(() => {});
   expect(assertCapability).toHaveBeenLastCalledWith(capability, snapshot);
-  expect(global.fetch).not.toHaveBeenCalled();
+  expect(axios.request).not.toHaveBeenCalled();
 });
 
 it('preserves the photo association caller that supplies legacy FormData', async () => {

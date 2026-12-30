@@ -12,6 +12,7 @@ const initialState = {
   locations: [], // list of location objects
   todayHours: 0,
   monthlyHours: 0,
+  hoursDate: null, // YYYY-MM-DD the two totals above belong to
   breakMinutes: 0,
   breakTakenToday: false,
   onBreak: false,
@@ -51,11 +52,16 @@ export const AttendanceSlice = createSlice({
       state.breakTakenToday = false;
       state.breakMinutes = 0;
     },
-    setTodayHours: (state, action) => {
-      state.todayHours = action.payload;
-    },
-    setMonthlyHours: (state, action) => {
-      state.monthlyHours = action.payload;
+    // A total that could not be read arrives as null. Keep the last one while it
+    // is still for this day (or month); an older one would be shown as today's.
+    setWorkedHours: (state, action) => {
+      const { today, monthly, date } = action.payload;
+      const sameDay = state.hoursDate === date;
+      const sameMonth = state.hoursDate?.slice(0, 7) === date.slice(0, 7);
+      state.todayHours = today ?? (sameDay ? state.todayHours : null);
+      state.monthlyHours = monthly ?? (sameMonth ? state.monthlyHours : null);
+      if (!sameDay) state.breakMinutes = 0;
+      state.hoursDate = date;
     },
     setLocations: (state, action) => {
       state.locations = action.payload;
@@ -82,8 +88,7 @@ export const {
   setCheckout,
   setOnlyCheckIn,
   resetCheckin,
-  setTodayHours,
-  setMonthlyHours,
+  setWorkedHours,
   setLocations,
   setSelectedLocation,
   setBreakMinutes,

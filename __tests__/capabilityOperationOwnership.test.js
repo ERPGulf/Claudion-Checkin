@@ -1,3 +1,4 @@
+import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import apiClient, { clearTokens, saveTokens } from '../services/api/apiClient';
@@ -34,7 +35,6 @@ const flows = [
     result => result?.docname],
 ];
 let mock;
-let originalFetch;
 
 const receive = (tenant, wire = enabled) => {
   mockRootState.featureSettings = reducer(mockRootState.featureSettings, settingsReceived({
@@ -52,7 +52,7 @@ const settle = operation => Promise.resolve().then(operation).catch(error => ({ 
 const expectNoNetwork = () => {
   expect(mock.history.get).toHaveLength(0);
   expect(mock.history.post).toHaveLength(0);
-  expect(global.fetch).not.toHaveBeenCalled();
+  expect(axios.request).not.toHaveBeenCalled();
 };
 
 beforeEach(async () => {
@@ -63,12 +63,10 @@ beforeEach(async () => {
   mock = new MockAdapter(apiClient);
   mock.onGet().reply(200, { message: { server_time: '2026-10-16 08:30:00' } });
   mock.onPost().reply(200, { message: { name: docname } });
-  originalFetch = global.fetch;
-  global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ message: ['/files/synthetic.pdf'] }) });
+  jest.spyOn(axios, 'request').mockResolvedValue({ status: 200, data: JSON.stringify({ message: ['/files/synthetic.pdf'] }) });
 });
 afterEach(() => {
   mock.restore();
-  global.fetch = originalFetch;
   jest.restoreAllMocks();
 });
 
@@ -79,8 +77,8 @@ it.each(flows)('preserves enabled %s create and follow-up attachment results for
   expect(mock.history.post).toHaveLength(1);
   const uploaded = await upload(file, docname, { capabilityScope });
   expect(uploaded).not.toHaveProperty('error');
-  expect(global.fetch).toHaveBeenCalledWith(`${alpha}/api/method/employee_app.attendance_api.upload_file`, expect.objectContaining({
-    method: 'POST', headers: { Authorization: 'Bearer synthetic-current-access' },
+  expect(axios.request).toHaveBeenCalledWith(expect.objectContaining({
+    url: `${alpha}/api/method/employee_app.attendance_api.upload_file`, method: 'POST', headers: { Authorization: 'Bearer synthetic-current-access' },
   }));
 });
 

@@ -79,7 +79,12 @@ export default function useExpenseClaimForm({ onSubmit, resetSignal } = {}) {
   const isIOS = Platform.OS === 'ios';
 
   const showDatePicker = useCallback(() => setShowPicker(true), []);
-  const closeDatePicker = useCallback(() => setShowPicker(false), []);
+  // Done. The iOS wheel opens on today but reports only a change, so Done on an
+  // untouched wheel has to save the date it is showing.
+  const closeDatePicker = useCallback(() => {
+    setShowPicker(false);
+    setExpenseDate(current => current || format(new Date(), 'yyyy-MM-dd'));
+  }, []);
 
   const handleDateChange = useCallback((event, selectedDate) => {
     if (!isIOS) setShowPicker(false);

@@ -116,13 +116,25 @@ export default function useComplaint() {
         throw new Error('Complaint created but docname missing');
       }
 
+      let fileLost = false;
       if (file) {
-        await uploadComplaintAttachment(file, docname, { capabilityScope });
+        try {
+          await uploadComplaintAttachment(file, docname, { capabilityScope });
+        } catch (error) {
+          // An account or permission change still ends as a failure below.
+          await assertCapability('complaints', capabilityScope);
+          // The complaint is already saved. Calling it failed gets it sent twice.
+          console.log('Complaint attachment failed:', describeHttpFailure(error));
+          fileLost = true;
+        }
       }
 
       await getCapabilitySnapshot(capabilityScope);
-      hapticsMessage('success');
-      Alert.alert(t("Success"), t("Complaint submitted successfully"));
+      hapticsMessage(fileLost ? 'warning' : 'success');
+      Alert.alert(
+        fileLost ? t("Warning") : t("Success"),
+        fileLost ? t("Complaint submitted, but the file could not be attached.") : t("Complaint submitted successfully"),
+      );
 
       setMessage('');
       setFile(null);

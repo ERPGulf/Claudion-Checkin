@@ -124,6 +124,8 @@ export const uploadLeaveAttachment = async (file, docname, { capabilityScope: ex
 
     formData.append("file_name", safeName);
     formData.append("doctype", "Leave Application");
+    // Without this the server saves the file as public: anyone with the link can open it.
+    formData.append("is_private", "1");
     formData.append("docname", String(docname));
 
     await assertCapability("leave_request", capabilityScope);

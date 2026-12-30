@@ -1,6 +1,6 @@
 import { t, useTranslation } from '../localization';
 import React, { useLayoutEffect, useState } from "react";
-import { View, TouchableOpacity, ActivityIndicator, ScrollView, RefreshControl, StyleSheet, Modal, Platform, KeyboardAvoidingView } from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator, ScrollView, RefreshControl, StyleSheet, Modal, KeyboardAvoidingView } from 'react-native';
 import TextInput from '../localization/LocalizedTextInput';
 import Text from '../localization/LocalizedText';
 import { Entypo, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -356,7 +356,7 @@ function AttendanceActionLegacy() {
       >
         <KeyboardAvoidingView
           style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior="padding"
         >
           <View style={{ direction }} className="flex-1 items-center justify-center bg-black/40 px-6">
             <View className="w-full rounded-2xl bg-white p-5">

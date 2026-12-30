@@ -1,19 +1,19 @@
 {
   "summary": {
-    "files": 329,
+    "files": 333,
     "namespaces": [
       "attendance",
       "auth",
       "common",
       "hr"
     ],
-    "englishKeys": 1460,
-    "arabicKeys": 1460,
+    "englishKeys": 1461,
+    "arabicKeys": 1461,
     "resourceErrors": 0,
     "conflictingTranslations": 0,
     "missingLiteralKeys": 0,
     "unlocalizedSourceSites": 0,
-    "dynamicTranslationCalls": 57
+    "dynamicTranslationCalls": 56
   },
   "resourceErrors": [],
   "conflictingTranslations": [],
@@ -863,16 +863,6 @@
       "expression": "otpError"
     },
     {
-      "file": "navigation/app-navigator.jsx",
-      "line": 107,
-      "expression": "route.name"
-    },
-    {
-      "file": "navigation/auth-navigator.jsx",
-      "line": 63,
-      "expression": "route.name"
-    },
-    {
       "file": "navigation/home.tabbar.jsx",
       "line": 174,
       "expression": "tab.label"
@@ -881,6 +871,11 @@
       "file": "navigation/home.tabbar.jsx",
       "line": 175,
       "expression": "tab.label"
+    },
+    {
+      "file": "navigation/useStackScreenOptions.jsx",
+      "line": 36,
+      "expression": "route.name"
     },
     {
       "file": "screens/AttendanceAction.jsx",

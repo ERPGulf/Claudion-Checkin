@@ -492,6 +492,13 @@ describe('modern QR scanner', () => {
     expect(getByTestId('status-bar').props.style).toBe('light');
   });
 
+  it('drops the light StatusBar while another screen covers the scanner', () => {
+    // `login` is pushed over a scanner that stays mounted.
+    mockIsFocused = false;
+    const { queryByTestId } = renderScreen();
+    expect(queryByTestId('status-bar')).toBeNull();
+  });
+
   it('uses the shared button on a themed sheet, so the fill is legible', () => {
     const { getByLabelText } = renderScreen();
 

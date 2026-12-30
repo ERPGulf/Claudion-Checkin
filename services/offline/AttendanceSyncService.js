@@ -68,6 +68,8 @@ export const SYNCED_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** The in-flight run, or null. Concurrency control — see (1) above. */
 let activeRun = null;
+/** Whether the active run has sent START. */
+let announcedStart = false;
 let activeScope = null;
 let runGeneration = 0;
 export const cancelActiveSync = () => { runGeneration += 1; };
@@ -617,8 +619,6 @@ export const syncPendingAttendance = async ({
       records: [],
     };
 
-    let announcedStart = false;
-
     try {
       // Live claims remain owned across runtimes. Interrupted uploads require
       // positive history evidence instead of resetting a possibly sent request.
@@ -788,19 +788,27 @@ export const syncPendingAttendance = async ({
       notifyQueueChanged();
       // Paired with START, and only when START was sent — a listener must never
       // be left holding a "syncing" state it was never told to leave.
-      if (announcedStart) notifySync({ phase: SYNC_PHASE.FINISH, summary });
+      if (announcedStart) {
+        announcedStart = false;
+        notifySync({ phase: SYNC_PHASE.FINISH, summary });
+      }
     }
   })();
 
   return activeRun;
 };
 
-/** Whether a drain is in flight. Used by the UI's "Syncing" state. */
-export const isSyncing = () => activeRun !== null;
+/**
+ * Whether listeners have been told START and not yet FINISH. Not "a run is
+ * active": a run that finds nothing due sends neither, so a screen that mounted
+ * during one would show "Syncing…" with nothing left to clear it.
+ */
+export const isSyncing = () => announcedStart;
 
 /** Test seam. */
 export const resetSyncService = () => {
   activeRun = null;
+  announcedStart = false;
   activeScope = null;
   runGeneration += 1;
   syncListeners.clear();

@@ -298,6 +298,22 @@ describe('useComplaint', () => {
     );
   });
 
+  it('says the complaint was sent when only its file could not be attached', async () => {
+    createComplaint.mockResolvedValue(created('EC-0010'));
+    uploadComplaintAttachment.mockRejectedValueOnce(new Error('synthetic upload failure'));
+
+    const { result } = renderHook(() => useComplaint());
+    withMessage(result);
+    act(() => result.current.setFile(FILE));
+    await submit(result);
+
+    expect(Alert.alert).toHaveBeenCalledTimes(1);
+    expect(Alert.alert).toHaveBeenCalledWith('Warning', 'Complaint submitted, but the file could not be attached.');
+    // Cleared, so the saved complaint is not sent again.
+    expect(result.current.message).toBe('');
+    expect(result.current.file).toBeNull();
+  });
+
   it('skips the upload when nothing is attached', async () => {
     createComplaint.mockResolvedValue(created('EC-0008'));
 

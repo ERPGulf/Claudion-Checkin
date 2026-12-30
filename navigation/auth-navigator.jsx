@@ -1,4 +1,3 @@
-import { useTranslation } from "../localization";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import React, { useEffect, useState } from "react";
@@ -6,6 +5,7 @@ import { Login, QrScan, WelcomeScreen } from "../screens";
 import MobileLogin from "../screens/MobileLogin";
 import { readInitialAuthRoute } from "../utils/provisioning";
 import { isMobileAuthAvailable } from "../utils/mobileAuthCrypto";
+import useStackScreenOptions from "./useStackScreenOptions";
 
 const Stack = createNativeStackNavigator();
 
@@ -36,7 +36,7 @@ const Stack = createNativeStackNavigator();
  * onto a different tenant.
  */
 function AuthNavigator() {
-  const { direction, t } = useTranslation();
+  const screenOptions = useStackScreenOptions();
   const mobileAvailable = isMobileAuthAvailable();
   // null = undecided. Rendering the navigator before this resolves would bake in
   // whichever route happened to be the default.
@@ -60,7 +60,7 @@ function AuthNavigator() {
   return (
     <Stack.Navigator
       initialRouteName={initialRoute}
-      screenOptions={({ route }) => ({ headerShown: false, title: t(route.name), contentStyle: { direction } })}
+      screenOptions={screenOptions}
     >
       <Stack.Screen name="login" component={Login} />
       <Stack.Screen name="Qrscan" component={QrScan} />

@@ -62,6 +62,7 @@
   "Please enter complaint message": "يرجى إدخال نص الشكوى",
   "Success": "تم بنجاح",
   "Complaint submitted successfully": "تم إرسال الشكوى بنجاح",
+  "Complaint submitted, but the file could not be attached.": "تم إرسال الشكوى، لكن تعذّر إرفاق الملف.",
   "Error": "خطأ",
   "Failed to submit complaint": "تعذّر إرسال الشكوى",
   "Attach file (optional)": "إرفاق ملف (اختياري)",

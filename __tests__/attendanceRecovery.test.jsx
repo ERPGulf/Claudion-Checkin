@@ -285,6 +285,17 @@ it("keeps an unresolved review visible in the banner even when ordinary sync ale
   expect(result.current.phase).toBe("needs-admin");
 });
 
+it("does not stay on Syncing when it mounts during a run that finds nothing to send", async () => {
+  const releaseStuck = jest.spyOn(repository, "releaseStuckSyncing");
+  const run = syncPendingAttendance({ employeeId: EMPLOYEE });
+  // Past the scope checks, so the run is active when the banner mounts.
+  while (!releaseStuck.mock.calls.length) await Promise.resolve();
+  const { result } = renderHook(() => useOfflineStatus());
+  await act(async () => { await run; });
+  expect(result.current.syncing).toBe(false);
+  expect(result.current.visible).toBe(false);
+});
+
 it.each([false, true])("renders historical review and verification controls in dark=%s theme", async dark => {
   mockDark = dark;
   const { row } = await seed();

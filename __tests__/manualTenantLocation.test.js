@@ -99,6 +99,17 @@ it('preserves the employee checkout exception when the tenant adds no restrictio
   expect(await post('OUT')).toMatchObject({ allowed: true });
 });
 
+it.each([['an assigned location', [office]], ['no assigned location', []]])(
+  'takes one GPS reading for an outside checkout with %s', async (_, employee_locations) => {
+    receiveSettings(true, true);
+    http.onGet(employeeUrl).reply(200, { message: { restrict_location: 0, unrestricted_checkout_location: 0,
+      photo: 0, geotagging: 2, employee_locations } });
+    Location.getCurrentPositionAsync.mockClear();
+    expect(await post('OUT')).toMatchObject({ allowed: true });
+    expect(Location.getCurrentPositionAsync).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(http.history.post[0].data)).toMatchObject(outside.coords);
+  });
+
 it('keeps permission and GPS failures blocking an otherwise permitted outside checkout', async () => {
   receiveSettings(true, true);
   Location.requestForegroundPermissionsAsync.mockResolvedValue({ status: 'denied' });

@@ -115,7 +115,7 @@ export const resolveServerTimestampAt = async (occurredAt, nowMs = Date.now(), o
 
 // getOfficeLocation(employeeCode) — returns nearest location object or null
 
-export const getOfficeLocation = async (employeeCode, { syncScope, onAssignedGeometry } = {}) => {
+export const getOfficeLocation = async (employeeCode, { syncScope, onAssignedGeometry, onPosition } = {}) => {
   const logPrefix = "[attendance.service/getOfficeLocation]";
   const generation = getAuthSessionGeneration();
 
@@ -230,6 +230,7 @@ export const getOfficeLocation = async (employeeCode, { syncScope, onAssignedGeo
     accuracy: Location.Accuracy.Highest,
   });
   if (syncScope) await assertAttendanceQueueScope(syncScope);
+  onPosition?.(gps.coords);
 
   const userLat = gps.coords.latitude;
   const userLng = gps.coords.longitude;
@@ -282,10 +283,12 @@ export const userCheckIn = async ({ employeeCode, type, locationData, syncScope,
     let nearest = null;
     let evidence;
     let currentLocation = null;
+    let position = null;
     const resolveAssignedLocation = async () => {
       let geometryKey;
       nearest = await getOfficeLocation(employeeCode, { syncScope,
-        onAssignedGeometry: value => { geometryKey = value; } });
+        onAssignedGeometry: value => { geometryKey = value; },
+        onPosition: value => { position = value; } });
       await assertAttendanceQueueScope(syncScope);
       evidence = { nearest, withinRadius: nearest?.withinRadius === true,
         geometryKey, gpsVerified: !!nearest };
@@ -311,9 +314,12 @@ export const userCheckIn = async ({ employeeCode, type, locationData, syncScope,
     }
     if (policy.needsCheckoutGPS) {
       if (!nearest) await resolveAssignedLocation();
-      const gps = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
+      // One reading per punch. iOS can take 10 s over each. Only an employee with
+      // no assigned location still needs one here.
+      position = position ??
+        (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest })).coords;
       await assertAttendanceQueueScope(syncScope);
-      currentLocation = { latitude: gps.coords.latitude, longitude: gps.coords.longitude };
+      currentLocation = { latitude: position.latitude, longitude: position.longitude };
       currentLocation.locationName = nearest?.withinRadius ? nearest.locationName
         : `${currentLocation.latitude.toFixed(6)}, ${currentLocation.longitude.toFixed(6)}`;
       evidence = { ...evidence, gpsVerified: true };
@@ -709,7 +715,7 @@ export const getDailyWorkedHours = async (employeeCode, date, { syncScope } = {}
       await assertAttendanceQueueScope(syncScope);
       if (err?.code === "ATTENDANCE_SYNC_SCOPE_CHANGED") throw err;
     }
-    return "00:00";
+    return null; // Unknown, which is not the same as zero hours.
   }
 };
 // Get monthly worked hours
@@ -740,7 +746,7 @@ export const getMonthlyWorkedHours = async (employeeCode, month, year, { syncSco
       await assertAttendanceQueueScope(syncScope);
       if (err?.code === "ATTENDANCE_SYNC_SCOPE_CHANGED") throw err;
     }
-    return "00:00";
+    return null; // Unknown, which is not the same as zero hours.
   }
 };
 
@@ -782,7 +788,7 @@ export const getTodayBreaks = async (employeeCode, date, { syncScope } = {}) => 
       await assertAttendanceQueueScope(syncScope);
       if (err?.code === "ATTENDANCE_SYNC_SCOPE_CHANGED") throw err;
     }
-    return { total_break_minutes: 0, breaks: [] };
+    return null; // Unknown: "no breaks" would end a running break on screen.
   }
 };
 
@@ -979,6 +985,8 @@ export const uploadAttendanceAttachment = async (file, docname, { capabilityScop
 
     formData.append("file_name", "FILE1"); // as per API
     formData.append("doctype", "Attendance Request");
+    // Without this the server saves the file as public: anyone with the link can open it.
+    formData.append("is_private", "1");
     formData.append("docname", String(docname));
 
     await assertCapability("attendance_action.attendance_request", capabilityScope);

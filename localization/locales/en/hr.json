@@ -62,6 +62,7 @@
   "Please enter complaint message": "Please enter complaint message",
   "Success": "Success",
   "Complaint submitted successfully": "Complaint submitted successfully",
+  "Complaint submitted, but the file could not be attached.": "Complaint submitted, but the file could not be attached.",
   "Error": "Error",
   "Failed to submit complaint": "Failed to submit complaint",
   "Attach file (optional)": "Attach file (optional)",

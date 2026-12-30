@@ -167,8 +167,10 @@ export default function useOfflineStatus() {
 
   // Sync lifecycle.
   useEffect(
-    () =>
-      addSyncListener(({ phase, summary }) => {
+    () => {
+      // A run may have started or finished between the first render and here.
+      setSyncing(readIsSyncing());
+      return addSyncListener(({ phase, summary }) => {
         if (!isMountedRef.current) return;
 
         if (phase === SYNC_PHASE.START) {
@@ -192,7 +194,8 @@ export default function useOfflineStatus() {
         }
 
         refreshCounts();
-      }),
+      });
+    },
     [refreshCounts],
   );
 

@@ -72,6 +72,7 @@ jest.mock("../services/api/attendance.service", () => ({
   employeeBreak: jest.fn(async () => ({ allowed: true })),
 }));
 jest.mock("../services/offline/NetworkListener", () => ({
+  addReconnectListener: () => () => {},
   fetchShouldAttemptRequest: jest.fn(async () => true), isOnline: jest.fn(() => true),
 }));
 jest.mock("../services/offline/offlineAttendanceGate", () => ({

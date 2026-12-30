@@ -11,31 +11,34 @@ import { assertCapability } from "../capabilityPolicy";
 /* ===========================
    Get Loan Products
 =========================== */
+const fetchLoanProducts = async ({ baseUrl, token, capabilityScope, timeout }) => {
+  const response = await apiClient.post(
+    `${baseUrl}/api/method/employee_app.attendance_api.get_loan_product`,
+    {},
+    {
+      capabilityScope,
+      headers: buildHeaders(token),
+      timeout,
+    },
+  );
+
+  // Tenants have been seen returning the list bare and wrapped, so unwrap
+  // rather than trusting one shape: the callers map over this directly, and a
+  // `{ message: [...] }` body would otherwise crash the screen rather than
+  // showing an empty product list.
+  const payload = response.data;
+
+  if (Array.isArray(payload)) return payload;
+
+  return payload?.message || payload?.data || [];
+};
+
 export const getLoanProducts = async () => {
   try {
     const { baseUrl, token } = await getAuthContext();
     const capabilityScope = await assertCapability("loan_application", { baseUrl });
 
-    const url = `${baseUrl}/api/method/employee_app.attendance_api.get_loan_product`;
-
-    const response = await apiClient.post(
-      url,
-      {},
-      {
-        capabilityScope,
-        headers: buildHeaders(token),
-      },
-    );
-
-    // Tenants have been seen returning the list bare and wrapped, so unwrap
-    // rather than trusting one shape: the callers map over this directly, and a
-    // `{ message: [...] }` body would otherwise crash the screen rather than
-    // showing an empty product list.
-    const payload = response.data;
-
-    if (Array.isArray(payload)) return payload;
-
-    return payload?.message || payload?.data || [];
+    return await fetchLoanProducts({ baseUrl, token, capabilityScope });
   } catch (error) {
     throw new Error(parseError(error, "Unable to fetch loan products."));
   }
@@ -124,6 +127,20 @@ export const LoanApplicationRequest = async (loanData) => {
 /* ===========================
    Get Loan Applications
 =========================== */
+/** The list carries the product's record ID ("001"); employees know its name. */
+const nameLoanProducts = async (loans, owner) => {
+  if (!loans.length) return loans;
+  try {
+    // Short, because the list and the "submitted" message wait for it.
+    const products = await fetchLoanProducts({ ...owner, timeout: 8000 });
+    const names = new Map(products.map(product => [product?.id, product?.product_name]));
+    return loans.map(loan => ({ ...loan, loan_product: names.get(loan?.loan_product) || loan?.loan_product }));
+  } catch {
+    // The list matters more than the label.
+    return loans;
+  }
+};
+
 export const getLoanApplications = async () => {
   try {
     const { baseUrl, token, employeeCode } = await getAuthContext();
@@ -145,7 +162,7 @@ export const getLoanApplications = async () => {
       return { error: "Invalid loan application response." };
     }
 
-    return { message: response.data.message };
+    return { message: await nameLoanProducts(response.data.message, { baseUrl, token, capabilityScope }) };
   } catch (error) {
     return {
       error: parseError(error, "Unable to load loan applications."),

@@ -1,4 +1,3 @@
-import { useTranslation } from "../localization";
 import React, { useMemo } from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import {
@@ -35,11 +34,12 @@ import HomeTabGroup from "./home.tabbar";
 // TEMPORARY: New Home Experience experiment — remove with the feature.
 import useHomeExperience from "../hooks/useHomeExperience";
 import ComingSoon from "../screens/ComingSoon";
+import useStackScreenOptions from "./useStackScreenOptions";
 import withFeatureGate from "./withFeatureGate";
 const Stack = createNativeStackNavigator();
 
 function AppNavigator() {
-  const { direction, t } = useTranslation();
+  const screenOptions = useStackScreenOptions();
   // TEMPORARY: New Home Experience experiment. On removal, delete this line and
   // pass `SelectQuickAccess` directly below.
   const { enabled: newHomeEnabled } = useHomeExperience();
@@ -104,7 +104,7 @@ function AppNavigator() {
   return (
     <Stack.Navigator
       initialRouteName="homeTab"
-      screenOptions={({ route }) => ({ headerShown: false, title: t(route.name), contentStyle: { direction } })}
+      screenOptions={screenOptions}
     >
       <Stack.Screen name="homeTab" component={HomeTabGroup} />
       <Stack.Screen

@@ -146,7 +146,8 @@ it.each([false, null])('denies an outside checkout retry after its tenant except
   const result = await userCheckIn({ employeeCode: employee, type: 'OUT' });
   expect(result).toMatchObject({ allowed: false, error: { code: 'MANUAL_LOCATION_RESTRICTED' } });
   expectOnePunchAndRefresh();
-  expect(Location.getCurrentPositionAsync).toHaveBeenCalledTimes(2);
+  // One reading serves both the assigned-location check and the punch.
+  expect(Location.getCurrentPositionAsync).toHaveBeenCalledTimes(1);
   expect(JSON.parse(mock.history.post[0].data)).toMatchObject({
     log_type: 'OUT', auto: false, latitude: outside.coords.latitude, longitude: outside.coords.longitude,
   });
