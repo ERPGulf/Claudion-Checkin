@@ -3,7 +3,7 @@
     "name": "Claudion Checkin",
     "slug": "claudion-checkin",
     "scheme": "claudioncheckin",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -97,7 +97,7 @@
         ],
         "ExpoLocalization_supportsRTL": true
       },
-      "buildNumber": "17",
+      "buildNumber": "18",
       "appleTeamId": "VWL956UDWG"
     },
     "android": {
@@ -107,7 +107,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.bazim.claudioncheckin",
-      "versionCode": 25,
+      "versionCode": 26,
       "googleServicesFile": "./google-services.json",
       "permissions": [
         "android.permission.CAMERA",
@@ -131,7 +131,7 @@
       }
     },
     "owner": "erpgulf",
-    "runtimeVersion": "1.2.1-sdk57-background-sync-v1",
+    "runtimeVersion": "1.2.2-sdk57-background-sync-v1",
     "updates": {
       "url": "https://u.expo.dev/ee37c3a6-1da3-43ae-ad14-6b34a26c92ac",
       "enabled": true,
