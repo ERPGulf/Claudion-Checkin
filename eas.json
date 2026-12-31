@@ -10,6 +10,9 @@
       "node": "22.14.0",
       "developmentClient": true,
       "distribution": "internal",
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.2"
+      },
       "channel": "development"
     },
     "preview": {
@@ -18,12 +21,18 @@
       "android": {
         "buildType": "apk"
       },
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.2"
+      },
       "channel": "preview"
     },
     "production": {
       "node": "22.14.0",
       "android": {
         "buildType": "app-bundle"
+      },
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.2"
       },
       "channel": "production"
     }
